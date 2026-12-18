@@ -13,6 +13,14 @@
           <Label><ObjectName>LaneNumber<Variable name="n"/></ObjectName><Text><Variable name="n"/></Text><Alignment>center</Alignment></Label>
           <Key><ObjectName>LaneKey</ObjectName><Alignment>center</Alignment><Connection><ConfigKey>[Channel<Variable name="n"/>],visual_key</ConfigKey></Connection></Key>
           <WidgetGroup><Size>0min,0me</Size></WidgetGroup>
+          <WidgetGroup>
+            <ObjectName>LaneLoop</ObjectName><Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+            <Connection><ConfigKey>[Channel<Variable name="n"/>],loop_enabled</ConfigKey><BindProperty>highlight</BindProperty></Connection>
+            <Children>
+              <Label><ObjectName>LaneLoopCaption</ObjectName><Text>LOOP</Text><Alignment>center</Alignment></Label>
+              <BeatSpinBox><ObjectName>LaneLoopSize</ObjectName><Size>56f,26f</Size><Value>[Channel<Variable name="n"/>],beatloop_size</Value></BeatSpinBox>
+            </Children>
+          </WidgetGroup>
         </Children>
       </WidgetGroup>
       <!-- Only shown for a track with stems -->

@@ -66,6 +66,25 @@
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>BOTH</Text></State><State><Number>1</Number><Text>BOTH</Text></State><Connection><ConfigKey>[Controls],ShowDurationRemaining</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
           </Children>
         </WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Children>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,56f</Size><Text>HOT CUE</Text></Label>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>PLAY ON</Text></State><State><Number>1</Number><Text>PLAY ON</Text></State><Connection><ConfigKey>[mobimixxx],hotcue_gate</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>WHILE HELD</Text></State><State><Number>1</Number><Text>WHILE HELD</Text></State><Connection><ConfigKey>[mobimixxx],hotcue_gate</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,56f</Size><Text>JOG BEND</Text></Label>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>LIGHT</Text></State><State><Number>1</Number><Text>LIGHT</Text></State><Connection><ConfigKey>[mobimixxx],jog_bend</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>NORMAL</Text></State><State><Number>1</Number><Text>NORMAL</Text></State><Connection><ConfigKey>[mobimixxx],jog_bend</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>STRONG</Text></State><State><Number>1</Number><Text>STRONG</Text></State><Connection><ConfigKey>[mobimixxx],jog_bend</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+          </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Children>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,56f</Size><Text>MY SETTINGS</Text></Label>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>LOAD WITHOUT ASKING WHEN A STICK IS PLUGGED IN</Text></State><State><Number>1</Number><Text>LOAD WITHOUT ASKING WHEN A STICK IS PLUGGED IN</Text></State><Connection><ConfigKey>[mobimixxx],my_settings_auto</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+          </Children>
+        </WidgetGroup>
         <WidgetGroup><Size>0min,0me</Size></WidgetGroup>
         <WidgetGroup>
           <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>

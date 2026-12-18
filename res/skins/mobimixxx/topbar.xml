@@ -47,6 +47,7 @@
         </Label>
         <WidgetGroup><Size>0me,0min</Size></WidgetGroup>
 
+        <WidgetGroup><ObjectName>MasterVuBox</ObjectName><Layout>vertical</Layout><Size>158f,44f</Size><Children><VuMeter><ObjectName>MasterVu</ObjectName><Size>150f,10f</Size><PathBack>skin:images/vu_back.svg</PathBack><PathVu>skin:images/vu.svg</PathVu><Horizontal>true</Horizontal><PeakHoldSize>3</PeakHoldSize><PeakHoldTime>700</PeakHoldTime><PeakFallTime>50</PeakFallTime><PeakFallStep>1</PeakFallStep><Connection><ConfigKey>[Main],vu_meter_left</ConfigKey></Connection></VuMeter><VuMeter><ObjectName>MasterVu</ObjectName><Size>150f,10f</Size><PathBack>skin:images/vu_back.svg</PathBack><PathVu>skin:images/vu.svg</PathVu><Horizontal>true</Horizontal><PeakHoldSize>3</PeakHoldSize><PeakHoldTime>700</PeakHoldTime><PeakFallTime>50</PeakFallTime><PeakFallStep>1</PeakFallStep><Connection><ConfigKey>[Main],vu_meter_right</ConfigKey></Connection></VuMeter></Children></WidgetGroup>
         <PushButton>
           <ObjectName>ToolButton</ObjectName><Size>44f,44f</Size><NumberStates>1</NumberStates>
           <State><Number>0</Number><Text>&#8722;</Text></State>
@@ -73,6 +74,11 @@
           <ObjectName>ToolButton</ObjectName><Size>72f,44f</Size><NumberStates>2</NumberStates>
           <State><Number>0</Number><Text>CUES</Text></State><State><Number>1</Number><Text>CUES</Text></State>
           <Connection><ConfigKey>[mobimixxx],cue_list</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
+        </PushButton>
+        <PushButton>
+          <ObjectName>ToolButton</ObjectName><Size>48f,44f</Size><NumberStates>2</NumberStates>
+          <State><Number>0</Number><Text>FX</Text></State><State><Number>1</Number><Text>FX</Text></State>
+          <Connection><ConfigKey>[mobimixxx],fx_panel</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
         </PushButton>
         <PushButton>
           <ObjectName>ToolButton</ObjectName><Size>92f,44f</Size><NumberStates>2</NumberStates>

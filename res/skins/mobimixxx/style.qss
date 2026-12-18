@@ -89,3 +89,29 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #ListCount { font-size: 15px; font-weight: bold; color: #ff9d1f; }
 #CueBox { background-color: #05070c; padding: 2px; }
 #CueList { font-size: 13px; font-weight: bold; }
+
+/* Beat FX panel */
+#FxPanel { background-color: #0a0e16; border-left: 1px solid #1f2735; padding: 6px; qproperty-layoutSpacing: 5; }
+#FxRow { qproperty-layoutSpacing: 5; }
+#FxTitle { font-size: 14px; font-weight: bold; color: #ffffff; background-color: #26324a; }
+#FxName { font-size: 16px; font-weight: bold; color: #ffffff; background-color: #1668bd; }
+#FxCaption { font-size: 12px; font-weight: bold; color: #7f8ba0; }
+#FxBeats { font-size: 20px; font-weight: bold; color: #ffffff; }
+#FxStep, #FxChannel, #FxOn { font-size: 15px; font-weight: bold; border: none; border-radius: 4px; color: #b9c3d4; background-color: #1a2130; }
+#FxChannel[displayValue="1"] { color: #ffffff; background-color: #1668bd; }
+#FxOn { font-size: 18px; }
+#FxOn[displayValue="1"] { color: #170d00; background-color: #ff9d1f; }
+/* Master level */
+#MasterVuBox { qproperty-layoutSpacing: 3; padding: 10px 4px; }
+/* Loop size next to the waveform */
+#LaneLoopCaption { font-size: 10px; font-weight: bold; color: #7f8ba0; }
+#LaneLoopSize { font-size: 15px; font-weight: bold; color: #b9c3d4; background-color: transparent; border: none; }
+#LaneLoopSize::up-button, #LaneLoopSize::down-button { width: 0; border: none; }
+#LaneLoop[highlight="1"] { background-color: #ff9d1f; }
+#LaneLoop[highlight="1"] #LaneLoopCaption, #LaneLoop[highlight="1"] #LaneLoopSize { color: #170d00; }
+/* Settings on a stick */
+#SettingsPrompt { background-color: #1668bd; padding: 4px 12px; qproperty-layoutSpacing: 8; }
+#PromptText { font-size: 17px; font-weight: bold; color: #ffffff; }
+#PromptYes, #PromptNo { font-size: 16px; font-weight: bold; border: none; border-radius: 4px; }
+#PromptYes { color: #0b3763; background-color: #ffffff; } #PromptNo { color: #ffffff; background-color: #0d4f94; }
+#LaneLoopSize { qproperty-alignment: AlignCenter; }

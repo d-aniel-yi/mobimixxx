@@ -17,14 +17,8 @@
       <!-- 1: 2 DECK, 2: 2/4 DECK, 3: 4 DECK -->
       <attribute persist="true" config_key="[mobimixxx],view">2</attribute>
       <!-- Which deck each side of the controller has selected -->
-      <attribute config_key="[mobimixxx],left_deck">1</attribute>
-      <attribute config_key="[mobimixxx],right_deck">2</attribute>
       <!-- Beat FX settings, reported by the controller mapping -->
-      <attribute config_key="[mobimixxx],beat_fx_target">4</attribute>
-      <attribute config_key="[mobimixxx],beat_fx_beats">5</attribute>
-      <attribute config_key="[mobimixxx],beat_fx_on">0</attribute>
-      <attribute config_key="[mobimixxx],pad_mode_left">0</attribute>
-      <attribute config_key="[mobimixxx],pad_mode_right">0</attribute>
+      <attribute persist="true" config_key="[mobimixxx],fx_panel">1</attribute>
       <attribute config_key="[mobimixxx],cue_list" persist="true">0</attribute>
       <attribute config_key="[mobimixxx],utility">0</attribute>
       <attribute config_key="[mobimixxx],emergency_loop">0</attribute>
@@ -81,6 +75,15 @@
 
     <Template src="skin:topbar.xml"/>
 
+    <WidgetGroup>
+      <ObjectName>SettingsPrompt</ObjectName><Layout>horizontal</Layout><Size>0me,60f</Size>
+      <Connection><ConfigKey>[mobimixxx],my_settings_prompt</ConfigKey><BindProperty>visible</BindProperty></Connection>
+      <Children>
+        <Label><ObjectName>PromptText</ObjectName><Size>0me,52f</Size><Text>This USB stick has My Settings. Load them?</Text></Label>
+        <PushButton><ObjectName>PromptYes</ObjectName><Size>150f,52f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>LOAD</Text></State><Connection><ConfigKey>[mobimixxx],load_my_settings</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+        <PushButton><ObjectName>PromptNo</ObjectName><Size>150f,52f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>NOT NOW</Text></State><State><Number>1</Number><Text>NOT NOW</Text></State><Connection><ConfigKey>[mobimixxx],my_settings_prompt</ConfigKey><Transform><Not/></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+      </Children>
+    </WidgetGroup>
     <Label>
       <ObjectName>Emergency</ObjectName><Size>0me,30f</Size><Alignment>center</Alignment>
       <Text>USB STICK REMOVED &#183; EMERGENCY LOOP</Text>
@@ -94,10 +97,13 @@
       <Children>
     <WidgetGroup>
       <ObjectName>Waveforms</ObjectName>
-      <Layout>vertical</Layout>
+      <Layout>horizontal</Layout>
       <SizePolicy>me,me</SizePolicy>
       <Connection><ConfigKey>[Skin],show_maximized_library</ConfigKey><Transform><Not/></Transform><BindProperty>visible</BindProperty></Connection>
       <Children>
+        <WidgetGroup>
+        <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+        <Children>
     <WidgetGroup>
       <ObjectName>Waveforms2</ObjectName>
       <Layout>vertical</Layout>
@@ -139,6 +145,9 @@
         <SingletonContainer><ObjectName>Lane4</ObjectName></SingletonContainer>
       </Children>
     </WidgetGroup>
+        </Children>
+        </WidgetGroup>
+        <Template src="skin:beatfx.xml"/>
       </Children>
     </WidgetGroup>
 
