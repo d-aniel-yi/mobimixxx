@@ -77,7 +77,9 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #Utility { background-color: #05070c; padding: 12px 16px; qproperty-layoutSpacing: 8; }
 #UtilRow { qproperty-layoutSpacing: 6; }
 #UtilCaption { font-size: 16px; font-weight: bold; color: #b9c3d4; }
-#UtilToggle, #UtilAction { font-size: 15px; font-weight: bold; border: none; border-radius: 4px; color: #b9c3d4; background-color: #151b27; }
+#UtilToggle, #UtilAction, #UtilOff, #UtilDone { font-size: 15px; font-weight: bold; border: none; border-radius: 4px; color: #b9c3d4; background-color: #151b27; }
 #UtilToggle[displayValue="1"] { color: #ffffff; background-color: #1668bd; }
 #UtilAction { color: #ffffff; background-color: #26324a; }
+#UtilOff { color: #5c6678; background-color: #10141d; }
+#UtilDone { color: #05130a; background-color: #3ccf62; }
 #PhraseNames { font-size: 12px; font-weight: bold; }

@@ -367,11 +367,14 @@ const setUpDeck = function(deck) {
     onPress(n, 0x68, () => pulse(group, "tempo_tap"));
     watch(group, "quantize", value => light(n, [0x35, 0x68], value));
     onPress(n, 0x40, () => toggle(group, "slip_enabled"));
-    onPress(n, 0x17, () => {
-        s.vinyl = !s.vinyl;
+    const setVinyl = on => {
+        s.vinyl = on;
         light(n, 0x17, s.vinyl);
         if (!s.vinyl) { engine.scratchDisable(deck); }
-    });
+    };
+    onPress(n, 0x17, () => setVinyl(!s.vinyl));
+    // Loading My Settings from the stick sets this for all decks
+    watch("[mobimixxx]", "jog_mode", value => setVinyl(value > 0));
     watch(group, "slip_enabled", value => light(n, 0x40, value));
     light(n, 0x17, s.vinyl);
     onNote(n, 0x15, pressed => {

@@ -21,6 +21,7 @@
 #include "library/library.h"
 #include "library/queryutil.h"
 #include "library/rekordbox/rekordboxconstants.h"
+#include "library/rekordbox/rekordboxmysettings.h"
 #include "library/rekordbox/rekordboxphrases.h"
 #include "library/rekordbox/rekordboxstems.h"
 #include "library/rekordbox/rekordboxwaveform.h"
@@ -1537,7 +1538,22 @@ RekordboxFeature::RekordboxFeature(
         Library* pLibrary,
         UserSettingsPointer pConfig)
         : BaseExternalLibraryFeature(pLibrary, pConfig, QStringLiteral("rekordbox")),
-          m_pSidebarModel(make_parented<TreeItemModel>(this)) {
+          m_pSidebarModel(make_parented<TreeItemModel>(this)),
+          m_loadMySettings(ConfigKey(QStringLiteral("[mobimixxx]"),
+                  QStringLiteral("load_my_settings"))),
+          m_mySettingsState(ConfigKey(QStringLiteral("[mobimixxx]"),
+                  QStringLiteral("my_settings_state"))),
+          m_jogMode(ConfigKey(QStringLiteral("[mobimixxx]"),
+                  QStringLiteral("jog_mode"))) {
+    m_jogMode.set(1);
+    connect(&m_loadMySettings,
+            &ControlObject::valueChanged,
+            this,
+            [this](double value) {
+                if (value > 0) {
+                    applyMySettings();
+                }
+            });
     QString tableName = kRekordboxLibraryTable;
     QString idColumn = LIBRARYTABLE_ID;
     QStringList columns = {
@@ -1755,6 +1771,7 @@ void RekordboxFeature::onDevicesPolled() {
     }
     qInfo() << "Rekordbox devices changed from" << m_knownDevicePaths << "to" << paths;
     m_knownDevicePaths = paths;
+    findMySettings(paths);
     m_devicesFuture = QtConcurrent::run(findRekordboxDevices);
     m_devicesFutureWatcher.setFuture(m_devicesFuture);
 }
@@ -1810,6 +1827,51 @@ void RekordboxFeature::startEmergencyLoops(const QString& devicePath) {
                                    QStringLiteral("emergency_loop")),
                 deck);
     }
+}
+
+void RekordboxFeature::findMySettings(const QStringList& devicePaths) {
+    if (devicePaths.contains(m_mySettingsPath)) {
+        return;
+    }
+    m_mySettingsPath.clear();
+    for (const auto& path : devicePaths) {
+        if (mixxx::rekordbox::readMySettings(path)) {
+            m_mySettingsPath = path;
+            break;
+        }
+    }
+    m_mySettingsState.set(m_mySettingsPath.isEmpty() ? 0 : 1);
+}
+
+void RekordboxFeature::applyMySettings() {
+    const auto settings = mixxx::rekordbox::readMySettings(m_mySettingsPath);
+    if (m_mySettingsPath.isEmpty() || !settings) {
+        return;
+    }
+    const auto set = [](const QString& group, const char* item, const auto& value) {
+        if (value) {
+            ControlObject::set(ConfigKey(group, QString::fromLatin1(item)),
+                    static_cast<double>(*value));
+        }
+    };
+    constexpr int kDecks = 4;
+    for (int deck = 1; deck <= kDecks; ++deck) {
+        const QString group = QStringLiteral("[Channel%1]").arg(deck);
+        set(group, "quantize", settings->quantize);
+        set(group, "beatjump_size", settings->beatJumpBeats);
+        // These would be heard on a deck that plays
+        if (ControlObject::get(ConfigKey(group, QStringLiteral("play"))) <= 0) {
+            set(group, "keylock", settings->masterTempo);
+            set(group, "rateRange", settings->tempoRange);
+            set(group, "sync_enabled", settings->sync);
+        }
+    }
+    set(QStringLiteral("[Controls]"), "ShowDurationRemaining", settings->timeRemain);
+    if (settings->vinylMode) {
+        // For the controller mapping, which keeps this per deck
+        m_jogMode.forceSet(*settings->vinylMode ? 1 : 0);
+    }
+    m_mySettingsState.set(2);
 }
 
 void RekordboxFeature::openPendingDevice() {

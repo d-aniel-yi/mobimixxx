@@ -32,6 +32,8 @@
 #include <QtConcurrentRun>
 #include <fstream>
 
+#include "control/controlobject.h"
+#include "control/controlpushbutton.h"
 #include "library/baseexternallibraryfeature.h"
 #include "library/baseexternalplaylistmodel.h"
 #include "library/baseexternaltrackmodel.h"
@@ -90,6 +92,8 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     QString formatRootViewHtml() const;
     void openPendingDevice();
     void startEmergencyLoops(const QString& devicePath);
+    void findMySettings(const QStringList& devicePaths);
+    void applyMySettings();
     std::unique_ptr<BaseSqlTableModel> createPlaylistModelForPlaylist(
             const QVariant& data) override;
 
@@ -106,6 +110,10 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     QFutureWatcher<QStringList> m_pollFutureWatcher;
     QStringList m_knownDevicePaths;
     QString m_openDevicePath;
+    QString m_mySettingsPath;
+    ControlPushButton m_loadMySettings;
+    ControlObject m_mySettingsState;
+    ControlObject m_jogMode;
 
     QSharedPointer<BaseTrackCache> m_trackSource;
 };
