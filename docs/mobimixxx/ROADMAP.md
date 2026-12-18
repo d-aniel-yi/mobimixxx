@@ -18,17 +18,21 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 | Area | State |
 | --- | --- |
 | Windows build with stems | Works on the desktop |
-| FLX10 lights, all four decks | Written, needs testing on the FLX10 |
-| Jog dial information (no waveform) | Written, needs testing on the FLX10 |
-| Beat FX, Color FX, pad modes | Written, needs testing on the FLX10 |
-| Memory cues on CUE/LOOP CALL | Written, needs testing |
-| XDJ-AZ-style skin | In progress |
-| Sticks open by themselves | Next |
-| Rekordbox waveforms on screen | Next |
-| Stem files matched to rekordbox tracks | Next |
-| OneLibrary | Planned |
-| Full-screen start at power on | Planned |
+| FLX10 lights, all four decks | Needs testing on the FLX10 |
+| Jog dial information (no waveform) | Needs testing on the FLX10 |
+| Beat FX, Color FX, pad modes | Needs testing on the FLX10 |
+| Memory cues on CUE/LOOP CALL | Needs testing with a real stick |
+| XDJ-AZ-style skin | First version done |
+| Sticks open by themselves | Works with a generated stick |
+| Rekordbox waveforms and exact tempo | Works with a generated stick |
+| Stem files matched to rekordbox tracks | Works with a generated stick |
+| Full-screen start, opening with Windows | Needs testing |
+| Bar lines, phase meter, phrases | Next |
+| Safe behaviour when a stick is pulled | Next |
+| Utility and shortcut screens, My Settings | Planned |
+| OneLibrary | Waiting for a decision about the key |
 | Waveforms on the jog dials | Experiment, on its own branch |
+| Four stem decks on the Surface | Not tested yet |
 
 ## Known differences from an XDJ-AZ
 
