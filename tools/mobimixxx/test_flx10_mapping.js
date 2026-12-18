@@ -43,12 +43,18 @@ const midi = {
         assert(!inputs.has(key), `input ${status.toString(16)} ${number.toString(16)} bound twice`);
         inputs.set(key, f);
     },
+    sendSysexMsg: (data, length) => {
+        assert(data[0] === 0xF0 && data[length - 1] === 0xF7 && data.length === length);
+        midi.sysex = data;
+    },
     sendShortMsg: (status, number, value) => {
         [number, value].forEach(v => assert(Number.isInteger(v) && v >= 0 && v < 128, `bad MIDI ${status} ${number} ${value}`));
         lights.set((status << 8) | number, value);
     },
 };
-const context = vm.createContext({engine, midi, console, Map, Math, Date, Object, Array});
+// Every look at the clock is a tenth of a second later
+const clock = {time: 1000, step: 100, now: () => { clock.time += clock.step; return clock.time; }};
+const context = vm.createContext({engine, midi, console, Map, Set, Math, Date: clock, Object, Array});
 vm.runInContext(`${fs.readFileSync(file, "utf8")}\nthis.M = MobiFLX10;`, context);
 const M = context.M;
 
@@ -97,6 +103,54 @@ test("toggle buttons light on every deck", () => {
             assert(!lit(0x90 + n, note), `${key} goes out`);
         });
     }
+});
+test("holding KEY SYNC is master tempo and not key sync", () => {
+    let keySyncs = 0;
+    engine.makeConnection("[Channel1]", "sync_key", value => { if (value) { keySyncs++; } });
+    tap(0x90, 0x65);
+    assert.strictEqual(keySyncs, 1);
+    // The controller may or may not send the press before the hold
+    press(0x90, 0x65);
+    tap(0x90, 0x1A);
+    press(0x90, 0x65, 0);
+    assert.strictEqual(values.get("[Channel1],keylock"), 1);
+    tap(0x90, 0x1A);
+    assert.strictEqual(values.get("[Channel1],keylock"), 0);
+    assert.strictEqual(keySyncs, 1);
+});
+test("holding VIEW tags and does not change the view", () => {
+    const before = engine.getValue("[Skin]", "show_maximized_library");
+    press(0x96, 0x7A);
+    tap(0x96, 0x67);
+    press(0x96, 0x7A, 0);
+    assert.strictEqual(engine.getValue("[Skin]", "show_maximized_library"), before);
+    tap(0x96, 0x7A);
+    assert.notStrictEqual(engine.getValue("[Skin]", "show_maximized_library"), before);
+    tap(0x96, 0x7A);
+});
+test("faders start closed and their positions are asked for", () => {
+    assert.strictEqual(values.get("[Channel1],volume"), 0);
+    assert.deepStrictEqual(Array.from(midi.sysex.slice(6, 11)), [4, 1, 0, 3, 1]);
+});
+test("a lost light message is made up for", () => {
+    tap(0x90, 0x54);
+    tap(0x90, 0x54);
+    lights.set((0x90 << 8) | 0x54, 0x7F); // as if "off" never arrived
+    for (let i = 0; i < 2; i++) { runTimers(); }
+    assert(!lit(0x90, 0x54));
+    lights.set((0x92 << 8) | 0x54, 0x7F);
+    for (let i = 0; i < 60; i++) { runTimers(); }
+    assert(!lit(0x92, 0x54));
+});
+test("a bouncing contact counts once", () => {
+    clock.time += 1000;
+    clock.step = 5;
+    tap(0x90, 0x54);
+    tap(0x90, 0x54);
+    assert.strictEqual(values.get("[Channel1],pfl"), 1);
+    clock.step = 100;
+    tap(0x90, 0x54);
+    assert.strictEqual(values.get("[Channel1],pfl"), 0);
 });
 test("sync does not change key", () => {
     values.delete("[Channel1],sync_key");

@@ -117,6 +117,22 @@ const send = function(status, number, value) {
     if (sent.get(key) === value) { return; }
     sent.set(key, value);
     midi.sendShortMsg(status, number, value);
+    if (isButtonLight(key)) { changed.add(key); }
+};
+// A button light that missed a message would show the opposite of what the
+// next press does. So every change is sent twice, and all button lights are
+// sent again in turn, which takes a few seconds for a round.
+const isButtonLight = key => (key >> 7) >= NOTE && (key >> 7) <= NOTE + GLOBAL;
+const changed = new Set();
+let repeatAt = 0;
+const repeatLights = function() {
+    const keys = Array.from(sent.keys()).filter(isButtonLight);
+    for (let i = 0; i < 10 && keys.length > 0; i++) {
+        repeatAt = (repeatAt + 1) % keys.length;
+        changed.add(keys[repeatAt]);
+    }
+    changed.forEach(key => midi.sendShortMsg(key >> 7, key & 0x7F, sent.get(key)));
+    changed.clear();
 };
 // A few at a time: a controller can drop messages from a long burst
 MobiFLX10.refresh = function() {
@@ -157,8 +173,32 @@ let handlers = [];
 const onMessage = (status, number, callback) => handlers.push(midi.makeInputHandler(status, number, callback));
 const onNote = (channel, note, callback) =>
     onMessage(NOTE + channel, note, (_c, _n, value) => callback(value > 0));
-const onPress = (channel, note, callback) =>
-    onNote(channel, note, pressed => { if (pressed) { callback(); } });
+// A worn contact can send a second press within a few milliseconds, which
+// would undo a toggle. Nobody presses twice that fast.
+const BOUNCE_MS = 30;
+const onPress = function(channel, note, callback) {
+    let last = 0;
+    onNote(channel, note, pressed => {
+        if (!pressed) { return; }
+        const now = Date.now();
+        if (now - last < BOUNCE_MS) { return; }
+        last = now;
+        callback();
+    });
+};
+// Buttons with a second function when held have a note of their own for that.
+// The press acts on release, and only if the button was not held meanwhile.
+const onTapOrHold = function(channel, tapNote, holdNote, tap, hold) {
+    let down = false;
+    onNote(channel, tapNote, pressed => {
+        if (!pressed && down) { tap(); }
+        down = pressed;
+    });
+    onPress(channel, holdNote, () => {
+        down = false;
+        hold();
+    });
+};
 const onTurn = (channel, number, callback) =>
     onMessage(CC + channel, number, (_c, _n, value) => callback(value));
 // 14-bit knobs and faders send MSB then LSB. Acting on the LSB alone gives one
@@ -328,18 +368,29 @@ const setUpDeck = function(deck) {
     watch(group, "rateRange", tempoLights);
     // Two decks share each TEMPO slider, so it has to catch up after a change
     engine.softTakeover(group, "rate", true);
-    bindFader(n, 0x00, group, "rate");
+    let rateKnown = false;
+    onFader(n, 0x00, value => {
+        if (!rateKnown) {
+            // Where the slider is at the start counts, however far that is
+            rateKnown = true;
+            engine.softTakeover(group, "rate", false);
+            engine.setParameter(group, "rate", value);
+            engine.softTakeover(group, "rate", true);
+            return;
+        }
+        engine.setParameter(group, "rate", value);
+    });
     onFader(n, 0x05, value => engine.setParameter(group, "rate", value));
 
     // --- Key
-    onPress(n, 0x65, () => pulse(group, "sync_key"));
-    onPress(n, 0x1A, () => pulse(group, "sync_key"));
+    // Holding KEY SYNC is MASTER TEMPO
+    onTapOrHold(n, 0x65, 0x1A, () => pulse(group, "sync_key"), () => toggle(group, "keylock"));
     onPress(n, 0x64, () => pulse(group, "reset_key"));
     onPress(n, 0x59, () => pulse(group, "pitch_down"));
     onPress(n, 0x5A, () => pulse(group, "pitch_up"));
     watch(group, "pitch", value => light(n, [0x65, 0x1A, 0x64], Math.abs(value) > 0.005));
-    // MIX POINT LINK is a rekordbox feature. It works as MASTER TEMPO here, as
-    // it does in Serato, because the FLX10 has no button of its own for that.
+    // MIX POINT LINK is a rekordbox feature. It works as MASTER TEMPO too, as
+    // it does in Serato.
     onPress(n, 0x4A, () => toggle(group, "keylock"));
     onPress(n, 0x43, () => toggle(group, "keylock"));
     watch(group, "keylock", value => light(n, [0x4A, 0x43], value));
@@ -508,6 +559,9 @@ const setUpDeck = function(deck) {
     bindFader(n, 0x07, eq, "parameter3");
     bindFader(n, 0x0B, eq, "parameter2");
     bindFader(n, 0x0F, eq, "parameter1");
+    // Closed until the controller has said where the fader is. Mixxx starts with
+    // an open one, which is loud if the real fader is down.
+    set(group, "volume", 0);
     bindFader(n, 0x13, group, "volume");
     onPress(n, 0x54, () => toggle(group, "pfl"));
     onPress(n, 0x39, () => pulse(group, "tempo_tap"));
@@ -519,7 +573,6 @@ const setUpDeck = function(deck) {
     onPress(n, 0x66, () => set(group, "play", 1));
     onPress(n, 0x5D, () => set(group, "sync_enabled", 1));
     onPress(n, 0x52, () => pulse(group, "cue_gotoandstop"));
-    watch(group, "vu_meter", value => send(CC + n, 0x02, clamp(Math.round(value * 127), 0, 127)));
 
     // --- Deck select: tells the skin which deck each side controls
     onNote(n, 0x3C, pressed => {
@@ -763,9 +816,10 @@ const setUpBrowser = function() {
         pulse(grp(deck), signed(value) > 0 ? "waveform_zoom_up" : "waveform_zoom_down")));
     onPress(GLOBAL, 0x65, () => pulse("[Library]", "MoveFocusBackward"));
     onPress(GLOBAL, 0x66, () => pulse("[Library]", "sort_focused_column"));
-    onPress(GLOBAL, 0x7A, () => toggle("[Skin]", "show_maximized_library"));
     // Holding VIEW adds the track to the tag list, or removes it
-    onPress(GLOBAL, 0x67, () => pulse("[mobimixxx]", "tag_track"));
+    onTapOrHold(GLOBAL, 0x7A, 0x67,
+        () => toggle("[Skin]", "show_maximized_library"),
+        () => pulse("[mobimixxx]", "tag_track"));
     // SHIFT and VIEW: only tracks that go with the one that plays
     onPress(GLOBAL, 0x68, () => toggle("[mobimixxx]", "filter_key"));
     bindFader(GLOBAL, 0x1F, "[Master]", "crossfader");
@@ -1001,6 +1055,7 @@ const updateJogPosition = function(deck) {
     const n = deck - 1;
     const group = grp(deck);
     const s = state[deck];
+    send(CC + n, 0x02, clamp(Math.round(get(group, "vu_meter") * 127), 0, 127));
     const duration = get(group, "duration");
     if (!duration || !loaded(deck)) {
         s.ending = false;
@@ -1034,6 +1089,13 @@ const blink = function() {
         }
     });
     light(FX, [0x47, 0x43], state.beatFxOn && MobiFLX10.blinkOn);
+    repeatLights();
+};
+
+// Asks the controller to send the position of every fader and knob. The same
+// request as for a DDJ-400 and a DDJ-200, with the model number of the FLX10.
+MobiFLX10.queryPositions = function() {
+    midi.sendSysexMsg([0xF0, 0x00, 0x40, 0x05, 0x00, 0x00, 0x04, 0x01, 0x00, 0x03, 0x01, 0xF7], 12);
 };
 
 MobiFLX10.init = function() {
@@ -1067,6 +1129,7 @@ MobiFLX10.init = function() {
         MobiFLX10.setActiveDeck(state.right);
         MobiFLX10.refresh();
     }, true);
+    MobiFLX10.queryPositions();
     MobiFLX10.jogTimer = engine.beginTimer(33, () => DECKS.forEach(updateJogPosition));
 };
 

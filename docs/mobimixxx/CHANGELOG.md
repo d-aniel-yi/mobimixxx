@@ -1,5 +1,15 @@
 # mobimixxx changes
 
+## v0.5.1
+
+- Holding KEY SYNC on the FLX10 switches master tempo, as in rekordbox.
+- Holding KEY SYNC or VIEW no longer also does what a short press does.
+- Faders and knobs are read when the app starts. Channels are silent until the
+  position of their fader is known, instead of fully open.
+- Button lights are sent again, so that a lost message cannot leave one lit
+  that is off. This could make headphone CUE seem stuck.
+- A button that bounces counts as one press.
+
 ## v0.5
 
 After the first test with the FLX10.
