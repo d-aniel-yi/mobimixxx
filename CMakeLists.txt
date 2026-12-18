@@ -2661,6 +2661,7 @@ if(UNIX AND NOT APPLE)
     DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor"
     # This file is for Windows.
     PATTERN ic_mixxx.ico EXCLUDE
+    PATTERN ic_mobimixxx.ico EXCLUDE
   )
 
   # .metainfo.xml file for KDE/GNOME AppStream initiative.  The AppImage ships

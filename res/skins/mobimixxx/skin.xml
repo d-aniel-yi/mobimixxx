@@ -37,10 +37,10 @@
   <LaunchImageStyle>
     LaunchImage { background-color: #05070c; }
     QLabel {
-      image: url(skin:/images/logo.svg);
+      image: url(skin:/images/logo.png);
       margin-bottom: 24px;
       min-width: 480px; max-width: 480px;
-      min-height: 96px; max-height: 96px;
+      min-height: 400px; max-height: 400px;
     }
     QProgressBar { background-color: #1b212c; border: none; max-height: 4px; min-width: 480px; }
     QProgressBar::chunk { background-color: #2f9bff; }

@@ -1,3 +1,15 @@
+<p align="center"><img src="docs/mobimixxx/logo/mobimixxx-tile.png" width="260" alt="mobimixxx: a cat behind two decks and a mixer"></p>
+
+# mobimixxx
+
+A standalone DJ player for Windows 10 and 11. Plug in a USB stick from
+rekordbox and play with a DDJ-FLX10. It is a fork of [Mixxx](https://mixxx.org).
+
+[Download the latest version](https://github.com/d-aniel-yi/mobimixxx/releases/latest) ·
+[Changes](docs/mobimixxx/CHANGELOG.md) · [Roadmap](docs/mobimixxx/ROADMAP.md)
+
+Everything below is the README of Mixxx.
+
 # Mixxx
 
 [![GitHub latest tag](https://img.shields.io/github/tag/mixxxdj/mixxx.svg)](https://mixxx.org/download)
