@@ -1,5 +1,17 @@
 # mobimixxx changes
 
+## v0.4
+
+- Keys that mix with the master deck are green in the track list. KEY and BPM
+  show only tracks in a matching key, or within 6% of the tempo.
+- Tag List: TAG TRACK or holding VIEW on the FLX10 adds a track or removes it.
+  Tagged titles are orange.
+- History of the session, for tracks that played for 30 seconds. Played titles
+  are green. Both lists are forgotten when the app closes, since nothing is
+  written to the stick.
+- CUES shows hot cues and memory cues with names and times. Touch one to use it.
+- SHIFT and VIEW on the FLX10 switches the KEY filter.
+
 ## v0.3
 
 - Phase meter on every deck, and the number of beats to the next cue.

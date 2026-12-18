@@ -29,6 +29,7 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 | Full-screen start, opening with Windows | Needs testing |
 | Bar lines, phase meter, phrases | Works with a generated stick |
 | Emergency loop when a stick is pulled | Works in a simulation |
+| Key matching, track filter, Tag List, history, cue list | Works with a generated stick |
 | Utility page, My Settings | Works with a generated stick |
 | Enigma Jet, Stretch, Mobius and Roll effects | Measured, not yet listened to |
 | OneLibrary | Waiting for a decision about the key |
@@ -43,3 +44,4 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
   Mix Point Link itself is a rekordbox feature.
 - Stems must be made beforehand. There is no live separation.
 - Nothing is written to the USB stick.
+- Tag List and history last for one session and are not saved to the stick.
