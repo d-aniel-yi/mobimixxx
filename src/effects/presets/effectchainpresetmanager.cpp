@@ -18,6 +18,8 @@
 
 namespace {
 const QString kEffectChainPresetDirectory = QStringLiteral("/effects/chains");
+// mobimixxx: presets that controller mappings select by position
+const QString kPinnedPresetDirectory = QStringLiteral("/effects/mobimixxx");
 const QString kXmlFileExtension = QStringLiteral(".xml");
 const QString kFolderDelimiter = QStringLiteral("/");
 
@@ -572,6 +574,31 @@ void EffectChainPresetManager::importDefaultPresets() {
     }
 }
 
+void EffectChainPresetManager::loadPinnedPresets() {
+    m_pinnedPresets.clear();
+    QDir dir(m_pConfig->getResourcePath() + kPinnedPresetDirectory);
+    const auto fileNames = dir.entryList(
+            {QStringLiteral("*.xml")}, QDir::Files | QDir::Readable, QDir::Name);
+    for (const auto& fileName : fileNames) {
+        EffectChainPresetPointer pPreset = loadPresetFromFile(dir.filePath(fileName));
+        if (!pPreset || pPreset->isEmpty()) {
+            qWarning() << "Could not load pinned effect chain preset" << fileName;
+            continue;
+        }
+        m_effectChainPresets.insert(pPreset->name(), pPreset);
+        m_pinnedPresets.append(pPreset);
+    }
+}
+
+void EffectChainPresetManager::movePinnedPresetsToFront() {
+    for (auto it = m_pinnedPresets.crbegin(); it != m_pinnedPresets.crend(); ++it) {
+        m_effectChainPresetsSorted.removeAll(*it);
+        m_effectChainPresetsSorted.prepend(*it);
+        m_quickEffectChainPresetsSorted.removeAll(*it);
+        m_quickEffectChainPresetsSorted.prepend(*it);
+    }
+}
+
 void EffectChainPresetManager::generateDefaultQuickEffectPresets() {
     // importDefaultPresets should be called before this function
     DEBUG_ASSERT(!m_effectChainPresetsSorted.isEmpty());
@@ -625,7 +652,9 @@ void EffectChainPresetManager::resetToDefaults() {
     importUserPresets();
     importDefaultPresets();
     generateDefaultQuickEffectPresets();
+    loadPinnedPresets();
     prependRemainingPresetsToLists();
+    movePinnedPresetsToFront();
 
     // Re-add the empty chain preset
     EffectChainPresetPointer pEmptyChainPreset = createEmptyReadOnlyChainPreset();
@@ -748,6 +777,7 @@ EffectsXmlData EffectChainPresetManager::readEffectsXml(
     }
 
     importUserPresets();
+    loadPinnedPresets();
 
     // Reload order of custom chain presets
     QDomElement chainPresetsElement =
@@ -803,6 +833,7 @@ EffectsXmlData EffectChainPresetManager::readEffectsXml(
     }
 
     prependRemainingPresetsToLists();
+    movePinnedPresetsToFront();
 
     // Create the empty '---' chain preset on each start.
     // Its sole purpose is to eject the current QuickEffect chain presets via GUI.

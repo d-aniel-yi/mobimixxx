@@ -96,12 +96,16 @@ class EffectChainPresetManager : public QObject {
 
     void importUserPresets();
     void importDefaultPresets();
+    // mobimixxx: presets with a fixed position right after the empty preset
+    void loadPinnedPresets();
+    void movePinnedPresetsToFront();
     void generateDefaultQuickEffectPresets();
     void prependRemainingPresetsToLists();
 
     QHash<QString, EffectChainPresetPointer> m_effectChainPresets;
     // The sort orders are chosen by the user in DlgPrefEffects.
     QList<EffectChainPresetPointer> m_effectChainPresetsSorted;
+    QList<EffectChainPresetPointer> m_pinnedPresets;
     QList<EffectChainPresetPointer> m_quickEffectChainPresetsSorted;
 
     UserSettingsPointer m_pConfig;
