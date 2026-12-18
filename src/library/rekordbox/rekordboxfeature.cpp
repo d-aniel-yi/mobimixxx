@@ -1671,6 +1671,15 @@ TreeItemModel* RekordboxFeature::sidebarModel() const {
 }
 
 QString RekordboxFeature::formatRootViewHtml() const {
+    // mobimixxx: this is what the browser shows while no stick is plugged in
+    if (m_pConfig->getValue(ConfigKey(QStringLiteral("[mobimixxx]"),
+                                    QStringLiteral("UsbOnly")),
+                false)) {
+        return QStringLiteral("<h2>%1</h2><p>%2</p>")
+                .arg(tr("No USB stick"),
+                        tr("Plug in a stick that was exported from rekordbox. "
+                           "It opens here by itself."));
+    }
     QString title = tr("Rekordbox");
     QString summary = tr(
             "Reads databases exported for Pioneer CDJ / XDJ players using "
@@ -1753,7 +1762,6 @@ void RekordboxFeature::openPendingDevice() {
         if (!data.isEmpty() && data.first().toString() == path) {
             const QModelIndex index = m_pSidebarModel->index(row, 0);
             activateChild(index);
-            emit featureSelect(this, index);
             // As on a player, plugging in a stick goes to its track list
             ControlObject::set(
                     ConfigKey(QStringLiteral("[Skin]"),
@@ -1860,6 +1868,8 @@ void RekordboxFeature::onRekordboxDevicesFound() {
         if (root->childRows() > 0) {
             // Devices have since been unmounted
             m_pSidebarModel->removeRows(0, root->childRows());
+            // Do not leave a track list on screen that can no longer be played
+            emit switchToView(QStringLiteral("REKORDBOXHOME"));
         }
     } else {
         for (int deviceIndex = 0; deviceIndex < root->childRows(); deviceIndex++) {
@@ -1926,4 +1936,16 @@ void RekordboxFeature::onTracksFound() {
 
     m_pRekordboxPlaylistModel->setPlaylist(devicePlaylist);
     emit showTrackModel(m_pRekordboxPlaylistModel);
+
+    // mobimixxx: the playlists were added behind the sidebar's back, so let it
+    // look again, and select the stick they belong to.
+    emit m_pSidebarModel->layoutChanged();
+    TreeItem* pRoot = m_pSidebarModel->getRootItem();
+    for (int row = 0; row < pRoot->childRows(); ++row) {
+        const QVariantList data = pRoot->child(row)->getData().toList();
+        if (!data.isEmpty() && data.first().toString() == devicePlaylist) {
+            emit featureSelect(this, m_pSidebarModel->index(row, 0));
+            break;
+        }
+    }
 }

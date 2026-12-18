@@ -59,6 +59,11 @@ void SidebarModel::addLibraryFeature(LibraryFeature* pFeature) {
             &QAbstractItemModel::modelReset,
             this,
             &SidebarModel::slotModelReset);
+    // mobimixxx: for features that fill in their tree on another thread
+    connect(model,
+            &QAbstractItemModel::layoutChanged,
+            this,
+            [this] { emit layoutChanged(); });
     connect(model,
             &QAbstractItemModel::dataChanged,
             this,
