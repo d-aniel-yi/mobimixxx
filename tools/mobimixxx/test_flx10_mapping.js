@@ -200,6 +200,10 @@ test("jog dial shows time, BPM and position", () => {
 test("every pad in every mode can be pressed", () => {
     for (let s = 0x97; s <= 0x9E; s++) { for (let note = 0; note < 128; note++) { tap(s, note); } }
 });
+test("every button, knob and fader can be used", () => {
+    inputs.forEach((_f, key) => [0x7F, 0x00, 0x41].forEach(value => press(key >> 8, key & 0xFF, value)));
+    runTimers();
+});
 test("shutdown turns lights off", () => {
     M.shutdown();
     lights.forEach((value, key) => {
@@ -211,6 +215,7 @@ let failed = 0;
 tests.forEach(([name, f]) => {
     try { f(); console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}\n     ${e.message.split("\n").slice(0, 6).join(" ")}`); }
 });
+// Lists every Mixxx control the mapping touched, to compare with a running app
 if (process.argv.includes("--controls")) { console.log([...used].sort().join("\n")); }
 console.log(`${inputs.size} inputs, ${lights.size} outputs`);
 process.exit(failed ? 1 : 0);
