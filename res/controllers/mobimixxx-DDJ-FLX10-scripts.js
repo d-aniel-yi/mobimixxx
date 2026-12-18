@@ -376,6 +376,8 @@ const setUpDeck = function(deck) {
             engine.softTakeover(group, "rate", false);
             engine.setParameter(group, "rate", value);
             engine.softTakeover(group, "rate", true);
+            // It ignores the first value it gets, so that is not the next move
+            engine.setParameter(group, "rate", value);
             return;
         }
         engine.setParameter(group, "rate", value);
