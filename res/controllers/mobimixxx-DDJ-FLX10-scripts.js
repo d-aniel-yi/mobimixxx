@@ -18,7 +18,9 @@ MobiFLX10.config = {
     rpm: 33 + 1 / 3,
     alpha: 1 / 32,
     beta: 1 / 32 / 64,
-    jogScale: 0.1, // pitch bend and paused search, outer ring
+    // How far one turn of the outer ring moves a playing track, in seconds.
+    // LIGHT, NORMAL and STRONG on the utility page.
+    bendSecondsPerTurn: [0.06, 0.12, 0.24],
     fastSearchScale: 2, // +4 BEAT JUMP and turn
     // Show BPM, time, tempo, key and position on the jog dials
     jogInfo: true,
@@ -116,8 +118,13 @@ const send = function(status, number, value) {
     sent.set(key, value);
     midi.sendShortMsg(status, number, value);
 };
+// A few at a time: a controller can drop messages from a long burst
 MobiFLX10.refresh = function() {
-    sent.forEach((value, key) => midi.sendShortMsg(key >> 7, key & 0x7F, value));
+    const keys = Array.from(sent.keys());
+    const timer = engine.beginTimer(20, () => {
+        keys.splice(0, 40).forEach(key => midi.sendShortMsg(key >> 7, key & 0x7F, sent.get(key)));
+        if (keys.length === 0) { engine.stopTimer(timer); }
+    });
 };
 const light = (channel, notes, on) => [].concat(notes).forEach(note => send(NOTE + channel, note, on ? ON : OFF));
 const send14 = function(msb, value) {
@@ -143,12 +150,17 @@ const watch = function(group, key, callback) {
 // ---------------------------------------------------------------------------
 // Input helpers
 // ---------------------------------------------------------------------------
+// Mixxx keeps handlers after a script stops. If it starts again, for example
+// when the settings are saved, each button would work twice and every toggle
+// would cancel itself out. So they are taken off in shutdown().
+let handlers = [];
+const onMessage = (status, number, callback) => handlers.push(midi.makeInputHandler(status, number, callback));
 const onNote = (channel, note, callback) =>
-    midi.makeInputHandler(NOTE + channel, note, (_c, _n, value) => callback(value > 0));
+    onMessage(NOTE + channel, note, (_c, _n, value) => callback(value > 0));
 const onPress = (channel, note, callback) =>
     onNote(channel, note, pressed => { if (pressed) { callback(); } });
 const onTurn = (channel, number, callback) =>
-    midi.makeInputHandler(CC + channel, number, (_c, _n, value) => callback(value));
+    onMessage(CC + channel, number, (_c, _n, value) => callback(value));
 // 14-bit knobs and faders send MSB then LSB. Acting on the LSB alone gives one
 // update for each movement.
 const onFader = function(channel, msb, callback) {
@@ -446,7 +458,14 @@ const setUpDeck = function(deck) {
             engine.scratchDisable(deck, true);
         }
     });
-    const bend = value => set(group, "jog", ticks(value) * MobiFLX10.config.jogScale);
+    // Mixxx moves by 0.001 seconds for each step of "jog"
+    let bendScale = 0;
+    watch("[mobimixxx]", "jog_bend", value => {
+        const seconds = MobiFLX10.config.bendSecondsPerTurn[clamp(Math.round(value), 0, 2)];
+        bendScale = seconds / MobiFLX10.config.ticksPerRevolution / 0.001;
+    });
+    // Added up, as several messages can arrive before Mixxx uses the value
+    const bend = value => set(group, "jog", get(group, "jog") + ticks(value) * bendScale);
     const adjustLoop = value => {
         if (!s.adjust) { return false; }
         const key = s.adjust === "loop_in" ? "loop_start_position" : "loop_end_position";
@@ -664,6 +683,7 @@ const setUpPads = function(deck) {
         }
     }
 
+    const looping = d => get(grp(d), "loop_enabled") > 0;
     // Hot cue lights: the cue's colour, blinking while a saved loop runs
     const hotcueLight = number => {
         const page = number > 8 ? 1 : 0;
@@ -677,7 +697,6 @@ const setUpPads = function(deck) {
         setLight(MODE.HOT_CUE, page, (number - 1) % 8, value);
         setLight(MODE.KEYBOARD, page, (number - 1) % 8, value);
     };
-    const looping = d => get(grp(d), "loop_enabled") > 0;
     for (let number = 1; number <= HOTCUES; number++) {
         watch(group, `hotcue_${number}_status`, () => s.padLights(MODE.HOT_CUE));
         watch(group, `hotcue_${number}_color`, () => s.padLights(MODE.HOT_CUE));
@@ -896,6 +915,23 @@ const setUpBeatFx = function() {
         state.beatFxOn = !state.beatFxOn;
         MobiFLX10.applyBeatFx();
     }));
+    // The same from the Beat FX panel on the screen
+    const touched = (key, callback) =>
+        engine.makeConnection("[mobimixxx]", `touch_fx_${key}`, value => { if (value > 0) { callback(); } });
+    touched("on", () => {
+        state.beatFxOn = !state.beatFxOn;
+        MobiFLX10.applyBeatFx();
+    });
+    touched("previous", () => choose((state.beatFx + BEAT_FX.length - 1) % BEAT_FX.length));
+    touched("next", () => choose((state.beatFx + 1) % BEAT_FX.length));
+    touched("shorter", () => step(-1));
+    touched("longer", () => step(1));
+    engine.makeConnection("[mobimixxx]", "touch_fx_target", value => {
+        if (value < 0) { return; }
+        state.target = clamp(Math.round(value), 0, TARGETS.length - 1);
+        MobiFLX10.applyBeatFx();
+        set("[mobimixxx]", "touch_fx_target", -1);
+    });
     // FX PART SELECT: none or all lit means the whole track
     Object.keys(PARTS).forEach(name => {
         const note = PARTS[name].fxNote;
@@ -1025,11 +1061,19 @@ MobiFLX10.init = function() {
     setUpBeatFx();
     DECKS.forEach(deck => state[deck].padLights());
     MobiFLX10.blinkTimer = engine.beginTimer(MobiFLX10.config.blinkMs, blink);
+    // Once the skin is there and the controller has settled
+    engine.beginTimer(2500, () => {
+        MobiFLX10.setActiveDeck(state.left);
+        MobiFLX10.setActiveDeck(state.right);
+        MobiFLX10.refresh();
+    }, true);
     MobiFLX10.jogTimer = engine.beginTimer(33, () => DECKS.forEach(updateJogPosition));
 };
 
 MobiFLX10.shutdown = function() {
     [MobiFLX10.blinkTimer, MobiFLX10.jogTimer].forEach(timer => { if (timer) { engine.stopTimer(timer); } });
+    handlers.forEach(handler => { if (handler) { handler.disconnect(); } });
+    handlers = [];
     const keys = Array.from(sent.keys());
     keys.forEach(key => send(key >> 7, key & 0x7F, 0));
     // Hide the jog dial information rather than showing zeros

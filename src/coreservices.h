@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <vector>
 
 #include "preferences/settingsmanager.h"
 #include "util/timer.h"
@@ -21,6 +22,7 @@ class VinylControlManager;
 class TrackCollectionManager;
 class Library;
 class SkinControls;
+class ControlObject;
 class ControlPushButton;
 struct LibraryScanResultSummary;
 
@@ -113,6 +115,7 @@ class CoreServices : public QObject {
 
   private:
     bool initializeDatabase();
+    void createStandaloneControls();
     void initializeKeyboard();
     void initializeSettings();
     void initializeScreensaverManager();
@@ -126,6 +129,7 @@ class CoreServices : public QObject {
 
     std::shared_ptr<SettingsManager> m_pSettingsManager;
     std::shared_ptr<mixxx::ControlIndicatorTimer> m_pControlIndicatorTimer;
+    std::vector<std::unique_ptr<ControlObject>> m_standaloneControls;
     std::shared_ptr<EffectsManager> m_pEffectsManager;
     std::shared_ptr<EngineMixer> m_pEngine;
     std::shared_ptr<SoundManager> m_pSoundManager;

@@ -13,7 +13,7 @@ const lights = new Map();
 const used = new Set();
 let timers = [];
 const id = (group, key) => `${group},${key}`;
-const defaults = key => /hotcue_\d+_position/.test(key) ? -1 : (["rate_ratio", "jog_mode"].includes(key) ? 1 : 0);
+const defaults = key => /hotcue_\d+_position/.test(key) ? -1 : (["rate_ratio", "jog_mode", "jog_bend"].includes(key) ? 1 : 0);
 
 const engine = {
     getValue: (g, k) => { used.add(id(g, k)); return values.has(id(g, k)) ? values.get(id(g, k)) : defaults(k); },

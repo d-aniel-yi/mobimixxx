@@ -12,6 +12,7 @@
 #include "broadcast/broadcastmanager.h"
 #endif
 #include "control/controlindicatortimer.h"
+#include "control/controlobject.h"
 #include "controllers/controllermanager.h"
 #include "controllers/keyboard/keyboardeventfilter.h"
 #include "database/mixxxdb.h"
@@ -480,6 +481,38 @@ void CoreServices::initializeLogging() {
             logFlags);
 }
 
+void CoreServices::createStandaloneControls() {
+    // mobimixxx: the skin and the controller mapping talk to each other with
+    // these. They have to exist before either of them is loaded.
+    const auto add = [this](const char* item, double defaultValue, bool persist) {
+        m_standaloneControls.push_back(std::make_unique<ControlObject>(
+                ConfigKey(QStringLiteral("[mobimixxx]"), QString::fromLatin1(item)),
+                true,
+                false,
+                persist,
+                defaultValue));
+    };
+    // Settings
+    add("hotcue_gate", 0, true);
+    add("jog_bend", 1, true);
+    add("my_settings_auto", 0, true);
+    // What the controller is doing
+    add("left_deck", 1, false);
+    add("right_deck", 2, false);
+    add("pad_mode_left", 0, false);
+    add("pad_mode_right", 0, false);
+    add("beat_fx_target", 4, false);
+    add("beat_fx_beats", 5, false);
+    add("beat_fx_on", 0, false);
+    // What was touched on the screen
+    add("touch_fx_on", 0, false);
+    add("touch_fx_previous", 0, false);
+    add("touch_fx_next", 0, false);
+    add("touch_fx_shorter", 0, false);
+    add("touch_fx_longer", 0, false);
+    add("touch_fx_target", -1, false);
+}
+
 void CoreServices::initialize(QApplication* pApp) {
     VERIFY_OR_DEBUG_ASSERT(!m_isInitialized) {
         return;
@@ -563,6 +596,8 @@ void CoreServices::initialize(QApplication* pApp) {
     m_pVCManager = nullptr;
 #endif
 
+    createStandaloneControls();
+
     emit initializationProgressUpdate(40, tr("decks"));
     // Create the player manager. (long)
     m_pPlayerManager = std::make_shared<PlayerManager>(
@@ -583,7 +618,18 @@ void CoreServices::initialize(QApplication* pApp) {
 
     m_pPlayerManager->addConfiguredDecks();
 
-    for (int i = 0; i < kSamplerCount; ++i) {
+    // mobimixxx: the controller is set up before the skin is loaded, so all the
+    // decks and samplers that it has lights and buttons for are needed now
+    const bool standalone = pConfig->getValue(
+            ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("UsbOnly")), false);
+    if (standalone) {
+        constexpr int kStandaloneDecks = 4;
+        ControlObject::set(ConfigKey(QStringLiteral("[App]"), QStringLiteral("num_decks")),
+                kStandaloneDecks);
+    }
+    constexpr int kStandaloneSamplers = 16;
+    const int samplers = standalone ? kStandaloneSamplers : kSamplerCount;
+    for (int i = 0; i < samplers; ++i) {
         m_pPlayerManager->addSampler();
     }
 
@@ -959,6 +1005,7 @@ void CoreServices::finalize() {
     // that all modified track metadata of loaded tracks is saved.
     qDebug() << t.elapsed(false).debugMillisWithUnit() << "deleting PlayerManager";
     CLEAR_AND_CHECK_DELETED(m_pPlayerManager);
+    m_standaloneControls.clear();
 
     // Delete the library after the view so there are no dangling pointers to
     // the data models.
