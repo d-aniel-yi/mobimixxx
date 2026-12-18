@@ -1,0 +1,73 @@
+/* mobimixxx */
+#Mixxx, WWidget, QWidget { background-color: transparent; color: #eef2f8; font-family: "Open Sans"; font-size: 14px; }
+#Mixxx { background-color: #05070c; }
+WLabel, WTrackProperty, WNumber, WTime, WKey { background: transparent; }
+
+/* Top bar */
+#TopBar { background-color: #0b0f17; border-bottom: 1px solid #1f2735; padding: 1px 6px; qproperty-layoutSpacing: 4; }
+#TabButton, #ViewButton, #ViewButtonOn, #ToolButton { font-weight: bold; border: none; border-radius: 4px; padding: 0 16px; color: #7f8ba0; }
+#TabButton { font-size: 17px; }
+#TabButton[displayValue="1"] { color: #ffffff; border-bottom: 3px solid #2f9bff; border-radius: 0; }
+#ViewButton, #ViewButtonOn { font-size: 15px; }
+#ViewButtonOn { color: #ffffff; background-color: #1b2a42; }
+#ToolButton { padding: 0; font-size: 16px; color: #b9c3d4; background-color: #151b27; }
+#ToolButton[displayValue="1"], #ToolButton[displayValue="2"] { color: #ffffff; background-color: #c42020; }
+#Clock { font-size: 22px; font-weight: bold; padding: 0 8px 0 14px; qproperty-alignment: 'AlignVCenter | AlignRight'; }
+
+/* Waveforms */
+#Lane { border-bottom: 1px solid #1f2735; background-color: #000000; }
+#LaneInfo1, #LaneInfo2, #LaneInfo3, #LaneInfo4 { background-color: #0b0f17; padding: 4px 0; }
+#LaneInfo1 { border-left: 4px solid #2f9bff; } #LaneInfo2 { border-left: 4px solid #ff4b4b; }
+#LaneInfo3 { border-left: 4px solid #f0f3f8; } #LaneInfo4 { border-left: 4px solid #35d06a; }
+#LaneNumber1, #LaneNumber2, #LaneNumber3, #LaneNumber4 { font-size: 30px; font-weight: bold; }
+#LaneNumber1 { color: #2f9bff; } #LaneNumber2 { color: #ff4b4b; } #LaneNumber3 { color: #f0f3f8; } #LaneNumber4 { color: #35d06a; }
+#LaneKey { font-size: 15px; font-weight: bold; color: #b9c3d4; }
+#Parts { background-color: #0b0f17; padding: 2px; qproperty-layoutSpacing: 2; }
+#PartDrums, #PartVocal, #PartInst { font-size: 12px; font-weight: bold; border-radius: 3px; color: #7f8ba0; background-color: #151b27; border: none; }
+#PartDrums[displayValue="1"] { background-color: #3a6df0; color: #ffffff; }
+#PartVocal[displayValue="1"] { background-color: #1fb457; color: #06140b; }
+#PartInst[displayValue="1"] { background-color: #e2622a; color: #160a04; }
+
+/* Deck panels */
+#CardsRow { qproperty-layoutSpacing: 2; padding-top: 2px; }
+#Card { background-color: #0e131c; }
+#CardBadge1, #CardBadge2, #CardBadge3, #CardBadge4 { background-color: #1a2130; padding: 4px 0; }
+#CardBadge1[highlight="1"] { background-color: #1668bd; } #CardBadge2[highlight="1"] { background-color: #b92b2b; }
+#CardBadge3[highlight="1"] { background-color: #6c7788; } #CardBadge4[highlight="1"] { background-color: #1c8143; }
+#BadgeWord { font-size: 10px; font-weight: bold; } #BadgeNumber { font-size: 28px; font-weight: bold; }
+#OnAir { font-size: 9px; font-weight: bold; color: transparent; }
+#OnAir[highlight="1"] { color: #ffffff; background-color: #e01b1b; }
+#CardTitleRow { background-color: #1a2130; padding: 0 8px; }
+#Title { font-size: 17px; font-weight: bold; } #Artist { font-size: 13px; color: #b9c3d4; }
+#TimeBox { padding: 2px 4px; }
+#Time { font-size: 27px; font-weight: bold; }
+#LampRow { qproperty-layoutSpacing: 2; }
+#LampButton, #LampQuantize, #LampSync, #LampMaster { font-size: 11px; font-weight: bold; border: none; border-radius: 3px; color: #7f8ba0; background-color: #1a2130; }
+#LampButton[displayValue="1"] { color: #06140b; background-color: #3cf06a; }
+#LampQuantize[displayValue="1"] { color: #ffffff; background-color: #d92626; }
+#LampSync[displayValue="1"] { color: #04121f; background-color: #43b4ff; }
+#LampMaster[displayValue="1"], #LampMaster[displayValue="2"] { color: #170d00; background-color: #ff9d1f; }
+#TempoBox { background-color: #131926; padding: 2px 6px; }
+#Bpm { font-size: 27px; font-weight: bold; } #Rate { font-size: 14px; font-weight: bold; } #Range { font-size: 11px; color: #3cf06a; }
+
+/* Browser: rows tall enough for a fingertip */
+#BrowserSide { background-color: #0b0f17; border-right: 1px solid #1f2735; }
+WSearchLineEdit { font-size: 16px; background-color: #151b27; color: #ffffff; border: 1px solid #2a3447; border-radius: 4px; margin: 4px; padding: 4px 8px; }
+WLibrarySidebar { font-size: 16px; background-color: #0b0f17; border: none; outline: none; }
+WLibrarySidebar::item { min-height: 40px; padding-left: 4px; }
+WLibrarySidebar::item:selected { background-color: #1668bd; color: #ffffff; }
+WTrackTableView { font-size: 16px; background-color: #05070c; alternate-background-color: #0e131c; selection-background-color: #1668bd; selection-color: #ffffff; border: none; gridline-color: #1f2735; outline: none; }
+QTextBrowser, WLibraryTextBrowser { background-color: #05070c; color: #b9c3d4; font-size: 16px; border: none; }
+WTrackTableViewHeader { background-color: #151b27; }
+WTrackTableViewHeader::section, QHeaderView::section { background-color: #151b27; color: #b9c3d4; border: none; border-right: 1px solid #2a3447; padding: 6px; font-size: 13px; font-weight: bold; }
+QScrollBar:vertical { background: #0b0f17; width: 22px; margin: 0; }
+QScrollBar:horizontal { background: #0b0f17; height: 14px; margin: 0; }
+QScrollBar::handle { background: #3a475e; border-radius: 4px; min-height: 48px; min-width: 48px; }
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { background: none; border: none; width: 0; height: 0; }
+
+/* Status bar */
+#StatusBar { background-color: #0b0f17; border-top: 1px solid #1f2735; padding: 0 8px; qproperty-layoutSpacing: 8; }
+#StatusCaption { font-size: 11px; font-weight: bold; color: #7f8ba0; }
+#StatusValue { font-size: 14px; font-weight: bold; color: #ffffff; }
+#StatusFx { font-size: 13px; font-weight: bold; color: #4b566a; background-color: #151b27; border-radius: 3px; padding: 2px 12px; }
+#StatusFx[highlight="1"] { color: #170d00; background-color: #ff9d1f; }

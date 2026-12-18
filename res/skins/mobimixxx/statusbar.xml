@@ -1,0 +1,57 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>StatusBar</ObjectName>
+    <Layout>horizontal</Layout>
+    <Size>0me,36f</Size>
+    <Children>
+        <Label><ObjectName>StatusCaption</ObjectName><Text>PADS</Text></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>HOT CUE</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_left</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>PAD FX 1</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_left</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>BEAT JUMP</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_left</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>SAMPLER</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_left</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>KEYBOARD</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_left</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>PAD FX 2</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_left</ConfigKey><Transform><IsEqual>5</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>BEAT LOOP</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_left</ConfigKey><Transform><IsEqual>6</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>KEY SHIFT</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_left</ConfigKey><Transform><IsEqual>7</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+
+        <WidgetGroup><Size>0me,0min</Size></WidgetGroup>
+
+        <Label><ObjectName>StatusCaption</ObjectName><Text>COLOR FX</Text></Label>
+        <EffectChainName><ObjectName>StatusValue</ObjectName><EffectUnitGroup>[QuickEffectRack1_[Channel1]]</EffectUnitGroup></EffectChainName>
+        <Label><ObjectName>StatusCaption</ObjectName><Text>BEAT FX</Text></Label>
+        <EffectChainName><ObjectName>StatusValue</ObjectName><EffectUnit>1</EffectUnit></EffectChainName>
+        <Label><ObjectName>StatusValue</ObjectName><Text>1/16</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_beats</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>1/8</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_beats</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>1/4</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_beats</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>1/2</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_beats</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>3/4</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_beats</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>1</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_beats</ConfigKey><Transform><IsEqual>5</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>2</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_beats</ConfigKey><Transform><IsEqual>6</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>4</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_beats</ConfigKey><Transform><IsEqual>7</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>8</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_beats</ConfigKey><Transform><IsEqual>8</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>16</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_beats</ConfigKey><Transform><IsEqual>9</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>32</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_beats</ConfigKey><Transform><IsEqual>10</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>CH 1</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_target</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>CH 2</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_target</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>CH 3</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_target</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>CH 4</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_target</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>MASTER</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_target</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>MIC</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_target</ConfigKey><Transform><IsEqual>5</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>SAMPLER</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_target</ConfigKey><Transform><IsEqual>6</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+
+        <Label><ObjectName>StatusFx</ObjectName><Text>ON</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],beat_fx_on</ConfigKey><BindProperty>highlight</BindProperty></Connection></Label>
+        <WidgetGroup><Size>0me,0min</Size></WidgetGroup>
+
+        <Label><ObjectName>StatusCaption</ObjectName><Text>PADS</Text></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>HOT CUE</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_right</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>PAD FX 1</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_right</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>BEAT JUMP</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_right</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>SAMPLER</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_right</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>KEYBOARD</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_right</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>PAD FX 2</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_right</ConfigKey><Transform><IsEqual>5</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>BEAT LOOP</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_right</ConfigKey><Transform><IsEqual>6</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+        <Label><ObjectName>StatusValue</ObjectName><Text>KEY SHIFT</Text><Alignment>center</Alignment><Connection><ConfigKey>[mobimixxx],pad_mode_right</ConfigKey><Transform><IsEqual>7</IsEqual></Transform><BindProperty>visible</BindProperty></Connection></Label>
+
+    </Children>
+  </WidgetGroup>
+</Template>

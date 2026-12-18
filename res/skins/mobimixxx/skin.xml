@@ -1,0 +1,184 @@
+<!--
+  mobimixxx, a touch skin for playing from a USB stick with a DDJ-FLX10.
+  The view names and the order of the panels follow club media players. All
+  artwork and styling here are original. License: GPL, version 2 or later.
+-->
+<skin>
+  <manifest>
+    <title>mobimixxx</title>
+    <author>mobimixxx</author>
+    <version>0.3</version>
+    <description>Standalone player layout with 2, 2/4 and 4 deck views</description>
+    <language>*</language>
+    <license>GPL</license>
+    <attributes>
+      <attribute config_key="[App],num_decks">4</attribute>
+      <attribute config_key="[App],num_samplers">16</attribute>
+      <!-- 1: 2 DECK, 2: 2/4 DECK, 3: 4 DECK -->
+      <attribute persist="true" config_key="[mobimixxx],view">2</attribute>
+      <!-- Which deck each side of the controller has selected -->
+      <attribute config_key="[mobimixxx],left_deck">1</attribute>
+      <attribute config_key="[mobimixxx],right_deck">2</attribute>
+      <!-- Beat FX settings, reported by the controller mapping -->
+      <attribute config_key="[mobimixxx],beat_fx_target">4</attribute>
+      <attribute config_key="[mobimixxx],beat_fx_beats">5</attribute>
+      <attribute config_key="[mobimixxx],beat_fx_on">0</attribute>
+      <attribute config_key="[mobimixxx],pad_mode_left">0</attribute>
+      <attribute config_key="[mobimixxx],pad_mode_right">0</attribute>
+      <attribute config_key="[Skin],show_maximized_library">0</attribute>
+      <attribute config_key="[Skin],show_library_coverart">0</attribute>
+      <attribute config_key="[Skin],show_intro_outro_cues">0</attribute>
+    </attributes>
+  </manifest>
+
+  <ObjectName>Mixxx</ObjectName>
+  <Style src="skin:style.qss"/>
+  <MinimumSize>1180,740</MinimumSize>
+  <SizePolicy>me,me</SizePolicy>
+  <Layout>vertical</Layout>
+
+  <LaunchImageStyle>
+    LaunchImage { background-color: #05070c; }
+    QLabel {
+      image: url(skin:/images/logo.svg);
+      margin-bottom: 24px;
+      min-width: 480px; max-width: 480px;
+      min-height: 96px; max-height: 96px;
+    }
+    QProgressBar { background-color: #1b212c; border: none; max-height: 4px; min-width: 480px; }
+    QProgressBar::chunk { background-color: #2f9bff; }
+  </LaunchImageStyle>
+
+  <Children>
+    <!-- Waveforms and deck panels exist once and move between the views -->
+    <SingletonDefinition>
+      <ObjectName>Lane1</ObjectName>
+      <Layout>vertical</Layout>
+      <SizePolicy>me,me</SizePolicy>
+      <Children><Template src="skin:lane.xml"><SetVariable name="n">1</SetVariable></Template></Children>
+    </SingletonDefinition>
+    <SingletonDefinition>
+      <ObjectName>Lane2</ObjectName>
+      <Layout>vertical</Layout>
+      <SizePolicy>me,me</SizePolicy>
+      <Children><Template src="skin:lane.xml"><SetVariable name="n">2</SetVariable></Template></Children>
+    </SingletonDefinition>
+    <SingletonDefinition>
+      <ObjectName>Lane3</ObjectName>
+      <Layout>vertical</Layout>
+      <SizePolicy>me,me</SizePolicy>
+      <Children><Template src="skin:lane.xml"><SetVariable name="n">3</SetVariable></Template></Children>
+    </SingletonDefinition>
+    <SingletonDefinition>
+      <ObjectName>Lane4</ObjectName>
+      <Layout>vertical</Layout>
+      <SizePolicy>me,me</SizePolicy>
+      <Children><Template src="skin:lane.xml"><SetVariable name="n">4</SetVariable></Template></Children>
+    </SingletonDefinition>
+
+    <Template src="skin:topbar.xml"/>
+
+    <WidgetGroup>
+      <ObjectName>Waveforms</ObjectName>
+      <Layout>vertical</Layout>
+      <SizePolicy>me,me</SizePolicy>
+      <Connection><ConfigKey>[Skin],show_maximized_library</ConfigKey><Transform><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children>
+    <WidgetGroup>
+      <ObjectName>Waveforms2</ObjectName>
+      <Layout>vertical</Layout>
+      <SizePolicy>me,me</SizePolicy>
+      <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>3</IsEqual><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children>
+        <WidgetGroup>
+          <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><SingletonContainer><ObjectName>Lane1</ObjectName></SingletonContainer></Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><SingletonContainer><ObjectName>Lane3</ObjectName></SingletonContainer></Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><SingletonContainer><ObjectName>Lane2</ObjectName></SingletonContainer></Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><SingletonContainer><ObjectName>Lane4</ObjectName></SingletonContainer></Children>
+        </WidgetGroup>
+      </Children>
+    </WidgetGroup>
+
+    <WidgetGroup>
+      <ObjectName>Waveforms4</ObjectName>
+      <Layout>vertical</Layout>
+      <SizePolicy>me,me</SizePolicy>
+      <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children>
+        <SingletonContainer><ObjectName>Lane1</ObjectName></SingletonContainer>
+        <SingletonContainer><ObjectName>Lane2</ObjectName></SingletonContainer>
+        <SingletonContainer><ObjectName>Lane3</ObjectName></SingletonContainer>
+        <SingletonContainer><ObjectName>Lane4</ObjectName></SingletonContainer>
+      </Children>
+    </WidgetGroup>
+      </Children>
+    </WidgetGroup>
+
+    <Template src="skin:library.xml"/>
+
+    <WidgetGroup>
+      <ObjectName>CardsRow</ObjectName>
+      <Layout>horizontal</Layout>
+      <SizePolicy>me,f</SizePolicy>
+      <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>1</IsEqual><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children>
+        <Template src="skin:card.xml"><SetVariable name="n">1</SetVariable><SetVariable name="side">left</SetVariable></Template>
+        <Template src="skin:card.xml"><SetVariable name="n">2</SetVariable><SetVariable name="side">right</SetVariable></Template>
+      </Children>
+    </WidgetGroup>
+    <WidgetGroup>
+      <ObjectName>CardsRow</ObjectName>
+      <Layout>horizontal</Layout>
+      <SizePolicy>me,f</SizePolicy>
+      <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>1</IsEqual><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children>
+        <Template src="skin:card.xml"><SetVariable name="n">3</SetVariable><SetVariable name="side">left</SetVariable></Template>
+        <Template src="skin:card.xml"><SetVariable name="n">4</SetVariable><SetVariable name="side">right</SetVariable></Template>
+      </Children>
+    </WidgetGroup>
+    <WidgetGroup>
+      <ObjectName>CardsRow</ObjectName>
+      <Layout>horizontal</Layout>
+      <SizePolicy>me,f</SizePolicy>
+      <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children>
+        <WidgetGroup>
+          <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><Template src="skin:card.xml"><SetVariable name="n">1</SetVariable><SetVariable name="side">left</SetVariable></Template></Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><Template src="skin:card.xml"><SetVariable name="n">3</SetVariable><SetVariable name="side">left</SetVariable></Template></Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><Template src="skin:card.xml"><SetVariable name="n">2</SetVariable><SetVariable name="side">right</SetVariable></Template></Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><Template src="skin:card.xml"><SetVariable name="n">4</SetVariable><SetVariable name="side">right</SetVariable></Template></Children>
+        </WidgetGroup>
+      </Children>
+    </WidgetGroup>
+
+    <Template src="skin:statusbar.xml"/>
+  </Children>
+</skin>

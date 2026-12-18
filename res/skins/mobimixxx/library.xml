@@ -1,0 +1,20 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>Browser</ObjectName>
+    <Layout>horizontal</Layout>
+    <SizePolicy>me,me</SizePolicy>
+    <Connection><ConfigKey>[Skin],show_maximized_library</ConfigKey><BindProperty>visible</BindProperty></Connection>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>BrowserSide</ObjectName>
+        <Layout>vertical</Layout>
+        <Size>300f,0me</Size>
+        <Children>
+          <SearchBox><ObjectName>SearchBox</ObjectName><Size>0me,44f</Size></SearchBox>
+          <LibrarySidebar/>
+        </Children>
+      </WidgetGroup>
+      <Library><ShowButtonText>true</ShowButtonText><TrackTableBackgroundColorOpacity>0.35</TrackTableBackgroundColorOpacity><BgColor>#05070c</BgColor><FgColor>#eef2f8</FgColor></Library>
+    </Children>
+  </WidgetGroup>
+</Template>

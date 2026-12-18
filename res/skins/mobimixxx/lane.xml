@@ -1,0 +1,70 @@
+<Template>
+  <TrackWidgetGroup>
+    <ObjectName>Lane</ObjectName>
+    <Group>[Channel<Variable name="n"/>]</Group>
+    <Layout>horizontal</Layout>
+    <SizePolicy>me,me</SizePolicy>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>LaneInfo<Variable name="n"/></ObjectName>
+        <Layout>vertical</Layout>
+        <Size>56f,0me</Size>
+        <Children>
+          <Label><ObjectName>LaneNumber<Variable name="n"/></ObjectName><Text><Variable name="n"/></Text><Alignment>center</Alignment></Label>
+          <Key><ObjectName>LaneKey</ObjectName><Alignment>center</Alignment><Connection><ConfigKey>[Channel<Variable name="n"/>],visual_key</ConfigKey></Connection></Key>
+          <WidgetGroup><Size>0min,0me</Size></WidgetGroup>
+        </Children>
+      </WidgetGroup>
+      <!-- Only shown for a track with stems -->
+      <WidgetGroup>
+        <ObjectName>Parts</ObjectName>
+        <Layout>vertical</Layout>
+        <Size>72f,0me</Size>
+        <Connection><ConfigKey>[Channel<Variable name="n"/>],stem_count</ConfigKey><BindProperty>visible</BindProperty></Connection>
+        <Children>
+          <PushButton>
+            <ObjectName>PartDrums</ObjectName><Size>0me,0me</Size><NumberStates>2</NumberStates>
+            <State><Number>0</Number><Text>DRUMS</Text></State><State><Number>1</Number><Text>DRUMS</Text></State>
+            <Connection><ConfigKey>[Channel<Variable name="n"/>_Stem1],mute</ConfigKey><Transform><Not/></Transform><ButtonState>LeftButton</ButtonState></Connection>
+          </PushButton>
+          <PushButton>
+            <ObjectName>PartVocal</ObjectName><Size>0me,0me</Size><NumberStates>2</NumberStates>
+            <State><Number>0</Number><Text>VOCAL</Text></State><State><Number>1</Number><Text>VOCAL</Text></State>
+            <Connection><ConfigKey>[Channel<Variable name="n"/>_Stem4],mute</ConfigKey><Transform><Not/></Transform><ButtonState>LeftButton</ButtonState></Connection>
+          </PushButton>
+          <PushButton>
+            <ObjectName>PartInst</ObjectName><Size>0me,0me</Size><NumberStates>2</NumberStates>
+            <State><Number>0</Number><Text>INST</Text></State><State><Number>1</Number><Text>INST</Text></State>
+            <Connection><ConfigKey>[Channel<Variable name="n"/>_Stem2],mute</ConfigKey><Transform><Not/></Transform><ButtonState>LeftButton</ButtonState></Connection>
+            <Connection><ConfigKey>[Channel<Variable name="n"/>_Stem3],mute</ConfigKey><Transform><Not/></Transform><ButtonState>LeftButton</ButtonState><ConnectValueToWidget>false</ConnectValueToWidget></Connection>
+          </PushButton>
+        </Children>
+      </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>WaveBox</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,me</SizePolicy>
+        <Children>
+          <Visual>
+            <TooltipId>waveform_display</TooltipId>
+            <Channel><Variable name="n"/></Channel>
+            <BgColor>#000000</BgColor>
+            <SignalColor>#2f7de6</SignalColor>
+            <SignalLowColor>#1f5fe0</SignalLowColor><SignalMidColor>#e08a1e</SignalMidColor><SignalHighColor>#f4f6fa</SignalHighColor>
+            <BeatColor>#c9d2e0</BeatColor><AxesColor>#00000000</AxesColor>
+            <PlayPosColor>#ffffff</PlayPosColor><EndOfTrackColor>#ff2b2b</EndOfTrackColor>
+            <SlipBorderOutlineColor>#3cf06a</SlipBorderOutlineColor><SlipBorderTopOutlineSize>4</SlipBorderTopOutlineSize><SlipBorderBottomOutlineSize>4</SlipBorderBottomOutlineSize>
+            <DefaultMark><Align>top|right</Align><Color>#ff3b3b</Color><TextColor>#ffffff</TextColor><Text> %1 </Text></DefaultMark>
+            <Mark><Control>cue_point</Control><Text>CUE</Text><Align>bottom|left</Align><Color>#ff9d1f</Color><TextColor>#111111</TextColor></Mark>
+            <MarkRange>
+              <StartControl>loop_start_position</StartControl><EndControl>loop_end_position</EndControl><EnabledControl>loop_enabled</EnabledControl>
+              <Color>#ff9d1f</Color><Opacity>0.45</Opacity><DisabledColor>#8a93a3</DisabledColor><DisabledOpacity>0.25</DisabledOpacity>
+            </MarkRange>
+            <Mark><Control>loop_start_position</Control><Color>#ff9d1f</Color></Mark>
+            <Mark><Control>loop_end_position</Control><Color>#ff9d1f</Color></Mark>
+          </Visual>
+        </Children>
+      </WidgetGroup>
+    </Children>
+  </TrackWidgetGroup>
+</Template>
