@@ -1,5 +1,16 @@
 # mobimixxx changes
 
+## v0.6.1
+
+- The FLX10 always gets the mobimixxx mapping. A simple mapping from the first
+  test build was still in the app and could be used instead, for example on
+  another USB port or PC. It had no quantize button, no Sound Color FX, no Beat
+  FX, few lights and a jog ring that bent far too much. It is gone now.
+- The tempo slider was upside down. Down is faster now, as on a CDJ.
+- The position of all knobs and faders is asked for again if the controller
+  does not answer at once. UTILITY shows whether it did.
+- New logo on the app and the start screen.
+
 ## v0.6.0
 
 - CHECK FOR UPDATE on the UTILITY page installs the latest version and opens
