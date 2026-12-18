@@ -77,6 +77,10 @@
             <Mark><Control>loop_end_position</Control><Color>#ff9d1f</Color></Mark>
                 <Connection><ConfigKey>[Channel<Variable name="n"/>],playposition</ConfigKey></Connection>
               </Overview>
+              <PhraseBar>
+                <ObjectName>PhraseBar</ObjectName><Size>0me,7f</Size>
+                <Group>[Channel<Variable name="n"/>]</Group>
+              </PhraseBar>
               </Children>
               </WidgetGroup>
             </Children>

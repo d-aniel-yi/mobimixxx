@@ -42,7 +42,7 @@
       </WidgetGroup>
       <WidgetGroup>
         <ObjectName>WaveBox</ObjectName>
-        <Layout>horizontal</Layout>
+        <Layout>vertical</Layout>
         <SizePolicy>me,me</SizePolicy>
         <Children>
           <Visual>
@@ -63,6 +63,10 @@
             <Mark><Control>loop_start_position</Control><Color>#ff9d1f</Color></Mark>
             <Mark><Control>loop_end_position</Control><Color>#ff9d1f</Color></Mark>
           </Visual>
+          <PhraseBar>
+            <ObjectName>PhraseNames</ObjectName><Size>0me,18f</Size>
+            <Group>[Channel<Variable name="n"/>]</Group><Scrolling>true</Scrolling>
+          </PhraseBar>
         </Children>
       </WidgetGroup>
     </Children>

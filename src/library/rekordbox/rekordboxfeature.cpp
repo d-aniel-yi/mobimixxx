@@ -21,6 +21,7 @@
 #include "library/library.h"
 #include "library/queryutil.h"
 #include "library/rekordbox/rekordboxconstants.h"
+#include "library/rekordbox/rekordboxphrases.h"
 #include "library/rekordbox/rekordboxstems.h"
 #include "library/rekordbox/rekordboxwaveform.h"
 #include "library/trackcollection.h"
@@ -1492,6 +1493,8 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
         readAnalyze(track, sampleRate, timingOffset, false, anlzPath);
     }
     mixxx::rekordbox::applyWaveform(track, anlzPath, timingOffset);
+    mixxx::rekordbox::setPhrases(track->getLocation(),
+            mixxx::rekordbox::readPhrases(anlzPath, timingOffset));
 
     // Assume that the key of the file the has been analyzed in Recordbox is correct
     // and prevent the AnalyzerKey from re-analyzing.

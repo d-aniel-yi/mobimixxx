@@ -80,3 +80,4 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #UtilToggle, #UtilAction { font-size: 15px; font-weight: bold; border: none; border-radius: 4px; color: #b9c3d4; background-color: #151b27; }
 #UtilToggle[displayValue="1"] { color: #ffffff; background-color: #1668bd; }
 #UtilAction { color: #ffffff; background-color: #26324a; }
+#PhraseNames { font-size: 12px; font-weight: bold; }

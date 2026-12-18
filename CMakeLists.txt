@@ -1519,6 +1519,7 @@ add_library(
   src/library/recording/dlgrecording.ui
   src/library/recording/recordingfeature.cpp
   src/library/rekordbox/rekordboxfeature.cpp
+  src/library/rekordbox/rekordboxphrases.cpp
   src/library/rekordbox/rekordboxstems.cpp
   src/library/rekordbox/rekordboxwaveform.cpp
   src/library/rhythmbox/rhythmboxfeature.cpp
@@ -1857,6 +1858,7 @@ add_library(
   src/widget/wplaybutton.cpp
   src/widget/wpushbutton.cpp
   src/widget/wphasemeter.cpp
+  src/widget/wphrasebar.cpp
   src/widget/wraterange.cpp
   src/widget/wstarratingaction.cpp
   src/widget/wrecordingduration.cpp
