@@ -502,13 +502,8 @@ void WOverview::updateCues(const QList<CuePointer> &loadedCues) {
             if ((currentCue->getType() == mixxx::CueType::HotCue ||
                         currentCue->getType() == mixxx::CueType::Loop) &&
                     hotcueNumber != Cue::kNoHotCue) {
-                // Prepend the hotcue number to hotcues' labels
-                QString newLabel = currentCue->getLabel();
-                if (newLabel.isEmpty()) {
-                    newLabel = QString::number(hotcueNumber + 1);
-                } else {
-                    newLabel = QString("%1: %2").arg(hotcueNumber + 1).arg(newLabel);
-                }
+                const QString newLabel =
+                        hotcueMarkText(hotcueNumber, currentCue->getLabel());
 
                 if (pMark->m_text != newLabel) {
                     pMark->m_text = newLabel;

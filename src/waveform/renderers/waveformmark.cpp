@@ -453,10 +453,7 @@ QImage WaveformMark::generateImage(qreal devicePixelRatio) {
 
     // Determine mark text.
     if (getHotCue() >= 0) {
-        if (!label.isEmpty()) {
-            label.prepend(": ");
-        }
-        label.prepend(QString::number(getHotCue() + 1));
+        label = hotcueMarkText(getHotCue(), label);
     }
 
     const bool useIcon = m_iconPath != "";

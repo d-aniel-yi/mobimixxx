@@ -15,6 +15,16 @@ namespace allshader {
 class WaveformRenderMark;
 } // namespace allshader
 
+/// mobimixxx: hot cues are lettered A to P, as on a player. The slots after
+/// those hold memory cues, which only show a marker.
+inline QString hotcueMarkText(int hotcueIndex, const QString& label) {
+    constexpr int kLetteredHotcues = 16;
+    const QString name = hotcueIndex < kLetteredHotcues
+            ? QString(QChar('A' + hotcueIndex))
+            : QString(QChar(0x25BC));
+    return label.isEmpty() ? name : name + QChar(' ') + label;
+}
+
 class WaveformMark {
   public:
     class Graphics {
