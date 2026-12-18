@@ -134,7 +134,7 @@ bool createLibraryTable(QSqlDatabase& database, const QString& tableName) {
             "    key TEXT,"
             "    key_id INTEGER,"
             "    rating INTEGER,"
-            "    analyze_path TEXT UNIQUE,"
+            "    analyze_path TEXT,"
             "    device TEXT,"
             "    color INTEGER"
             ");");
@@ -1602,6 +1602,8 @@ RekordboxFeature::RekordboxFeature(
                   QStringLiteral("load_my_settings"))),
           m_mySettingsState(ConfigKey(QStringLiteral("[mobimixxx]"),
                   QStringLiteral("my_settings_state"))),
+          m_mySettingsPrompt(ConfigKey(QStringLiteral("[mobimixxx]"),
+                  QStringLiteral("my_settings_prompt"))),
           m_jogMode(ConfigKey(QStringLiteral("[mobimixxx]"),
                   QStringLiteral("jog_mode"))),
           m_tagTrack(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("tag_track"))),
@@ -2072,7 +2074,16 @@ void RekordboxFeature::findMySettings(const QStringList& devicePaths) {
             break;
         }
     }
-    m_mySettingsState.set(m_mySettingsPath.isEmpty() ? 0 : 1);
+    const bool found = !m_mySettingsPath.isEmpty();
+    m_mySettingsState.set(found ? 1 : 0);
+    const bool automatic = ControlObject::get(ConfigKey(
+                                   QStringLiteral("[mobimixxx]"),
+                                   QStringLiteral("my_settings_auto"))) > 0;
+    if (found && automatic) {
+        applyMySettings();
+    } else {
+        m_mySettingsPrompt.forceSet(found ? 1 : 0);
+    }
 }
 
 void RekordboxFeature::applyMySettings() {
@@ -2104,6 +2115,7 @@ void RekordboxFeature::applyMySettings() {
         m_jogMode.forceSet(*settings->vinylMode ? 1 : 0);
     }
     m_mySettingsState.set(2);
+    m_mySettingsPrompt.forceSet(0);
 }
 
 void RekordboxFeature::openPendingDevice() {

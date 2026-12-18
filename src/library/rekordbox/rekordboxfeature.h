@@ -145,6 +145,7 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     QString m_mySettingsPath;
     ControlPushButton m_loadMySettings;
     ControlObject m_mySettingsState;
+    ControlObject m_mySettingsPrompt;
     ControlObject m_jogMode;
 
     ControlPushButton m_tagTrack;
