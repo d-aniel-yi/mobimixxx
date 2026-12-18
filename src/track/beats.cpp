@@ -800,4 +800,14 @@ bool Beats::isBarStart(audio::FramePos position) const {
     return beat % kBeatsPerBar == 0;
 }
 
+std::optional<double> Beats::barPhase(audio::FramePos position) const {
+    if (!position.isValid() || !hasConstantTempo()) {
+        return std::nullopt;
+    }
+    constexpr double kBeatsPerBar = 4.0;
+    const double beatLength = 60.0 * m_sampleRate / m_lastMarkerBpm.value();
+    const double beats = (position - m_lastMarkerPosition) / beatLength;
+    return beats - std::floor(beats / kBeatsPerBar) * kBeatsPerBar;
+}
+
 } // namespace mixxx

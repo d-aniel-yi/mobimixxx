@@ -1856,6 +1856,7 @@ add_library(
   src/widget/wpixmapstore.cpp
   src/widget/wplaybutton.cpp
   src/widget/wpushbutton.cpp
+  src/widget/wphasemeter.cpp
   src/widget/wraterange.cpp
   src/widget/wstarratingaction.cpp
   src/widget/wrecordingduration.cpp

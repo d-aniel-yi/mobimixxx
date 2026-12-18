@@ -48,6 +48,14 @@
                   </WidgetGroup>
                 </Children>
               </WidgetGroup>
+              <WidgetGroup>
+              <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+              <Children>
+              <PhaseMeter>
+                <ObjectName>PhaseMeter</ObjectName><Size>0me,14f</Size>
+                <Group>[Channel<Variable name="n"/>]</Group>
+                <OwnColor>#43b4ff</OwnColor><ReferenceColor>#ff9d1f</ReferenceColor><OffColor>#1f2735</OffColor>
+              </PhaseMeter>
               <Overview>
                 <ObjectName>CardOverview</ObjectName>
                 <Size>0me,0me</Size>
@@ -69,6 +77,8 @@
             <Mark><Control>loop_end_position</Control><Color>#ff9d1f</Color></Mark>
                 <Connection><ConfigKey>[Channel<Variable name="n"/>],playposition</ConfigKey></Connection>
               </Overview>
+              </Children>
+              </WidgetGroup>
             </Children>
           </WidgetGroup>
         </Children>

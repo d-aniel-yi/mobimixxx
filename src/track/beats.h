@@ -328,6 +328,10 @@ class Beats : private std::enable_shared_from_this<Beats> {
     /// ones that came from rekordbox. Always false for others.
     bool isBarStart(audio::FramePos position) const;
 
+    /// mobimixxx: beats since the last bar started, from 0 up to 4. Counts from
+    /// the first beat of the track if the grid does not know its bars.
+    std::optional<double> barPhase(audio::FramePos position) const;
+
     /// Return the frame position of the first beat in the track, or an invalid
     /// position if none exists.
     audio::FramePos firstBeat() const {

@@ -63,6 +63,7 @@
 #include "widget/wnumberpos.h"
 #include "widget/wnumberrate.h"
 #include "widget/woverview.h"
+#include "widget/wphasemeter.h"
 #include "widget/wpixmapstore.h"
 #include "widget/wplaybutton.h"
 #include "widget/wpushbutton.h"
@@ -568,6 +569,8 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
         result = wrapWidget(parseBeatSpinBox(node));
     } else if (nodeName == "NumberRate") {
         result = wrapWidget(parseNumberRate(node));
+    } else if (nodeName == "PhaseMeter") {
+        result = wrapWidget(parsePhaseMeter(node));
     } else if (nodeName == "RateRange") {
         result = wrapWidget(parseRateRange(node));
     } else if (nodeName == "NumberPos") {
@@ -1290,6 +1293,13 @@ QWidget* LegacySkinParser::parseStarRating(const QDomElement& node) {
     }
 
     return pStarRating;
+}
+
+QWidget* LegacySkinParser::parsePhaseMeter(const QDomElement& node) {
+    auto* pMeter = new WPhaseMeter(lookupNodeGroup(node), m_pPlayerManager, m_pParent);
+    commonWidgetSetup(node, pMeter);
+    pMeter->setup(node, *m_pContext);
+    return pMeter;
 }
 
 QWidget* LegacySkinParser::parseRateRange(const QDomElement& node) {
