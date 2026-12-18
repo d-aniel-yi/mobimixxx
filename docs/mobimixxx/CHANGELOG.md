@@ -1,5 +1,28 @@
 # mobimixxx changes
 
+## v0.5
+
+After the first test with the FLX10.
+
+- Opening `mixxx.exe` is now the same as `Start mobimixxx.bat`. Before, it used
+  plain Mixxx settings without the skin and the FLX10 mapping.
+- All four decks and 16 samplers exist before the controller starts. Decks 3
+  and 4 could miss lights before. Lights are sent again after the start.
+- Master tempo is on and quantize is off by default. Existing settings are
+  changed once.
+- A hot cue plays on when the deck was stopped. UTILITY has the old behaviour,
+  which only plays while the pad is held.
+- The outer ring of the jog bends about a tenth as much, and no longer depends
+  on the sound buffer. LIGHT, NORMAL and STRONG are on the UTILITY page.
+- A stick with My Settings asks whether to load them when it is plugged in.
+  UTILITY can load them without asking.
+- Beat FX panel beside the waveforms, usable by touch. The layout follows the
+  idea of marcmonka's XDJ OPEN SOURCE skin. None of its files are used.
+- Master level meter and loop size on screen.
+- Tracks that rekordbox has not analysed no longer go missing from the list.
+- `Start with controller log.bat` records what the controller sends.
+- Buttons can be tested in the running app without an FLX10.
+
 ## v0.4
 
 - Keys that mix with the master deck are green in the track list. KEY and BPM
