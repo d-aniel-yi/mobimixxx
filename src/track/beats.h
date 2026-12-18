@@ -323,6 +323,11 @@ class Beats : private std::enable_shared_from_this<Beats> {
             audio::FramePos* nextBeatPosition,
             bool snapToNearBeats) const;
 
+    /// mobimixxx: whether the beat at `position` is the first of a 4/4 bar.
+    /// Only known for grids that were anchored on a bar, which are constant
+    /// ones that came from rekordbox. Always false for others.
+    bool isBarStart(audio::FramePos position) const;
+
     /// Return the frame position of the first beat in the track, or an invalid
     /// position if none exists.
     audio::FramePos firstBeat() const {

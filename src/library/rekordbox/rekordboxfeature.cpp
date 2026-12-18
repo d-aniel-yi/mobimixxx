@@ -1003,7 +1003,14 @@ mixxx::BeatsPointer constantTempoBeats(const rekordbox_anlz_t::beat_grid_tag_t& 
             return nullptr;
         }
     }
-    const double startMillis = meanTime - meanIndex * beatLength - timingOffset;
+    // Anchor the grid on the first beat of a bar, so that bars can be told from
+    // beats later. See Beats::isBarStart().
+    int firstBarStart = 0;
+    while (firstBarStart < count && beats[firstBarStart]->beat_number() != 1) {
+        ++firstBarStart;
+    }
+    const double startMillis = meanTime + (firstBarStart % 4 - meanIndex) * beatLength -
+            timingOffset;
     return mixxx::Beats::fromConstTempo(sampleRate,
             mixxx::audio::FramePos(startMillis * sampleRate / 1000.0),
             mixxx::Bpm(60000.0 / beatLength),

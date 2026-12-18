@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "audio/frame.h"
+#include "library/rekordbox/rekordboxconstants.h"
 #include "proto/beats.pb.h"
 #include "track/beats.h"
 #include "track/beatutils.h"
@@ -787,6 +788,16 @@ audio::FramePos Beats::findClosestBeat(audio::FramePos position) const {
     return (nextBeatPosition - position > position - prevBeatPosition)
             ? prevBeatPosition
             : nextBeatPosition;
+}
+
+bool Beats::isBarStart(audio::FramePos position) const {
+    if (!hasConstantTempo() || m_subVersion != rekordboxconstants::beatsSubversion) {
+        return false;
+    }
+    const double beatLength = 60.0 * m_sampleRate / m_lastMarkerBpm.value();
+    const auto beat = std::llround((position - m_lastMarkerPosition) / beatLength);
+    constexpr int kBeatsPerBar = 4;
+    return beat % kBeatsPerBar == 0;
 }
 
 } // namespace mixxx
