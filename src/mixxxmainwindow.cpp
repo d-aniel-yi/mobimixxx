@@ -5,6 +5,7 @@
 #include <QDebug>
 #include <QFileDialog>
 #include <QOpenGLContext>
+#include <QTimer>
 #include <QUrl>
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
@@ -35,6 +36,7 @@
 #include "broadcast/broadcastmanager.h"
 #endif
 #include "control/controlindicatortimer.h"
+#include "control/controlpushbutton.h"
 #include "library/library.h"
 #include "library/library_decl.h"
 #include "library/library_prefs.h"
@@ -197,6 +199,8 @@ void MixxxMainWindow::initializeQOpenGL() {
 #endif
 
 void MixxxMainWindow::initialize() {
+    createTouchControls();
+
     m_pCoreServices->getControlIndicatorTimer()->setLegacyVsyncEnabled(true);
 
     UserSettingsPointer pConfig = m_pCoreServices->getSettings();
@@ -805,6 +809,33 @@ void MixxxMainWindow::slotUpdateWindowTitle(TrackPointer pTrack) {
     // Display a draggable proxy icon for the track in the title bar on
     // platforms that support it, e.g. macOS
     setWindowFilePath(filePath);
+}
+
+void MixxxMainWindow::createTouchControls() {
+    // mobimixxx: the skin has no menu bar, so its utility page uses these
+    const auto add = [this](const QString& item, auto action) {
+        auto pControl = std::make_unique<ControlPushButton>(
+                ConfigKey(QStringLiteral("[mobimixxx]"), item));
+        connect(pControl.get(),
+                &ControlObject::valueChanged,
+                this,
+                [action](double value) {
+                    if (value > 0) {
+                        action();
+                    }
+                });
+        m_touchControls.push_back(std::move(pControl));
+    };
+    // Queued, so that the button is released before a dialog opens
+    add(QStringLiteral("show_preferences"), [this] {
+        QTimer::singleShot(0, this, &MixxxMainWindow::slotOptionsPreferences);
+    });
+    add(QStringLiteral("toggle_fullscreen"), [this] {
+        QTimer::singleShot(0, this, [this] { slotViewFullScreen(!isFullScreen()); });
+    });
+    add(QStringLiteral("quit"), [this] {
+        QTimer::singleShot(0, this, &MixxxMainWindow::close);
+    });
 }
 
 void MixxxMainWindow::createMenuBar() {

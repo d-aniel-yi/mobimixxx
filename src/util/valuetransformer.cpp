@@ -1,5 +1,7 @@
 #include "util/valuetransformer.h"
 
+#include <cmath>
+
 #include <QDomElement>
 #include <QDomNode>
 #include <QDomNodeList>
@@ -68,7 +70,8 @@ class TransformIsEqual : public TransformNode {
     }
 
     double transform(double argument) const override {
-        return argument == m_compareValue;
+        // Skins write fractions with few digits, e.g. for a tempo range
+        return std::abs(argument - m_compareValue) < 1e-6;
     }
 
     double transformInverse(double argument) const override {

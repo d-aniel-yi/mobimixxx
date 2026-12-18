@@ -94,6 +94,8 @@ class WPushButton : public WWidget {
 
     // True, if the button is currently pressed
     bool m_bPressed;
+    /// Pressing selects this button and never deselects it
+    bool m_bChoice{false};
     // True, if the button is pointer is above button
     bool m_bHovered;
     // Set true by WHotcueButton while it's being dragged

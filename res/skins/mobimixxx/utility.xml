@@ -1,0 +1,80 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>Utility</ObjectName>
+    <Layout>vertical</Layout>
+    <SizePolicy>me,me</SizePolicy>
+    <Connection><ConfigKey>[mobimixxx],utility</ConfigKey><BindProperty>visible</BindProperty></Connection>
+    <Children>
+        <WidgetGroup>
+          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Children>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,56f</Size><Text>DECK 1</Text></Label>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;6%</Text></State><State><Number>1</Number><Text>&#177;6%</Text></State><Connection><ConfigKey>[Channel1],rateRange</ConfigKey><Transform><IsEqual>0.012531328</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;10%</Text></State><State><Number>1</Number><Text>&#177;10%</Text></State><Connection><ConfigKey>[Channel1],rateRange</ConfigKey><Transform><IsEqual>0.022556391</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;16%</Text></State><State><Number>1</Number><Text>&#177;16%</Text></State><Connection><ConfigKey>[Channel1],rateRange</ConfigKey><Transform><IsEqual>0.037593985</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>WIDE</Text></State><State><Number>1</Number><Text>WIDE</Text></State><Connection><ConfigKey>[Channel1],rateRange</ConfigKey><Transform><IsEqual>0.248120301</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <WidgetGroup><Size>16f,0min</Size></WidgetGroup>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>MASTER TEMPO</Text></State><State><Number>1</Number><Text>MASTER TEMPO</Text></State><Connection><ConfigKey>[Channel1],keylock</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>QUANTIZE</Text></State><State><Number>1</Number><Text>QUANTIZE</Text></State><Connection><ConfigKey>[Channel1],quantize</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+          </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Children>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,56f</Size><Text>DECK 2</Text></Label>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;6%</Text></State><State><Number>1</Number><Text>&#177;6%</Text></State><Connection><ConfigKey>[Channel2],rateRange</ConfigKey><Transform><IsEqual>0.012531328</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;10%</Text></State><State><Number>1</Number><Text>&#177;10%</Text></State><Connection><ConfigKey>[Channel2],rateRange</ConfigKey><Transform><IsEqual>0.022556391</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;16%</Text></State><State><Number>1</Number><Text>&#177;16%</Text></State><Connection><ConfigKey>[Channel2],rateRange</ConfigKey><Transform><IsEqual>0.037593985</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>WIDE</Text></State><State><Number>1</Number><Text>WIDE</Text></State><Connection><ConfigKey>[Channel2],rateRange</ConfigKey><Transform><IsEqual>0.248120301</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <WidgetGroup><Size>16f,0min</Size></WidgetGroup>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>MASTER TEMPO</Text></State><State><Number>1</Number><Text>MASTER TEMPO</Text></State><Connection><ConfigKey>[Channel2],keylock</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>QUANTIZE</Text></State><State><Number>1</Number><Text>QUANTIZE</Text></State><Connection><ConfigKey>[Channel2],quantize</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+          </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Children>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,56f</Size><Text>DECK 3</Text></Label>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;6%</Text></State><State><Number>1</Number><Text>&#177;6%</Text></State><Connection><ConfigKey>[Channel3],rateRange</ConfigKey><Transform><IsEqual>0.012531328</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;10%</Text></State><State><Number>1</Number><Text>&#177;10%</Text></State><Connection><ConfigKey>[Channel3],rateRange</ConfigKey><Transform><IsEqual>0.022556391</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;16%</Text></State><State><Number>1</Number><Text>&#177;16%</Text></State><Connection><ConfigKey>[Channel3],rateRange</ConfigKey><Transform><IsEqual>0.037593985</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>WIDE</Text></State><State><Number>1</Number><Text>WIDE</Text></State><Connection><ConfigKey>[Channel3],rateRange</ConfigKey><Transform><IsEqual>0.248120301</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <WidgetGroup><Size>16f,0min</Size></WidgetGroup>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>MASTER TEMPO</Text></State><State><Number>1</Number><Text>MASTER TEMPO</Text></State><Connection><ConfigKey>[Channel3],keylock</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>QUANTIZE</Text></State><State><Number>1</Number><Text>QUANTIZE</Text></State><Connection><ConfigKey>[Channel3],quantize</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+          </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Children>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,56f</Size><Text>DECK 4</Text></Label>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;6%</Text></State><State><Number>1</Number><Text>&#177;6%</Text></State><Connection><ConfigKey>[Channel4],rateRange</ConfigKey><Transform><IsEqual>0.012531328</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;10%</Text></State><State><Number>1</Number><Text>&#177;10%</Text></State><Connection><ConfigKey>[Channel4],rateRange</ConfigKey><Transform><IsEqual>0.022556391</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>&#177;16%</Text></State><State><Number>1</Number><Text>&#177;16%</Text></State><Connection><ConfigKey>[Channel4],rateRange</ConfigKey><Transform><IsEqual>0.037593985</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>WIDE</Text></State><State><Number>1</Number><Text>WIDE</Text></State><Connection><ConfigKey>[Channel4],rateRange</ConfigKey><Transform><IsEqual>0.248120301</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <WidgetGroup><Size>16f,0min</Size></WidgetGroup>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>MASTER TEMPO</Text></State><State><Number>1</Number><Text>MASTER TEMPO</Text></State><Connection><ConfigKey>[Channel4],keylock</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>QUANTIZE</Text></State><State><Number>1</Number><Text>QUANTIZE</Text></State><Connection><ConfigKey>[Channel4],quantize</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+          </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Children>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,56f</Size><Text>TIME</Text></Label>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>ELAPSED</Text></State><State><Number>1</Number><Text>ELAPSED</Text></State><Connection><ConfigKey>[Controls],ShowDurationRemaining</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>REMAIN</Text></State><State><Number>1</Number><Text>REMAIN</Text></State><Connection><ConfigKey>[Controls],ShowDurationRemaining</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>BOTH</Text></State><State><Number>1</Number><Text>BOTH</Text></State><Connection><ConfigKey>[Controls],ShowDurationRemaining</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+          </Children>
+        </WidgetGroup>
+        <WidgetGroup><Size>0min,0me</Size></WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Children>
+            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SOUND AND CONTROLLER SETTINGS</Text></State><Connection><ConfigKey>[mobimixxx],show_preferences</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>FULL SCREEN</Text></State><Connection><ConfigKey>[mobimixxx],toggle_fullscreen</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>EXIT</Text></State><Connection><ConfigKey>[mobimixxx],quit</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+          </Children>
+        </WidgetGroup>
+    </Children>
+  </WidgetGroup>
+</Template>

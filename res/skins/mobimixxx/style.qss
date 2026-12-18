@@ -71,3 +71,12 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #StatusValue { font-size: 14px; font-weight: bold; color: #ffffff; }
 #StatusFx { font-size: 13px; font-weight: bold; color: #4b566a; background-color: #151b27; border-radius: 3px; padding: 2px 12px; }
 #StatusFx[highlight="1"] { color: #170d00; background-color: #ff9d1f; }
+
+/* Utility page and warnings */
+#Emergency { font-size: 15px; font-weight: bold; color: #ffffff; background-color: #c42020; }
+#Utility { background-color: #05070c; padding: 12px 16px; qproperty-layoutSpacing: 8; }
+#UtilRow { qproperty-layoutSpacing: 6; }
+#UtilCaption { font-size: 16px; font-weight: bold; color: #b9c3d4; }
+#UtilToggle, #UtilAction { font-size: 15px; font-weight: bold; border: none; border-radius: 4px; color: #b9c3d4; background-color: #151b27; }
+#UtilToggle[displayValue="1"] { color: #ffffff; background-color: #1668bd; }
+#UtilAction { color: #ffffff; background-color: #26324a; }

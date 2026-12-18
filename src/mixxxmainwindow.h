@@ -3,6 +3,7 @@
 #include <QMainWindow>
 #include <QString>
 #include <memory>
+#include <vector>
 
 #include "preferences/constants.h"
 #include "soundio/sounddevicestatus.h"
@@ -12,6 +13,7 @@
 class ControlObject;
 class DlgDeveloperTools;
 class DlgPreferences;
+class ControlPushButton;
 class DlgKeywheel;
 class GuiTick;
 class LaunchImage;
@@ -50,6 +52,7 @@ class MixxxMainWindow : public QMainWindow {
     void initialize();
     /// creates the menu_bar and inserts the file Menu
     void createMenuBar();
+    void createTouchControls();
     void connectMenuBar();
     void setInhibitScreensaver(mixxx::preferences::ScreenSaver inhibit);
     mixxx::preferences::ScreenSaver getInhibitScreensaver();
@@ -142,6 +145,7 @@ class MixxxMainWindow : public QMainWindow {
     VisualsManager* m_pVisualsManager;
 
     parented_ptr<WMainMenuBar> m_pMenuBar;
+    std::vector<std::unique_ptr<ControlPushButton>> m_touchControls;
 #ifdef __LINUX__
     const bool m_supportsGlobalMenuBar;
 #endif

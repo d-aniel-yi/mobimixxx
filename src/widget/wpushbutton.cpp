@@ -37,6 +37,7 @@ void WPushButton::setup(const QDomNode& node, const SkinContext& context) {
 
     // Number of states
     int iNumStates = context.selectInt(node, "NumberStates");
+    m_bChoice = context.selectBool(node, "Choice", false);
     setStates(iNumStates);
 
     // Set background pixmap if available
@@ -406,6 +407,13 @@ void WPushButton::mousePressEvent(QMouseEvent * e) {
         return;
     }
 
+    if (leftClick && m_bChoice) {
+        m_bPressed = true;
+        setControlParameterLeftDown(1.0);
+        restyleAndRepaint();
+        return;
+    }
+
     if (leftClick) {
         m_bPressed = true;
         double emitValue;
@@ -488,6 +496,13 @@ void WPushButton::mouseReleaseEvent(QMouseEvent * e) {
         } else if (rightClick) {
             m_bPressed = false;
         }
+        restyleAndRepaint();
+        return;
+    }
+
+    if (leftClick && m_bChoice) {
+        // Stays selected until another button changes the control
+        m_bPressed = false;
         restyleAndRepaint();
         return;
     }
