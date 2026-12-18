@@ -1,5 +1,8 @@
 #include "engine/controls/ratecontrol.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include <QtDebug>
 
 #include "control/controlobject.h"
@@ -12,7 +15,6 @@
 #include "engine/positionscratchcontroller.h"
 #include "mixer/playermanager.h"
 #include "moc_ratecontrol.cpp"
-#include "util/rotary.h"
 #include "vinylcontrol/defs_vinylcontrol.h"
 
 namespace {
@@ -99,7 +101,6 @@ RateControl::RateControl(const QString& group, UserSettingsPointer pConfig)
           m_pJog(std::make_unique<ControlObject>(
                   ConfigKey(group, QStringLiteral("jog")))),
           // FIXME: The filter length should be dependent on sample rate/block size or something
-          m_pJogFilter(std::make_unique<Rotary>(25)),
           m_pVCEnabled(nullptr),
           m_pVCScratching(nullptr),
           m_pVCMode(nullptr),
@@ -373,9 +374,14 @@ double RateControl::getWheelFactor() const {
     return m_pWheel->get();
 }
 
-double RateControl::getJogFactor() const {
+double RateControl::getJogFactor(double bufferSeconds) {
     // FIXME: Sensitivity should be configurable separately?
     constexpr double jogSensitivity = 0.1; // Nudges during playback
+    // mobimixxx: upstream takes the average of the last 25 buffers. With large
+    // buffers that makes the jog both stronger and slower. This does the same
+    // at any buffer size: what counts is how fast the wheel turns.
+    constexpr double kReferenceBufferSeconds = 0.01;
+    constexpr double kSmoothingSeconds = 0.05;
     double jogValue = m_pJog->get();
 
     // Since m_pJog is an accumulator, reset it since we've used its value.
@@ -383,8 +389,16 @@ double RateControl::getJogFactor() const {
         m_pJog->set(0.);
     }
 
-    double jogValueFiltered = m_pJogFilter->filter(jogValue);
-    double jogFactor = jogValueFiltered * jogSensitivity;
+    if (bufferSeconds <= 0 || util_isnan(jogValue)) {
+        return 0.0;
+    }
+    const double target = jogValue * kReferenceBufferSeconds / bufferSeconds;
+    m_jogFiltered += (target - m_jogFiltered) *
+            (1 - std::exp(-bufferSeconds / kSmoothingSeconds));
+    if (std::abs(m_jogFiltered) < 1e-6) {
+        m_jogFiltered = 0;
+    }
+    double jogFactor = m_jogFiltered * jogSensitivity;
 
     if (util_isnan(jogValue) || util_isnan(jogFactor)) {
         jogFactor = 0.0;
@@ -415,7 +429,8 @@ double RateControl::calculateSpeed(double baserate,
         rate = searching;
     } else {
         double wheelFactor = getWheelFactor();
-        double jogFactor = getJogFactor();
+        const double jogFactor = getJogFactor(
+                samplesPerBuffer / 2.0 / std::max(1.0, m_pSampleRate.get()));
         bool bVinylControlEnabled = m_pVCEnabled && m_pVCEnabled->toBool();
         bool useScratch2Value = m_pScratch2Enable->toBool();
 
