@@ -89,7 +89,9 @@ TestMidiEnumerator::~TestMidiEnumerator() {
 
 QList<Controller*> TestMidiEnumerator::queryDevices() {
     if (m_devices.isEmpty()) {
-        m_devices.append(new TestMidiController(QStringLiteral("DDJ-FLX10"), m_folder));
+        const QString name = qEnvironmentVariable(
+                "MOBIMIXXX_TEST_MIDI_NAME", QStringLiteral("DDJ-FLX10"));
+        m_devices.append(new TestMidiController(name, m_folder));
     }
     return m_devices;
 }

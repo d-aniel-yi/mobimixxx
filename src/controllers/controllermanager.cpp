@@ -44,6 +44,12 @@ const mixxx::Duration ControllerManager::kPollInterval = mixxx::Duration::fromMi
 #endif
 
 namespace {
+// mobimixxx: the mapping that this player is made for
+const QString kFlx10Mapping = QStringLiteral("mobimixxx-DDJ-FLX10.midi.xml");
+// The first test builds came with this one. It lacks quantize, the effects and
+// most lights, and settings from back then still name it.
+const QString kOldFlx10Mapping = QStringLiteral("Pioneer-DDJ-FLX10.midi.xml");
+
 /// Strip slashes and spaces from device name, so that it can be used as config
 /// key or a filename.
 QString sanitizeDeviceName(QString name) {
@@ -262,6 +268,22 @@ void ControllerManager::slotSetUpDevices() {
 
         // The filename for this device name.
         QString deviceName = sanitizeDeviceName(name);
+
+        // Windows puts a number in front of the name for another USB port
+        // ("2- DDJ-FLX10"), so it can be new here although it was used before.
+        if (name.contains(QLatin1String("DDJ-FLX10")) &&
+                pController->mappingExtension() == MIDI_MAPPING_EXTENSION) {
+            const ConfigKey mappingKey(kSettingsGroup, deviceName);
+            const ConfigKey enabledKey(QStringLiteral("[Controller]"), deviceName);
+            const QString configured = m_pConfig->getValueString(mappingKey);
+            if (configured.isEmpty() ||
+                    QFileInfo(configured).fileName() == kOldFlx10Mapping) {
+                qInfo() << "Using" << kFlx10Mapping << "for" << name
+                        << "instead of" << configured;
+                m_pConfig->setValue(mappingKey, kFlx10Mapping);
+                m_pConfig->setValue(enabledKey, 1);
+            }
+        }
 
         // Check if device is enabled
         if (!m_pConfig->getValue(ConfigKey("[Controller]", deviceName), 0)) {
