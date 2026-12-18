@@ -23,6 +23,8 @@ MobiFLX10.config = {
     // Show BPM, time, tempo, key and position on the jog dials
     jogInfo: true,
     remainingTime: true,
+    // The mobimixxx skin shows pad modes and Beat FX settings
+    skinInfo: true,
     blinkMs: 250,
     // Seconds of "track ending" warning on the jog ring
     endWarning: 30,
@@ -517,13 +519,14 @@ const setUpDeck = function(deck) {
     });
 };
 
+// Tells the mobimixxx skin what the controller is doing
+const publish = (key, value) => { if (MobiFLX10.config.skinInfo) { set("[mobimixxx]", key, value); } };
+
 MobiFLX10.setActiveDeck = function(deck) {
-    const left = deck % 2 === 1;
-    state[left ? "left" : "right"] = deck;
-    // Skin control, created by the mobimixxx skin. Harmless when missing.
-    if (MobiFLX10.config.skinControls) {
-        set("[mobimixxx]", left ? "left_deck" : "right_deck", deck);
-    }
+    const side = deck % 2 === 1 ? "left" : "right";
+    state[side] = deck;
+    publish(`${side}_deck`, deck);
+    publish(`pad_mode_${side}`, state[deck].mode);
 };
 
 // ---------------------------------------------------------------------------
@@ -631,6 +634,8 @@ const setUpPads = function(deck) {
         MODE_NOTES.forEach((note, mode) => light(n, note, mode === s.mode));
         PAGE1_NOTES.forEach(note => light(n, note, s.page[s.mode] === 0));
         PAGE2_NOTES.forEach(note => light(n, note, s.page[s.mode] === 1));
+        const side = deck % 2 === 1 ? "left" : "right";
+        if (state[side] === deck) { publish(`pad_mode_${side}`, s.mode); }
     };
     MODE_NOTES.forEach((note, mode) => onPress(n, note, () => {
         s.mode = mode;
@@ -839,6 +844,10 @@ MobiFLX10.applyBeatFx = function() {
             state[deck].stemFx[stem] = chosen;
         }
     });
+
+    publish("beat_fx_target", state.target);
+    publish("beat_fx_beats", state.beats);
+    publish("beat_fx_on", on ? 1 : 0);
 
     const name = TARGETS[state.target];
     const useUnit = !rolling && !onParts;
