@@ -6,6 +6,38 @@
 #include "preferences/upgrade.h"
 #include "util/assert.h"
 
+namespace {
+
+/// mobimixxx: fills in what is missing from the player's defaults, so that an
+/// older or empty settings file works too. Some defaults of earlier versions
+/// were wrong. Those are replaced once, and are the user's from then on.
+void applyPlayerDefaults(const UserSettingsPointer& pSettings) {
+    UserSettings defaults(QDir(pSettings->getResourcePath())
+                                  .filePath(QStringLiteral("skins/mobimixxx/defaults.cfg")));
+    const ConfigKey versionKey(QStringLiteral("[mobimixxx]"), QStringLiteral("SettingsVersion"));
+    const int version = pSettings->getValue(versionKey, 0);
+    const int newVersion = defaults.getValue(versionKey, 0);
+    const QSet<QString> replace = {
+            QStringLiteral("keylock"),
+            QStringLiteral("quantize"),
+    };
+    const auto groups = defaults.getGroups();
+    for (const auto& group : groups) {
+        const auto keys = defaults.getKeysWithGroup(group);
+        for (const auto& key : keys) {
+            if (!pSettings->exists(key) ||
+                    (version < newVersion && replace.contains(key.item))) {
+                pSettings->setValue(key, defaults.getValueString(key));
+            }
+        }
+    }
+    if (version < newVersion) {
+        pSettings->setValue(versionKey, newVersion);
+    }
+}
+
+} // namespace
+
 SettingsManager::SettingsManager(const QString& settingsPath)
         : m_bShouldRescanLibrary(false) {
     // First make sure the settings path exists. If we don't then other parts of
@@ -22,6 +54,7 @@ SettingsManager::SettingsManager(const QString& settingsPath)
         m_pSettings = UserSettingsPointer(new UserSettings(""));
     }
     m_bShouldRescanLibrary = upgrader.rescanLibrary();
+    applyPlayerDefaults(m_pSettings);
 
     ControlDoublePrivate::setUserConfig(m_pSettings);
 

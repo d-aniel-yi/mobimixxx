@@ -93,9 +93,11 @@ CmdlineArgs::CmdlineArgs()
 
           // TODO(XXX) Trailing slash not needed anymore as we switches from String::append
           // to QDir::filePath elsewhere in the code. This is candidate for removal.
+          // mobimixxx: the same folder as "Start mobimixxx.bat" names, so that it
+          // does not matter which file was opened. Apart from an installed Mixxx.
           m_settingsPath(
-                  QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
-                          .append("/"))
+                  QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+                          .append("/mobimixxx/"))
 #endif
 {
 }
