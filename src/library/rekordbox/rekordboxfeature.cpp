@@ -43,6 +43,7 @@
 #include "waveform/waveform.h"
 #include "widget/wlibrary.h"
 #include "widget/wlibrarytextbrowser.h"
+#include "widget/wtracktableview.h"
 
 #define IS_RECORDBOX_DEVICE "::isRecordboxDevice::"
 #define IS_NOT_RECORDBOX_DEVICE "::isNotRecordboxDevice::"
@@ -62,6 +63,12 @@ const QStringList kPdbPaths = {
 // mobimixxx: keep memory cues and loops off the 16 hot cue pads. They follow in
 // the slots after the pads, where CUE/LOOP CALL on a controller finds them.
 constexpr int kFirstMemoryCueIndex = 16;
+
+// mobimixxx: lists of this session, stored next to the playlists of the sticks
+constexpr int kTagListId = 1000001;
+constexpr int kHistoryId = 1000002;
+const QString kTagListName = QStringLiteral("mobimixxx tag list");
+const QString kHistoryName = QStringLiteral("mobimixxx history");
 constexpr int kDevicePollMillis = 500;
 const QString kPLaylistPathDelimiter = QStringLiteral("-->");
 
@@ -1286,6 +1293,58 @@ RekordboxPlaylistModel::RekordboxPlaylistModel(QObject* parent,
                   trackSource) {
 }
 
+QVariant RekordboxPlaylistModel::data(const QModelIndex& index, int role) const {
+    if (role == Qt::ForegroundRole) {
+        // The colors that the players use
+        static const QBrush kMatching(QColor(0x3C, 0xF0, 0x6A));
+        static const QBrush kTagged(QColor(0xFF, 0x9D, 0x1F));
+        static const QBrush kPlayed(QColor(0x2F, 0xA6, 0x4E));
+        if (index.column() == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_KEY)) {
+            if (!m_matchingKeys.isEmpty() &&
+                    m_matchingKeys.contains(getFieldVariant(
+                            index, ColumnCache::COLUMN_LIBRARYTABLE_KEY_ID)
+                                    .toInt())) {
+                return kMatching;
+            }
+        } else if (index.column() == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_TITLE)) {
+            if (!m_tagged.isEmpty() || !m_played.isEmpty()) {
+                const QString location = getTrackLocation(index);
+                if (m_tagged.contains(location)) {
+                    return kTagged;
+                }
+                if (m_played.contains(location)) {
+                    return kPlayed;
+                }
+            }
+        }
+    }
+    return BaseExternalPlaylistModel::data(index, role);
+}
+
+void RekordboxPlaylistModel::setMasterKey(mixxx::track::io::key::ChromaticKey key) {
+    m_matchingKeys.clear();
+    const auto keys = KeyUtils::getCompatibleKeys(key);
+    for (const auto matching : keys) {
+        m_matchingKeys.insert(static_cast<int>(matching));
+    }
+    repaintAll();
+}
+
+void RekordboxPlaylistModel::setMarkedTracks(
+        const QStringList& tagged, const QStringList& played) {
+    m_tagged = QSet<QString>(tagged.begin(), tagged.end());
+    m_played = QSet<QString>(played.begin(), played.end());
+    repaintAll();
+}
+
+void RekordboxPlaylistModel::repaintAll() {
+    if (rowCount() > 0) {
+        emit dataChanged(index(0, 0),
+                index(rowCount() - 1, columnCount() - 1),
+                {Qt::ForegroundRole});
+    }
+}
+
 void RekordboxPlaylistModel::initSortColumnMapping() {
     // Add a bijective mapping between the SortColumnIds and column indices
     for (int i = 0; i < static_cast<int>(TrackModel::SortColumnId::IdMax); ++i) {
@@ -1544,7 +1603,16 @@ RekordboxFeature::RekordboxFeature(
           m_mySettingsState(ConfigKey(QStringLiteral("[mobimixxx]"),
                   QStringLiteral("my_settings_state"))),
           m_jogMode(ConfigKey(QStringLiteral("[mobimixxx]"),
-                  QStringLiteral("jog_mode"))) {
+                  QStringLiteral("jog_mode"))),
+          m_tagTrack(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("tag_track"))),
+          m_browseSource(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("browse_source"))),
+          m_filterKey(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("filter_key"))),
+          m_filterBpm(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("filter_bpm"))),
+          m_tagCount(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("tag_count"))),
+          m_historyCount(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("history_count"))),
+          m_masterKey(mixxx::track::io::key::INVALID),
+          m_masterBpm(0) {
+    setUpBrowsing();
     m_jogMode.set(1);
     connect(&m_loadMySettings,
             &ControlObject::valueChanged,
@@ -1648,6 +1716,7 @@ RekordboxFeature::~RekordboxFeature() {
 void RekordboxFeature::bindLibraryWidget(WLibrary* pLibraryWidget,
         KeyboardEventFilter* keyboard) {
     Q_UNUSED(keyboard);
+    m_pLibraryWidget = pLibraryWidget;
     parented_ptr<WLibraryTextBrowser> pEdit = make_parented<WLibraryTextBrowser>(pLibraryWidget);
     pEdit->setHtml(formatRootViewHtml());
     pEdit->setOpenLinks(false);
@@ -1829,6 +1898,169 @@ void RekordboxFeature::startEmergencyLoops(const QString& devicePath) {
     }
 }
 
+void RekordboxFeature::setUpBrowsing() {
+    for (auto* pButton : {&m_filterKey, &m_filterBpm}) {
+        pButton->setButtonMode(mixxx::control::ButtonMode::Toggle);
+        connect(pButton, &ControlObject::valueChanged, this, &RekordboxFeature::updateFilter);
+    }
+    connect(&m_tagTrack, &ControlObject::valueChanged, this, [this](double value) {
+        if (value > 0) {
+            toggleTag();
+        }
+    });
+    connect(&m_browseSource, &ControlObject::valueChanged, this, &RekordboxFeature::showSource);
+    connect(&PlayerInfo::instance(),
+            &PlayerInfo::currentPlayingTrackChanged,
+            this,
+            [this](const TrackPointer& pTrack) {
+                // Checking a track for a moment does not count as playing it
+                constexpr int kPlayedMillis = 30000;
+                QTimer::singleShot(kPlayedMillis, this, [this, pTrack] {
+                    if (PlayerInfo::instance().getCurrentPlayingTrack() == pTrack) {
+                        addToHistory(pTrack);
+                    }
+                });
+            });
+    connect(&m_pollTimer, &QTimer::timeout, this, &RekordboxFeature::followMasterDeck);
+}
+
+void RekordboxFeature::storeSessionList(
+        int playlistId, const QString& name, const QStringList& locations) {
+    QSqlDatabase database = m_pTrackCollection->database();
+    ScopedTransaction transaction(database);
+    QSqlQuery query(database);
+    query.prepare(QStringLiteral("DELETE FROM %1 WHERE playlist_id=:id")
+                    .arg(kRekordboxPlaylistTracksTable));
+    query.bindValue(":id", playlistId);
+    if (!query.exec()) {
+        LOG_FAILED_QUERY(query);
+        return;
+    }
+    query.prepare(QStringLiteral("INSERT OR REPLACE INTO %1 (id, name) VALUES (:id, :name)")
+                    .arg(kRekordboxPlaylistsTable));
+    query.bindValue(":id", playlistId);
+    query.bindValue(":name", name);
+    if (!query.exec()) {
+        LOG_FAILED_QUERY(query);
+        return;
+    }
+    // Tracks of a stick that is gone are not in the library, so they are left
+    // out until it is back
+    query.prepare(QStringLiteral(
+            "INSERT INTO %1 (playlist_id, track_id, position) "
+            "SELECT :id, id, :position FROM %2 WHERE location=:location")
+                    .arg(kRekordboxPlaylistTracksTable, kRekordboxLibraryTable));
+    int position = 0;
+    for (const auto& location : locations) {
+        query.bindValue(":id", playlistId);
+        query.bindValue(":position", ++position);
+        query.bindValue(":location", location);
+        if (!query.exec()) {
+            LOG_FAILED_QUERY(query);
+        }
+    }
+    transaction.commit();
+}
+
+void RekordboxFeature::showSource() {
+    const auto source = static_cast<Source>(static_cast<int>(m_browseSource.get()));
+    QString playlist = m_stickPlaylist;
+    if (source == Source::TagList) {
+        playlist = kTagListName;
+        storeSessionList(kTagListId, kTagListName, m_tagList);
+    } else if (source == Source::History) {
+        playlist = kHistoryName;
+        storeSessionList(kHistoryId, kHistoryName, m_history);
+    }
+    if (playlist.isEmpty()) {
+        return;
+    }
+    m_pRekordboxPlaylistModel->setPlaylist(playlist);
+    emit showTrackModel(m_pRekordboxPlaylistModel);
+}
+
+void RekordboxFeature::toggleTag() {
+    WTrackTableView* pView = m_pLibraryWidget
+            ? m_pLibraryWidget->getCurrentTrackTableView()
+            : nullptr;
+    if (!pView || pView->model() != m_pRekordboxPlaylistModel.get()) {
+        return;
+    }
+    const QModelIndex index = pView->currentIndex();
+    if (!index.isValid()) {
+        return;
+    }
+    const QString location = m_pRekordboxPlaylistModel->getTrackLocation(index);
+    if (m_tagList.removeAll(location) == 0) {
+        m_tagList.append(location);
+    }
+    m_tagCount.set(m_tagList.size());
+    m_pRekordboxPlaylistModel->setMarkedTracks(m_tagList, m_history);
+    if (static_cast<int>(m_browseSource.get()) == static_cast<int>(Source::TagList)) {
+        showSource();
+    }
+}
+
+void RekordboxFeature::addToHistory(const TrackPointer& pTrack) {
+    if (!pTrack || m_history.contains(pTrack->getLocation())) {
+        return;
+    }
+    m_history.append(pTrack->getLocation());
+    m_historyCount.set(m_history.size());
+    m_pRekordboxPlaylistModel->setMarkedTracks(m_tagList, m_history);
+    if (static_cast<int>(m_browseSource.get()) == static_cast<int>(Source::History)) {
+        showSource();
+    }
+}
+
+void RekordboxFeature::followMasterDeck() {
+    constexpr int kDecks = 4;
+    int master = PlayerInfo::instance().getCurrentPlayingDeck() + 1;
+    for (int deck = 1; deck <= kDecks; ++deck) {
+        const QString group = QStringLiteral("[Channel%1]").arg(deck);
+        if (ControlObject::get(ConfigKey(group, QStringLiteral("sync_leader"))) > 0 &&
+                ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0) {
+            master = deck;
+        }
+    }
+    if (master < 1 || master > kDecks) {
+        // Keep what the last one had, so that nothing changes during a pause
+        return;
+    }
+    const QString group = QStringLiteral("[Channel%1]").arg(master);
+    const auto key = KeyUtils::keyFromNumericValue(
+            ControlObject::get(ConfigKey(group, QStringLiteral("key"))));
+    const double bpm = std::round(ControlObject::get(ConfigKey(group, QStringLiteral("bpm"))));
+    const bool newKey = key != m_masterKey;
+    const bool newBpm = bpm != m_masterBpm;
+    m_masterKey = key;
+    m_masterBpm = bpm;
+    if (newKey) {
+        m_pRekordboxPlaylistModel->setMasterKey(key);
+    }
+    if ((newKey && m_filterKey.toBool()) || (newBpm && m_filterBpm.toBool())) {
+        updateFilter();
+    }
+}
+
+void RekordboxFeature::updateFilter() {
+    // In the language of the search box
+    QStringList filters;
+    if (m_filterKey.toBool() && m_masterKey != mixxx::track::io::key::INVALID) {
+        filters << QStringLiteral("~key:%1").arg(KeyUtils::keyToString(
+                m_masterKey, KeyUtils::KeyNotation::Traditional));
+    }
+    if (m_filterBpm.toBool() && m_masterBpm > 0) {
+        // What the tempo fader reaches at its usual range
+        constexpr double kRange = 0.06;
+        filters << QStringLiteral("bpm:%1-%2")
+                           .arg(m_masterBpm * (1 - kRange), 0, 'f', 1)
+                           .arg(m_masterBpm * (1 + kRange), 0, 'f', 1);
+    }
+    m_pRekordboxPlaylistModel->setExtraFilter(filters.join(QChar(' ')));
+    m_pRekordboxPlaylistModel->select();
+}
+
 void RekordboxFeature::findMySettings(const QStringList& devicePaths) {
     if (devicePaths.contains(m_mySettingsPath)) {
         return;
@@ -1963,6 +2195,8 @@ void RekordboxFeature::activateChild(const QModelIndex& index) {
         item->setData(QVariant(data));
     } else {
         qDebug() << "Activate Rekordbox Playlist: " << playlist;
+        m_stickPlaylist = playlist;
+        m_browseSource.set(static_cast<int>(Source::Stick));
         m_pRekordboxPlaylistModel->setPlaylist(playlist);
         emit showTrackModel(m_pRekordboxPlaylistModel);
     }
@@ -2061,6 +2295,8 @@ void RekordboxFeature::onTracksFound() {
 
     qDebug() << "Show Rekordbox Device Playlist: " << devicePlaylist;
 
+    m_stickPlaylist = devicePlaylist;
+    m_browseSource.set(static_cast<int>(Source::Stick));
     m_pRekordboxPlaylistModel->setPlaylist(devicePlaylist);
     emit showTrackModel(m_pRekordboxPlaylistModel);
 

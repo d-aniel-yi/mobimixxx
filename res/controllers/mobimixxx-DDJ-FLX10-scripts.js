@@ -745,7 +745,10 @@ const setUpBrowser = function() {
     onPress(GLOBAL, 0x65, () => pulse("[Library]", "MoveFocusBackward"));
     onPress(GLOBAL, 0x66, () => pulse("[Library]", "sort_focused_column"));
     onPress(GLOBAL, 0x7A, () => toggle("[Skin]", "show_maximized_library"));
-    onPress(GLOBAL, 0x68, () => pulse("[Library]", "MoveFocusForward"));
+    // Holding VIEW adds the track to the tag list, or removes it
+    onPress(GLOBAL, 0x67, () => pulse("[mobimixxx]", "tag_track"));
+    // SHIFT and VIEW: only tracks that go with the one that plays
+    onPress(GLOBAL, 0x68, () => toggle("[mobimixxx]", "filter_key"));
     bindFader(GLOBAL, 0x1F, "[Master]", "crossfader");
     bindFader(GLOBAL, 0x0C, "[Master]", "headMix");
 

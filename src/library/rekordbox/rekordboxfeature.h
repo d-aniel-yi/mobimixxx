@@ -26,6 +26,8 @@
 
 #include <QFuture>
 #include <QFutureWatcher>
+#include <QPointer>
+#include <QSet>
 #include <QStringList>
 #include <QStringListModel>
 #include <QTimer>
@@ -38,10 +40,13 @@
 #include "library/baseexternalplaylistmodel.h"
 #include "library/baseexternaltrackmodel.h"
 #include "library/treeitemmodel.h"
+#include "proto/keys.pb.h"
 #include "util/parented_ptr.h"
 
 class TrackCollectionManager;
 class BaseExternalPlaylistModel;
+
+class WLibrary;
 
 class RekordboxPlaylistModel : public BaseExternalPlaylistModel {
     Q_OBJECT
@@ -52,12 +57,24 @@ class RekordboxPlaylistModel : public BaseExternalPlaylistModel {
     TrackPointer getTrack(const QModelIndex& index) const override;
     bool isColumnHiddenByDefault(int column) override;
     bool isColumnInternal(int column) override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
+
+    /// mobimixxx: the key of the master deck. Keys that mix with it are green.
+    void setMasterKey(mixxx::track::io::key::ChromaticKey key);
+    /// mobimixxx: locations of tracks to mark as tagged and as played
+    void setMarkedTracks(const QStringList& tagged, const QStringList& played);
 
   protected:
     void initSortColumnMapping() override;
 
-#ifdef __STEM__
   private:
+    void repaintAll();
+
+    QSet<int> m_matchingKeys;
+    QSet<QString> m_tagged;
+    QSet<QString> m_played;
+
+#ifdef __STEM__
     /// mobimixxx: the stem version of the track from the STEMS folder, if any
     TrackPointer getStemTrack(const QModelIndex& index, const QString& location) const;
 #endif
@@ -94,6 +111,21 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     void startEmergencyLoops(const QString& devicePath);
     void findMySettings(const QStringList& devicePaths);
     void applyMySettings();
+
+    /// What the track list shows. The tag list and the history last until the
+    /// app is closed, as nothing is written to a stick.
+    enum class Source {
+        Stick = 0,
+        TagList = 1,
+        History = 2,
+    };
+    void setUpBrowsing();
+    void showSource();
+    void toggleTag();
+    void addToHistory(const TrackPointer& pTrack);
+    void storeSessionList(int playlistId, const QString& name, const QStringList& locations);
+    void followMasterDeck();
+    void updateFilter();
     std::unique_ptr<BaseSqlTableModel> createPlaylistModelForPlaylist(
             const QVariant& data) override;
 
@@ -114,6 +146,19 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     ControlPushButton m_loadMySettings;
     ControlObject m_mySettingsState;
     ControlObject m_jogMode;
+
+    ControlPushButton m_tagTrack;
+    ControlObject m_browseSource;
+    ControlPushButton m_filterKey;
+    ControlPushButton m_filterBpm;
+    ControlObject m_tagCount;
+    ControlObject m_historyCount;
+    QPointer<WLibrary> m_pLibraryWidget;
+    QString m_stickPlaylist;
+    QStringList m_tagList;
+    QStringList m_history;
+    mixxx::track::io::key::ChromaticKey m_masterKey;
+    double m_masterBpm;
 
     QSharedPointer<BaseTrackCache> m_trackSource;
 };

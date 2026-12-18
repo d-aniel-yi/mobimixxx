@@ -83,3 +83,9 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #UtilOff { color: #5c6678; background-color: #10141d; }
 #UtilDone { color: #05130a; background-color: #3ccf62; }
 #PhraseNames { font-size: 12px; font-weight: bold; }
+
+/* Bar above the track list */
+#BrowseBar { background-color: #0a0e16; padding: 4px 8px; qproperty-layoutSpacing: 6; }
+#ListCount { font-size: 15px; font-weight: bold; color: #ff9d1f; }
+#CueBox { background-color: #05070c; padding: 2px; }
+#CueList { font-size: 13px; font-weight: bold; }
