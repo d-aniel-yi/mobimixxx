@@ -25,6 +25,7 @@
       <attribute config_key="[mobimixxx],beat_fx_on">0</attribute>
       <attribute config_key="[mobimixxx],pad_mode_left">0</attribute>
       <attribute config_key="[mobimixxx],pad_mode_right">0</attribute>
+      <attribute config_key="[mobimixxx],cue_list" persist="true">0</attribute>
       <attribute config_key="[mobimixxx],utility">0</attribute>
       <attribute config_key="[mobimixxx],emergency_loop">0</attribute>
       <attribute config_key="[Skin],show_maximized_library">0</attribute>

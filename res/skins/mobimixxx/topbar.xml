@@ -70,6 +70,11 @@
           <Connection><ConfigKey>[Recording],status</ConfigKey><ConnectValueFromWidget>false</ConnectValueFromWidget></Connection>
         </PushButton>
         <PushButton>
+          <ObjectName>ToolButton</ObjectName><Size>72f,44f</Size><NumberStates>2</NumberStates>
+          <State><Number>0</Number><Text>CUES</Text></State><State><Number>1</Number><Text>CUES</Text></State>
+          <Connection><ConfigKey>[mobimixxx],cue_list</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
+        </PushButton>
+        <PushButton>
           <ObjectName>ToolButton</ObjectName><Size>92f,44f</Size><NumberStates>2</NumberStates>
           <State><Number>0</Number><Text>UTILITY</Text></State><State><Number>1</Number><Text>UTILITY</Text></State>
           <Connection><ConfigKey>[mobimixxx],utility</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>

@@ -63,6 +63,7 @@
 #include "widget/wnumberpos.h"
 #include "widget/wnumberrate.h"
 #include "widget/woverview.h"
+#include "widget/wcuelist.h"
 #include "widget/wphasemeter.h"
 #include "widget/wphrasebar.h"
 #include "widget/wpixmapstore.h"
@@ -572,6 +573,8 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
         result = wrapWidget(parseNumberRate(node));
     } else if (nodeName == "PhaseMeter") {
         result = wrapWidget(parsePhaseMeter(node));
+    } else if (nodeName == "CueList") {
+        result = wrapWidget(parseCueList(node));
     } else if (nodeName == "PhraseBar") {
         result = wrapWidget(parsePhraseBar(node));
     } else if (nodeName == "RateRange") {
@@ -1303,6 +1306,12 @@ QWidget* LegacySkinParser::parsePhaseMeter(const QDomElement& node) {
     commonWidgetSetup(node, pMeter);
     pMeter->setup(node, *m_pContext);
     return pMeter;
+}
+
+QWidget* LegacySkinParser::parseCueList(const QDomElement& node) {
+    auto* pList = new WCueList(lookupNodeGroup(node), m_pPlayerManager, m_pParent);
+    commonWidgetSetup(node, pList);
+    return pList;
 }
 
 QWidget* LegacySkinParser::parsePhraseBar(const QDomElement& node) {

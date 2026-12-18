@@ -69,6 +69,15 @@
           </PhraseBar>
         </Children>
       </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>CueBox</ObjectName>
+        <Layout>vertical</Layout>
+        <Size>360f,0me</Size>
+        <Connection><ConfigKey>[mobimixxx],cue_list</ConfigKey><BindProperty>visible</BindProperty></Connection>
+        <Children>
+          <CueList><ObjectName>CueList</ObjectName><Size>0me,0me</Size><Group>[Channel<Variable name="n"/>]</Group></CueList>
+        </Children>
+      </WidgetGroup>
     </Children>
   </TrackWidgetGroup>
 </Template>
