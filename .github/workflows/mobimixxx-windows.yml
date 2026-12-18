@@ -21,6 +21,9 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Test the FLX10 mapping
+        run: node tools/mobimixxx/test_flx10_mapping.js
+
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
@@ -77,7 +80,7 @@ jobs:
           foreach ($f in "mixxx.exe", "Start mobimixxx.bat") {
             if (-not (Test-Path "mobimixxx/$f")) { throw "$f is missing" }
           }
-          if (-not (Get-ChildItem mobimixxx -Recurse -Filter "Pioneer-DDJ-FLX10.midi.xml")) { throw "FLX10 mapping is missing" }
+          if (-not (Get-ChildItem mobimixxx -Recurse -Filter "mobimixxx-DDJ-FLX10.midi.xml")) { throw "FLX10 mapping is missing" }
           if (-not (Get-ChildItem mobimixxx -Recurse -Filter "avcodec*.dll")) { Write-Warning "No avcodec DLL found; FFmpeg may be linked statically" }
 
       - uses: actions/upload-artifact@v7

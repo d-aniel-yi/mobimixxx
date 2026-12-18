@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MixxxControllerPreset mixxxVersion="2.6.0" schemaVersion="1">
+    <info>
+        <name>mobimixxx DDJ-FLX10</name>
+        <author>mobimixxx</author>
+        <description>DDJ-FLX10 with standalone player behaviour: four decks, all button and pad lights, jog dial information, Beat FX, Sound Color FX and stems.</description>
+    </info>
+    <controller id="DDJ-FLX10">
+        <scriptfiles>
+            <file filename="mobimixxx-DDJ-FLX10-scripts.js" functionprefix="MobiFLX10"/>
+        </scriptfiles>
+        <controls/>
+        <outputs/>
+    </controller>
+</MixxxControllerPreset>
