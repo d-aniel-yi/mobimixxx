@@ -58,9 +58,9 @@ const BEAT_FX = [
     {name: "Enigma Jet", sizes: "period", slot: 1},
     {name: "Flanger", sizes: "period", slot: 1},
     {name: "Phaser", sizes: "period", slot: 1},
-    {name: "Stretch", sizes: "delay_time", slot: 1, mix: true},
-    {name: "Slip Roll", sizes: "delay_time", slot: 1, mix: true, roll: true},
-    {name: "Roll", sizes: "delay_time", slot: 1, mix: true, roll: true},
+    {name: "Stretch", sizes: "period", slot: 1, mix: true},
+    {name: "Slip Roll", sizes: "period", slot: 1, mix: true, roll: true},
+    {name: "Roll", sizes: "period", slot: 1, mix: true, roll: true},
     {name: "Mobius Saw", sizes: "period", slot: 1},
     {name: "Mobius Tri", sizes: "period", slot: 1},
 ];
@@ -804,7 +804,8 @@ const applyBeats = function(unit) {
     } else if (fx.sizes === "delay_time") {
         set(effect, "parameter1", clamp(beats, 1 / 16, 2));
     } else if (fx.sizes === "period") {
-        set(effect, "parameter1", clamp(beats, 0.25, ["Flanger", "Enigma Jet"].includes(fx.name) ? 32 : 4));
+        const [shortest, longest] = {Flanger: [0.25, 32], Phaser: [0.25, 4]}[fx.name] || [1 / 16, 32];
+        set(effect, "parameter1", clamp(beats, shortest, longest));
     }
 };
 

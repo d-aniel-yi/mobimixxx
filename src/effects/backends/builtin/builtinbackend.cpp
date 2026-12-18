@@ -23,6 +23,7 @@
 #include "effects/backends/builtin/glitcheffect.h"
 #include "effects/backends/builtin/loudnesscontoureffect.h"
 #include "effects/backends/builtin/metronomeeffect.h"
+#include "effects/backends/builtin/mobimixxxeffects.h"
 #include "effects/backends/builtin/phasereffect.h"
 #ifdef __RUBBERBAND__
 #include "effects/backends/builtin/pitchshifteffect.h"
@@ -64,6 +65,11 @@ BuiltInBackend::BuiltInBackend() {
     registerEffect<DistortionEffect>();
     registerEffect<GlitchEffect>();
     registerEffect<CompressorEffect>();
+    // mobimixxx
+    registerEffect<MobiusEffect>();
+    registerEffect<EnigmaJetEffect>();
+    registerEffect<StretchEffect>();
+    registerEffect<RollEffect>();
 }
 
 std::unique_ptr<EffectProcessor> BuiltInBackend::createProcessor(

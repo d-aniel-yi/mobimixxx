@@ -11,6 +11,8 @@
   mode and beat jump size can be loaded from the stick. Tempo settings leave a
   playing deck alone.
 - Phrases from rekordbox, scrolling with the waveform and under the overview.
+- Own effects for Mobius Saw, Mobius Tri, Enigma Jet and Stretch in place of
+  the stand-ins, and a real roll for Master, the microphone and single parts.
 
 ## v0.2-standalone
 

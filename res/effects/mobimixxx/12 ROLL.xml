@@ -6,25 +6,18 @@
  <Effects>
   <Effect>
    <MetaParameterValue>0.5</MetaParameterValue>
-   <Id>org.mixxx.effects.glitch</Id>
+   <Id>org.mixxx.effects.mobimixxx_roll</Id>
    <BackendType>Built-In</BackendType>
    <Parameters>
     <Parameter>
-     <Id>delay_time</Id>
-     <Value>1.0</Value>
-     <LinkType>NONE</LinkType>
-     <LinkInversion>0</LinkInversion>
-     <Hidden>0</Hidden>
-    </Parameter>
-    <Parameter>
-     <Id>quantize</Id>
+     <Id>period</Id>
      <Value>1</Value>
      <LinkType>NONE</LinkType>
      <LinkInversion>0</LinkInversion>
      <Hidden>0</Hidden>
     </Parameter>
     <Parameter>
-     <Id>triplet</Id>
+     <Id>slip</Id>
      <Value>0</Value>
      <LinkType>NONE</LinkType>
      <LinkInversion>0</LinkInversion>

@@ -80,11 +80,31 @@ def phaser(period=4, feedback=0.4, stages=8, stereo=0):
     )
 
 
-def glitch(time=1.0):
+def mobius(triangle=0):
     return (
-        "glitch",
-        [("delay_time", time, N), ("quantize", 1, N), ("triplet", 0, N)],
+        "mobimixxx_mobius",
+        [
+            ("period", 4, N),
+            ("triangle", triangle, N),
+            ("falling", 0, N),
+            ("level", 0.5, L),
+        ],
     )
+
+
+def enigma_jet():
+    return (
+        "mobimixxx_enigmajet",
+        [("period", 4, N), ("regen", 0.6, N), ("mix", 1.0, L)],
+    )
+
+
+def stretch():
+    return ("mobimixxx_stretch", [("period", 1, N)])
+
+
+def roll(slip=0):
+    return ("mobimixxx_roll", [("period", 1, N), ("slip", slip, N)])
 
 
 def tremolo():
@@ -126,8 +146,6 @@ def noise():
     return ("whitenoise", [("dry_wet", 0, BOTH)])
 
 
-# Enigma Jet, Stretch and the two Mobius effects have no Mixxx equivalent.
-# Those four are stand-ins with a similar role.
 BEAT_FX = [
     ("LOW CUT ECHO", [filt(lpf_link=N, hpf_link=RIGHT), echo()]),
     ("ECHO", [echo()]),
@@ -135,14 +153,14 @@ BEAT_FX = [
     ("SPIRAL", [echo(1.0, 0.7), reverb(0.5)]),
     ("REVERB", [reverb()]),
     ("TRANS", [tremolo()]),
-    ("ENIGMA JET", [flanger(16, 0.7), phaser(4, 0.6)]),
+    ("ENIGMA JET", [enigma_jet()]),
     ("FLANGER", [flanger()]),
     ("PHASER", [phaser()]),
-    ("STRETCH", [glitch(0.25)]),
-    ("SLIP ROLL", [glitch()]),
-    ("ROLL", [glitch()]),
-    ("MOBIUS SAW", [phaser(4, 0.8, 12)]),
-    ("MOBIUS TRI", [phaser(4, -0.8, 12, 1)]),
+    ("STRETCH", [stretch()]),
+    ("SLIP ROLL", [roll(1)]),
+    ("ROLL", [roll()]),
+    ("MOBIUS SAW", [mobius()]),
+    ("MOBIUS TRI", [mobius(1)]),
 ]
 COLOR_FX = [
     ("SPACE", [filt(), reverb(0.8, BOTH)]),

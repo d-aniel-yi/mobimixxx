@@ -30,15 +30,15 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 | Bar lines, phase meter, phrases | Works with a generated stick |
 | Emergency loop when a stick is pulled | Works in a simulation |
 | Utility page, My Settings | Works with a generated stick |
-| Closer Enigma, Stretch and Mobius effects | Next |
+| Enigma Jet, Stretch, Mobius and Roll effects | Measured, not yet listened to |
 | OneLibrary | Waiting for a decision about the key |
 | Waveforms on the jog dials | Experiment, on its own branch |
 | Four stem decks on the Surface | Not tested yet |
 
 ## Known differences from an XDJ-AZ
 
-- Enigma Jet, Stretch, Mobius Saw and Mobius Tri are stand-ins. Mixxx has no
-  matching effects yet.
+- Enigma Jet, Stretch, Mobius Saw and Mobius Tri follow the descriptions of
+  the mixer effects, so they will not sound identical.
 - MIX POINT LINK works as Master Tempo, and MIX POINT SELECT shifts the key.
   Mix Point Link itself is a rekordbox feature.
 - Stems must be made beforehand. There is no live separation.
