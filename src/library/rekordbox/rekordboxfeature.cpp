@@ -911,6 +911,69 @@ void setHotCue(TrackPointer track,
     }
 }
 
+/// mobimixxx: rekordbox stores each beat in whole milliseconds. Taken one by one
+/// the tempo wobbles, and 124 BPM comes out as 124.2. When the whole track has
+/// one tempo this fits a straight line through all beats instead. Returns null
+/// if the tempo changes, or if any beat is not where the line says.
+mixxx::BeatsPointer constantTempoBeats(const rekordbox_anlz_t::beat_grid_tag_t& tag,
+        mixxx::audio::SampleRate sampleRate,
+        int timingOffset) {
+    const auto& beats = *tag.beats();
+    const auto count = static_cast<int>(beats.size());
+    constexpr int kMinBeats = 16;
+    constexpr double kMaxDeviationMillis = 2.0;
+    constexpr double kMaxBpmDeviation = 0.02;
+    if (count < kMinBeats || beats.front()->tempo() == 0) {
+        return nullptr;
+    }
+    const auto tempo = beats.front()->tempo();
+    double sumTime = 0;
+    for (const auto& beat : beats) {
+        if (beat->tempo() != tempo) {
+            return nullptr;
+        }
+        sumTime += static_cast<double>(beat->time());
+    }
+    const double meanIndex = (count - 1) / 2.0;
+    const double meanTime = sumTime / count;
+    double numerator = 0;
+    double denominator = 0;
+    for (int i = 0; i < count; ++i) {
+        const double x = i - meanIndex;
+        numerator += x * (static_cast<double>(beats[i]->time()) - meanTime);
+        denominator += x * x;
+    }
+    const double fittedLength = numerator / denominator;
+    const double storedBpm = tempo / 100.0;
+    if (fittedLength <= 0 || std::abs(60000.0 / fittedLength - storedBpm) > kMaxBpmDeviation) {
+        return nullptr;
+    }
+    const auto fits = [&](double beatLength) {
+        const double start = meanTime - meanIndex * beatLength;
+        for (int i = 0; i < count; ++i) {
+            if (std::abs(start + i * beatLength - static_cast<double>(beats[i]->time())) >
+                    kMaxDeviationMillis) {
+                return false;
+            }
+        }
+        return true;
+    };
+    // Prefer the tempo that rekordbox shows. It is rounded to two decimals, so
+    // over a long track the fitted one can be the better match.
+    double beatLength = 60000.0 / storedBpm;
+    if (!fits(beatLength)) {
+        beatLength = fittedLength;
+        if (!fits(beatLength)) {
+            return nullptr;
+        }
+    }
+    const double startMillis = meanTime - meanIndex * beatLength - timingOffset;
+    return mixxx::Beats::fromConstTempo(sampleRate,
+            mixxx::audio::FramePos(startMillis * sampleRate / 1000.0),
+            mixxx::Bpm(60000.0 / beatLength),
+            mixxx::rekordboxconstants::beatsSubversion);
+}
+
 void readAnalyze(TrackPointer track,
         mixxx::audio::SampleRate sampleRate,
         int timingOffset,
@@ -957,10 +1020,14 @@ void readAnalyze(TrackPointer track,
                 beats << mixxx::audio::FramePos(sampleRateKhz * static_cast<double>(time));
             }
 
-            const auto pBeats = mixxx::Beats::fromBeatPositions(
-                    sampleRate,
-                    beats,
-                    mixxx::rekordboxconstants::beatsSubversion);
+            auto pBeats = constantTempoBeats(
+                    *beatGridTag, sampleRate, timingOffset);
+            if (!pBeats) {
+                pBeats = mixxx::Beats::fromBeatPositions(
+                        sampleRate,
+                        beats,
+                        mixxx::rekordboxconstants::beatsSubversion);
+            }
             track->trySetBeats(pBeats);
         } break;
         case rekordbox_anlz_t::SECTION_TAGS_CUES: {
