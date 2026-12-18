@@ -1,5 +1,17 @@
 # mobimixxx changes
 
+## v0.3
+
+- Phase meter on every deck, and the number of beats to the next cue.
+- Pulling a stick no longer stops the music. A playing deck loops its last
+  four beats from memory until another track is loaded.
+- Utility page for touch: tempo range, master tempo and quantize for each deck,
+  time display, sound and controller settings, full screen, exit.
+- My Settings: quantize, sync, master tempo, tempo range, time display, jog
+  mode and beat jump size can be loaded from the stick. Tempo settings leave a
+  playing deck alone.
+- Phrases from rekordbox, scrolling with the waveform and under the overview.
+
 ## v0.2-standalone
 
 - New FLX10 mapping written from AlphaTheta's MIDI list. Lights for every
@@ -10,6 +22,7 @@
 - A rekordbox stick opens by itself when it is plugged in.
 - rekordbox's own waveforms, exact tempo, and memory cues on CUE/LOOP CALL.
 - Stem files in a STEMS folder replace the matching rekordbox track.
+- Wider bar lines in the waveform.
 - Settings are kept in the user profile. Optional start with Windows.
 
 ## v0.1-proof

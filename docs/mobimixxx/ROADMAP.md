@@ -7,7 +7,7 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 
 - `mobimixxx` is the working branch. `2.6` stays as Mixxx left it.
 - Each feature is its own commit, so one can be reviewed or reverted alone.
-- Every build meant for testing has a tag (`v0.1-proof`, `v0.2-...`).
+- Every build meant for testing has a branch (`builds/v0.1-proof`, `builds/v0.2-...`).
 - Compare everything against Mixxx with `git diff b90225a79f mobimixxx`.
 - Upstream files are changed as little as possible. New files carry
   `mobimixxx` in the name, and changes inside upstream files are marked with a
@@ -27,9 +27,10 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 | Rekordbox waveforms and exact tempo | Works with a generated stick |
 | Stem files matched to rekordbox tracks | Works with a generated stick |
 | Full-screen start, opening with Windows | Needs testing |
-| Bar lines, phase meter, phrases | Next |
-| Safe behaviour when a stick is pulled | Next |
-| Utility and shortcut screens, My Settings | Planned |
+| Bar lines, phase meter, phrases | Works with a generated stick |
+| Emergency loop when a stick is pulled | Works in a simulation |
+| Utility page, My Settings | Works with a generated stick |
+| Closer Enigma, Stretch and Mobius effects | Next |
 | OneLibrary | Waiting for a decision about the key |
 | Waveforms on the jog dials | Experiment, on its own branch |
 | Four stem decks on the Surface | Not tested yet |
