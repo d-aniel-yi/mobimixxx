@@ -51,6 +51,12 @@ class RekordboxPlaylistModel : public BaseExternalPlaylistModel {
 
   protected:
     void initSortColumnMapping() override;
+
+#ifdef __STEM__
+  private:
+    /// mobimixxx: the stem version of the track from the STEMS folder, if any
+    TrackPointer getStemTrack(const QModelIndex& index, const QString& location) const;
+#endif
 };
 
 class RekordboxFeature : public BaseExternalLibraryFeature {

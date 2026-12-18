@@ -6,6 +6,7 @@
 #include "analyzer/analyzertrack.h"
 #include "analyzer/constants.h"
 #include "engine/filters/enginefilterbessel4.h"
+#include "library/rekordbox/rekordboxwaveform.h"
 #include "track/track.h"
 #include "util/logger.h"
 #include "waveform/waveform.h"
@@ -153,7 +154,10 @@ bool AnalyzerWaveform::shouldAnalyze(TrackPointer pTrack) const {
                                              pTrackWaveform->hasStem()) ||
             (!pLoadedTrackWaveform.isNull() &&
                     pLoadedTrackWaveform->hasStem());
-    if (!missingWaveform && !waveformHasStemData && isStemTrack) {
+    // mobimixxx: rekordbox's waveform is good enough, and decoding four stems
+    // just to draw them would cost a tablet dearly.
+    if (!missingWaveform && !waveformHasStemData && isStemTrack &&
+            !mixxx::rekordbox::isRekordboxWaveform(pTrackWaveform)) {
         missingWaveform = true;
     }
 #endif

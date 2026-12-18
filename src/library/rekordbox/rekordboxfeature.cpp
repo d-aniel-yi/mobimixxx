@@ -16,10 +16,13 @@
 #include <cstdint>
 
 #include "engine/engine.h"
+#include "control/controlobject.h"
 #include "library/dao/trackschema.h"
 #include "library/library.h"
 #include "library/queryutil.h"
 #include "library/rekordbox/rekordboxconstants.h"
+#include "library/rekordbox/rekordboxstems.h"
+#include "library/rekordbox/rekordboxwaveform.h"
 #include "library/trackcollection.h"
 #include "library/trackcollectionmanager.h"
 #include "library/treeitem.h"
@@ -1336,15 +1339,50 @@ void RekordboxPlaylistModel::initSortColumnMapping() {
     }
 }
 
+#ifdef __STEM__
+TrackPointer RekordboxPlaylistModel::getStemTrack(
+        const QModelIndex& index, const QString& location) const {
+    // Audio files are in <stick>/Contents
+    const auto contents = location.indexOf(QStringLiteral("/Contents/"), 0, Qt::CaseInsensitive);
+    if (contents < 0) {
+        return {};
+    }
+    const QString stemLocation = mixxx::rekordbox::findStemFile(
+            location.left(contents + 1), location);
+    if (stemLocation.isEmpty()) {
+        return {};
+    }
+    qDebug() << "Using the stem version of" << location << stemLocation;
+    TrackPointer pTrack = m_pTrackCollectionManager->getOrAddTrack(
+            TrackRef::fromFilePath(stemLocation));
+    if (!pTrack) {
+        return {};
+    }
+    pTrack->setArtist(getFieldString(index, ColumnCache::COLUMN_LIBRARYTABLE_ARTIST));
+    pTrack->setTitle(getFieldString(index, ColumnCache::COLUMN_LIBRARYTABLE_TITLE));
+    pTrack->setAlbum(getFieldString(index, ColumnCache::COLUMN_LIBRARYTABLE_ALBUM));
+    return pTrack;
+}
+#endif
+
 TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
     qDebug() << "RekordboxTrackModel::getTrack";
 
-    TrackPointer track = BaseExternalPlaylistModel::getTrack(index);
     QString location = getFieldVariant(
             index, ColumnCache::COLUMN_TRACKLOCATIONSTABLE_LOCATION)
                                .toString();
+    TrackPointer track;
+#ifdef __STEM__
+    track = getStemTrack(index, location);
+    const bool isStemVersion = static_cast<bool>(track);
+#else
+    constexpr bool isStemVersion = false;
+#endif
+    if (!track) {
+        track = BaseExternalPlaylistModel::getTrack(index);
+    }
 
-    if (!QFile(location).exists()) {
+    if (!track || !QFile(location).exists()) {
         return track;
     }
 
@@ -1359,7 +1397,8 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
 
     int timingOffset = 0;
 
-    if (location.endsWith(".mp3", Qt::CaseInsensitive)) {
+    // Stem files are made from decoded audio, which has no such offset
+    if (!isStemVersion && location.endsWith(".mp3", Qt::CaseInsensitive)) {
         int timingShiftCase = mp3guessenc_timing_shift_case(location.toStdString().c_str());
 
         qDebug() << "Timing shift case:" << timingShiftCase << "for MP3 file:" << location;
@@ -1411,6 +1450,7 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
     } else {
         readAnalyze(track, sampleRate, timingOffset, false, anlzPath);
     }
+    mixxx::rekordbox::applyWaveform(track, anlzPath, timingOffset);
 
     // Assume that the key of the file the has been analyzed in Recordbox is correct
     // and prevent the AnalyzerKey from re-analyzing.
