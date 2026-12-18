@@ -89,6 +89,7 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
   private:
     QString formatRootViewHtml() const;
     void openPendingDevice();
+    void startEmergencyLoops(const QString& devicePath);
     std::unique_ptr<BaseSqlTableModel> createPlaylistModelForPlaylist(
             const QVariant& data) override;
 

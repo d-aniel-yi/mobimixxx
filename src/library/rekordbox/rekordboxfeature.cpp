@@ -26,6 +26,7 @@
 #include "library/trackcollection.h"
 #include "library/trackcollectionmanager.h"
 #include "library/treeitem.h"
+#include "mixer/playerinfo.h"
 #include "moc_rekordboxfeature.cpp"
 #include "track/beats.h"
 #include "track/cue.h"
@@ -59,7 +60,7 @@ const QStringList kPdbPaths = {
 // mobimixxx: keep memory cues and loops off the 16 hot cue pads. They follow in
 // the slots after the pads, where CUE/LOOP CALL on a controller finds them.
 constexpr int kFirstMemoryCueIndex = 16;
-constexpr int kDevicePollMillis = 1500;
+constexpr int kDevicePollMillis = 500;
 const QString kPLaylistPathDelimiter = QStringLiteral("-->");
 
 QString findRekordboxPdbPath(const QString& devicePath) {
@@ -1744,10 +1745,68 @@ void RekordboxFeature::onDevicesPolled() {
             break;
         }
     }
+    for (const auto& path : std::as_const(m_knownDevicePaths)) {
+        if (!paths.contains(path)) {
+            startEmergencyLoops(path);
+        }
+    }
     qInfo() << "Rekordbox devices changed from" << m_knownDevicePaths << "to" << paths;
     m_knownDevicePaths = paths;
     m_devicesFuture = QtConcurrent::run(findRekordboxDevices);
     m_devicesFutureWatcher.setFuture(m_devicesFuture);
+}
+
+void RekordboxFeature::startEmergencyLoops(const QString& devicePath) {
+    // mobimixxx: the last seconds that were played are still in memory, the
+    // rest of the track is gone with the stick. Repeat the last four beats, as
+    // a player does, so the room does not go quiet.
+    constexpr int kDecks = 4;
+    constexpr int kLoopBeats = 4;
+    constexpr double kLoopSeconds = 2.0; // without a beatgrid
+    // By now playback may be past the last part that could be read
+    constexpr double kLateSeconds = 1.0;
+    for (int deck = 1; deck <= kDecks; ++deck) {
+        const QString group = QStringLiteral("[Channel%1]").arg(deck);
+        const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
+        const auto key = [&group](const char* item) {
+            return ConfigKey(group, QString::fromLatin1(item));
+        };
+        if (!pTrack || !pTrack->getLocation().startsWith(devicePath) ||
+                ControlObject::get(key("play")) <= 0 ||
+                ControlObject::get(key("loop_enabled")) > 0) {
+            continue;
+        }
+        const double samples = ControlObject::get(key("track_samples"));
+        const double sampleRate = ControlObject::get(key("track_samplerate"));
+        if (samples <= 0 || sampleRate <= 0) {
+            continue;
+        }
+        const double position = ControlObject::get(key("playposition")) * samples;
+        const auto pBeats = pTrack->getBeats();
+        const double bpm = pBeats
+                ? pBeats->getBpmAroundPosition(
+                                mixxx::audio::FramePos::fromEngineSamplePos(position),
+                                kLoopBeats)
+                          .valueOr(0)
+                : 0;
+        const double seconds = bpm > 0 ? kLoopBeats * 60.0 / bpm : kLoopSeconds;
+        const double length = seconds * sampleRate * 2;
+        // A whole number of loops back, so the beat carries on
+        const double back = std::ceil(kLateSeconds / seconds) * length;
+        const double target = position - back;
+        const double start = target - length / 2;
+        if (start < 0) {
+            continue;
+        }
+        qWarning() << "The stick of" << group << "is gone. Looping what is in memory.";
+        ControlObject::set(key("loop_start_position"), start);
+        ControlObject::set(key("loop_end_position"), start + length);
+        ControlObject::set(key("loop_enabled"), 1);
+        ControlObject::set(key("playposition"), target / samples);
+        ControlObject::set(ConfigKey(QStringLiteral("[mobimixxx]"),
+                                   QStringLiteral("emergency_loop")),
+                deck);
+    }
 }
 
 void RekordboxFeature::openPendingDevice() {
@@ -1756,6 +1815,9 @@ void RekordboxFeature::openPendingDevice() {
     }
     const QString path = m_openDevicePath;
     m_openDevicePath.clear();
+    ControlObject::set(ConfigKey(QStringLiteral("[mobimixxx]"),
+                               QStringLiteral("emergency_loop")),
+            0);
     TreeItem* pRoot = m_pSidebarModel->getRootItem();
     for (int row = 0; row < pRoot->childRows(); ++row) {
         const QVariantList data = pRoot->child(row)->getData().toList();
