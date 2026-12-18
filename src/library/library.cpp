@@ -488,7 +488,14 @@ void Library::addFeature(LibraryFeature* feature) {
         return;
     }
     m_features.push_back(feature);
-    m_pSidebarModel->addLibraryFeature(feature);
+    // mobimixxx: a standalone player only browses the stick. The other features
+    // still exist, because Mixxx relies on them.
+    if (!m_pConfig->getValue(ConfigKey(QStringLiteral("[mobimixxx]"),
+                                     QStringLiteral("UsbOnly")),
+                false) ||
+            qobject_cast<RekordboxFeature*>(feature)) {
+        m_pSidebarModel->addLibraryFeature(feature);
+    }
     connect(feature,
             &LibraryFeature::pasteFromSidebar,
             this,

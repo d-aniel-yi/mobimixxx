@@ -59,6 +59,7 @@ const QStringList kPdbPaths = {
 // mobimixxx: keep memory cues and loops off the 16 hot cue pads. They follow in
 // the slots after the pads, where CUE/LOOP CALL on a controller finds them.
 constexpr int kFirstMemoryCueIndex = 16;
+constexpr int kDevicePollMillis = 1500;
 const QString kPLaylistPathDelimiter = QStringLiteral("-->");
 
 QString findRekordboxPdbPath(const QString& devicePath) {
@@ -194,6 +195,37 @@ bool dropTable(QSqlDatabase& database, const QString& tableName) {
 // The returned list owns the pointers, but we can't use a unique_ptr because
 // the result is passed by a const reference inside QFuture and than copied
 // to the main thread requiring a copy-able object.
+// mobimixxx: the sticks that are plugged in now. Cheap enough to run often.
+QStringList findRekordboxDevicePaths() {
+    QStringList paths;
+#if defined(__WINDOWS__)
+    const auto drives = QDir::drives();
+    for (const auto& drive : drives) {
+        if (!findRekordboxPdbPath(drive.filePath()).isEmpty()) {
+            paths << drive.filePath();
+        }
+    }
+#elif defined(__LINUX__)
+    const QString user = QString::fromLocal8Bit(qgetenv("USER"));
+    const QStringList roots = {QStringLiteral("/media"),
+            QStringLiteral("/media/") + user,
+            QStringLiteral("/run/media/") + user};
+#else
+    const QStringList roots = {QStringLiteral("/Volumes")};
+#endif
+#if !defined(__WINDOWS__)
+    for (const auto& root : roots) {
+        const auto devices = QDir(root).entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot);
+        for (const auto& device : devices) {
+            if (!findRekordboxPdbPath(device.filePath()).isEmpty()) {
+                paths << device.filePath();
+            }
+        }
+    }
+#endif
+    return paths;
+}
+
 QList<TreeItem*> findRekordboxDevices() {
     QThread* thisThread = QThread::currentThread();
     thisThread->setPriority(QThread::LowPriority);
@@ -447,7 +479,8 @@ void insertTrack(
 
     // Insert into device all tracks playlist
     queryInsertIntoDevicePlaylistTracks.bindValue(":track_id", trackID);
-    queryInsertIntoDevicePlaylistTracks.bindValue(":position", audioFilesCount);
+    // Numbered from 1, like every other playlist
+    queryInsertIntoDevicePlaylistTracks.bindValue(":position", audioFilesCount + 1);
 
     if (!queryInsertIntoDevicePlaylistTracks.exec()) {
         LOG_FAILED_QUERY(queryInsertIntoDevicePlaylistTracks)
@@ -1472,7 +1505,12 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
 }
 
 bool RekordboxPlaylistModel::isColumnHiddenByDefault(int column) {
-    if (column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_BITRATE)) {
+    if (column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_BITRATE) ||
+            column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_ALBUM) ||
+            column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_YEAR) ||
+            column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_TRACKNUMBER) ||
+            column == fieldIndex(ColumnCache::COLUMN_TRACKLOCATIONSTABLE_LOCATION) ||
+            column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_PREVIEW)) {
         return true;
     }
     return BaseSqlTableModel::isColumnHiddenByDefault(column);
@@ -1493,19 +1531,20 @@ RekordboxFeature::RekordboxFeature(
     QString idColumn = LIBRARYTABLE_ID;
     QStringList columns = {
             LIBRARYTABLE_ID,
-            LIBRARYTABLE_ARTIST,
+            // mobimixxx: in the order a player shows them
             LIBRARYTABLE_TITLE,
-            LIBRARYTABLE_ALBUM,
-            LIBRARYTABLE_YEAR,
-            LIBRARYTABLE_GENRE,
-            LIBRARYTABLE_TRACKNUMBER,
-            TRACKLOCATIONSTABLE_LOCATION,
-            LIBRARYTABLE_COMMENT,
-            LIBRARYTABLE_RATING,
-            LIBRARYTABLE_DURATION,
-            LIBRARYTABLE_BITRATE,
+            LIBRARYTABLE_ARTIST,
             LIBRARYTABLE_BPM,
             LIBRARYTABLE_KEY,
+            LIBRARYTABLE_DURATION,
+            LIBRARYTABLE_RATING,
+            LIBRARYTABLE_GENRE,
+            LIBRARYTABLE_COMMENT,
+            LIBRARYTABLE_ALBUM,
+            LIBRARYTABLE_YEAR,
+            LIBRARYTABLE_TRACKNUMBER,
+            TRACKLOCATIONSTABLE_LOCATION,
+            LIBRARYTABLE_BITRATE,
             LIBRARYTABLE_KEY_ID,
             LIBRARYTABLE_COLOR,
             REKORDBOX_ANALYZE_PATH};
@@ -1552,11 +1591,21 @@ RekordboxFeature::RekordboxFeature(
             &QFutureWatcher<QString>::finished,
             this,
             &RekordboxFeature::onTracksFound);
+
+    // mobimixxx: open a stick when it is plugged in
+    connect(&m_pollFutureWatcher,
+            &QFutureWatcher<QStringList>::finished,
+            this,
+            &RekordboxFeature::onDevicesPolled);
+    connect(&m_pollTimer, &QTimer::timeout, this, &RekordboxFeature::pollDevices);
+    m_pollTimer.start(kDevicePollMillis);
     // initialize the model
     m_pSidebarModel->setRootItem(TreeItem::newRoot(this));
 }
 
 RekordboxFeature::~RekordboxFeature() {
+    m_pollTimer.stop();
+    m_pollFutureWatcher.waitForFinished();
     m_devicesFuture.waitForFinished();
     m_tracksFuture.waitForFinished();
 
@@ -1655,6 +1704,57 @@ QString RekordboxFeature::formatRootViewHtml() const {
     html.append(QString("<a style=\"color:#0496FF;\" href=\"refresh\">%1</a>")
                         .arg(refreshLink));
     return html;
+}
+
+void RekordboxFeature::pollDevices() {
+    if (m_pollFutureWatcher.isRunning() || m_devicesFutureWatcher.isRunning() ||
+            m_tracksFutureWatcher.isRunning()) {
+        return;
+    }
+    m_pollFutureWatcher.setFuture(QtConcurrent::run(findRekordboxDevicePaths));
+}
+
+void RekordboxFeature::onDevicesPolled() {
+    const QStringList paths = m_pollFutureWatcher.result();
+    if (paths == m_knownDevicePaths) {
+        return;
+    }
+    const bool hadDevice = !m_knownDevicePaths.isEmpty();
+    for (const auto& path : paths) {
+        // Open the first stick. A second one only joins the list, so it does
+        // not take the screen away from someone who is browsing.
+        if (!hadDevice && !m_knownDevicePaths.contains(path)) {
+            m_openDevicePath = path;
+            break;
+        }
+    }
+    qInfo() << "Rekordbox devices changed from" << m_knownDevicePaths << "to" << paths;
+    m_knownDevicePaths = paths;
+    m_devicesFuture = QtConcurrent::run(findRekordboxDevices);
+    m_devicesFutureWatcher.setFuture(m_devicesFuture);
+}
+
+void RekordboxFeature::openPendingDevice() {
+    if (m_openDevicePath.isEmpty()) {
+        return;
+    }
+    const QString path = m_openDevicePath;
+    m_openDevicePath.clear();
+    TreeItem* pRoot = m_pSidebarModel->getRootItem();
+    for (int row = 0; row < pRoot->childRows(); ++row) {
+        const QVariantList data = pRoot->child(row)->getData().toList();
+        if (!data.isEmpty() && data.first().toString() == path) {
+            const QModelIndex index = m_pSidebarModel->index(row, 0);
+            activateChild(index);
+            emit featureSelect(this, index);
+            // As on a player, plugging in a stick goes to its track list
+            ControlObject::set(
+                    ConfigKey(QStringLiteral("[Skin]"),
+                            QStringLiteral("show_maximized_library")),
+                    1.0);
+            return;
+        }
+    }
 }
 
 void RekordboxFeature::refreshLibraryModels() {
@@ -1800,6 +1900,7 @@ void RekordboxFeature::onRekordboxDevicesFound() {
     // calls a slot in the sidebarmodel such that 'isLoading' is removed from the feature title.
     m_title = tr("Rekordbox");
     emit featureLoadingFinished(this);
+    openPendingDevice();
 }
 
 void RekordboxFeature::onTracksFound() {

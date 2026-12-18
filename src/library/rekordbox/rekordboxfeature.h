@@ -26,7 +26,9 @@
 
 #include <QFuture>
 #include <QFutureWatcher>
+#include <QStringList>
 #include <QStringListModel>
+#include <QTimer>
 #include <QtConcurrentRun>
 #include <fstream>
 
@@ -81,9 +83,12 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
 
   private slots:
     void htmlLinkClicked(const QUrl& link);
+    void pollDevices();
+    void onDevicesPolled();
 
   private:
     QString formatRootViewHtml() const;
+    void openPendingDevice();
     std::unique_ptr<BaseSqlTableModel> createPlaylistModelForPlaylist(
             const QVariant& data) override;
 
@@ -95,6 +100,11 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     QFutureWatcher<QString> m_tracksFutureWatcher;
     QFuture<QString> m_tracksFuture;
     QString m_title;
+
+    QTimer m_pollTimer;
+    QFutureWatcher<QStringList> m_pollFutureWatcher;
+    QStringList m_knownDevicePaths;
+    QString m_openDevicePath;
 
     QSharedPointer<BaseTrackCache> m_trackSource;
 };

@@ -640,7 +640,11 @@ void CoreServices::initialize(QApplication* pApp) {
 
     bool musicDirAdded = false;
 
-    if (m_pTrackCollectionManager->internalCollection()->loadRootDirs().isEmpty()) {
+    // mobimixxx: music comes from the stick, so do not ask for a folder
+    const bool usbOnly = pConfig->getValue(
+            ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("UsbOnly")), false);
+    if (!usbOnly &&
+            m_pTrackCollectionManager->internalCollection()->loadRootDirs().isEmpty()) {
 #if defined(Q_OS_IOS) || defined(Q_OS_WASM)
         // On the web and iOS, we are running in a sandbox (a virtual file
         // system on the web). Since we are generally limited to paths within
