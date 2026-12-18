@@ -32,6 +32,7 @@
 #include "util/color/color.h"
 #include "util/db/dbconnectionpooled.h"
 #include "util/db/dbconnectionpooler.h"
+#include "util/defs.h"
 #include "util/sandbox.h"
 #include "waveform/waveform.h"
 #include "widget/wlibrary.h"
@@ -52,6 +53,9 @@ const QStringList kPdbPaths = {
         QStringLiteral("PIONEER/rekordbox/export.pdb"),  // FAT32/exFat
         QStringLiteral(".PIONEER/rekordbox/export.pdb"), // HFS+ media
 };
+// mobimixxx: keep memory cues and loops off the 16 hot cue pads. They follow in
+// the slots after the pads, where CUE/LOOP CALL on a controller finds them.
+constexpr int kFirstMemoryCueIndex = 16;
 const QString kPLaylistPathDelimiter = QStringLiteral("-->");
 
 QString findRekordboxPdbPath(const QString& devicePath) {
@@ -1119,6 +1123,7 @@ void readAnalyze(TrackPointer track,
                         -> bool { return a.startPosition < b.startPosition; });
 
         bool mainCueFound = false;
+        lastHotCueIndex = std::max(lastHotCueIndex, kFirstMemoryCueIndex - 1);
 
         // Add memory cues and loops
         for (int memoryCueOrLoopIndex = 0;
@@ -1126,14 +1131,20 @@ void readAnalyze(TrackPointer track,
                 memoryCueOrLoopIndex++) {
             memory_cue_loop_t memoryCueOrLoop = memoryCuesAndLoops[memoryCueOrLoopIndex];
 
+            if (lastHotCueIndex + 1 >= kMaxNumberOfHotcues) {
+                break;
+            }
             if (!mainCueFound && !memoryCueOrLoop.endPosition.isValid()) {
                 // Set first chronological memory cue as Mixxx MainCue
                 track->setMainCuePosition(memoryCueOrLoop.startPosition);
                 CuePointer pMainCue = track->findCueByType(mixxx::CueType::MainCue);
                 pMainCue->setLabel(memoryCueOrLoop.comment);
-                pMainCue->setColor(*memoryCueOrLoop.color);
+                if (memoryCueOrLoop.color) {
+                    pMainCue->setColor(*memoryCueOrLoop.color);
+                }
                 mainCueFound = true;
-            } else {
+            }
+            {
                 // Mixxx v2.4 will feature multiple loops, so these saved here will be usable
                 // For 2.3, Mixxx treats them as hotcues and the first one will be loaded as the single loop Mixxx supports
                 lastHotCueIndex++;
