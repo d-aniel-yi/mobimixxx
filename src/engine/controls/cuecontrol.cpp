@@ -88,7 +88,9 @@ CueControl::CueControl(const QString& group,
           m_pStopButton(ControlObject::getControl(ConfigKey(group, "stop"))),
           m_bypassCueSetByPlay(false),
           m_pCurrentSavedLoopControl(nullptr),
-          m_trackMutex(QT_RECURSIVE_MUTEX_INIT) {
+          m_trackMutex(QT_RECURSIVE_MUTEX_INIT),
+          m_hotcueGate(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("hotcue_gate")),
+                  ControlFlag::AllowMissingOrInvalid) {
     createControls();
     connectControls();
 
@@ -1165,9 +1167,14 @@ void CueControl::hotcueActivate(HotcueControl* pControl, double value, HotcueSet
                 default:
                     DEBUG_ASSERT(!"Invalid CueType!");
                 }
-            } else {
+            } else if (m_hotcueGate.toBool()) {
                 // pressed during pause or preview
                 hotcueActivatePreview(pControl, value);
+            } else if (pCue->getType() == mixxx::CueType::Loop) {
+                // mobimixxx: play on from the cue, as a player does
+                hotcueGotoAndLoop(pControl, value);
+            } else {
+                hotcueGotoAndPlay(pControl, value);
             }
         } else {
             // pressed a not existing cue
