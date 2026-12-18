@@ -46,3 +46,11 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 - Stems must be made beforehand. There is no live separation.
 - Nothing is written to the USB stick.
 - Tag List and history last for one session and are not saved to the stick.
+
+## Publishing a version
+
+1. Raise `res/skins/mobimixxx/version.txt` and describe it in the changelog
+   under `## v<version>`.
+2. Push to `mobimixxx` and wait for the Windows build to pass.
+3. Push the same commit to `builds/v<version>-<name>`. That publishes the
+   release that CHECK FOR UPDATE in the app installs.

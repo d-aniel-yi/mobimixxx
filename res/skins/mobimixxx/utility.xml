@@ -107,7 +107,8 @@
               <Connection><ConfigKey>[mobimixxx],load_my_settings</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
               <Connection><ConfigKey>[mobimixxx],my_settings_state</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
             </PushButton>
-            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SOUND AND CONTROLLER SETTINGS</Text></State><Connection><ConfigKey>[mobimixxx],show_preferences</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SOUND AND CONTROLLER</Text></State><Connection><ConfigKey>[mobimixxx],show_preferences</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>CHECK FOR UPDATE</Text></State><Connection><ConfigKey>[mobimixxx],check_update</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>FULL SCREEN</Text></State><Connection><ConfigKey>[mobimixxx],toggle_fullscreen</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>EXIT</Text></State><Connection><ConfigKey>[mobimixxx],quit</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
           </Children>

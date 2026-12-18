@@ -55,6 +55,7 @@
 #include "track/track.h"
 #include "util/debug.h"
 #include "util/desktophelper.h"
+#include "util/playerupdater.h"
 #include "util/sandbox.h"
 #include "util/scopedoverridecursor.h"
 #include "util/timer.h"
@@ -826,7 +827,12 @@ void MixxxMainWindow::createTouchControls() {
                 });
         m_touchControls.push_back(std::move(pControl));
     };
+    auto* pUpdater = new PlayerUpdater(m_pCoreServices->getSettings()->getResourcePath(), this);
+    connect(pUpdater, &PlayerUpdater::installing, this, &MixxxMainWindow::close);
     // Queued, so that the button is released before a dialog opens
+    add(QStringLiteral("check_update"), [pUpdater] {
+        QTimer::singleShot(0, pUpdater, &PlayerUpdater::check);
+    });
     add(QStringLiteral("show_preferences"), [this] {
         QTimer::singleShot(0, this, &MixxxMainWindow::slotOptionsPreferences);
     });

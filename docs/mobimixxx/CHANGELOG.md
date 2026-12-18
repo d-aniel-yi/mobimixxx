@@ -1,5 +1,11 @@
 # mobimixxx changes
 
+## v0.6.0
+
+- CHECK FOR UPDATE on the UTILITY page installs the latest version and opens
+  the app again. It looks only when it is pressed, and not while music plays.
+- "Go back to the previous version" undoes an update. Settings are kept.
+
 ## v0.5.1
 
 - Holding KEY SYNC on the FLX10 switches master tempo, as in rekordbox.

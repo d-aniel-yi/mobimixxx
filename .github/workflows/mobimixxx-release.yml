@@ -1,0 +1,54 @@
+# Publishes a build that has passed, so that CHECK FOR UPDATE in the app finds
+# it. Runs when a commit is pushed to a branch builds/<version>. It does not
+# build again: it takes the files that the Windows workflow made of that commit.
+name: mobimixxx release
+
+on:
+  push:
+    branches: ["builds/**"]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: mobimixxx-release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Find the build of this commit
+        run: |
+          version=$(tr -d '[:space:]' < res/skins/mobimixxx/version.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Bad version $version"; exit 1; }
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "::error::v$version is already published. Raise version.txt."
+            exit 1
+          fi
+          run=$(gh run list --workflow mobimixxx-windows.yml --commit "$GITHUB_SHA" \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          [ -n "$run" ] || { echo "::error::No build of this commit has passed"; exit 1; }
+          echo "version=$version" >> "$GITHUB_ENV"
+          echo "run=$run" >> "$GITHUB_ENV"
+
+      - name: Pack it
+        run: |
+          gh run download "$run" --name mobimixxx-windows-x64 --dir app
+          grep -qx "$version" <(tr -d '\r' < app/skins/mobimixxx/version.txt)
+          (cd app && test -f mixxx.exe && zip -q -r ../mobimixxx-windows-x64.zip .)
+          # The part of the changelog about this version
+          awk -v v="## v$version" '$0 == v { on = 1; next } /^## / { on = 0 } on' \
+            docs/mobimixxx/CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::No changelog for v$version"; exit 1; }
+
+      - name: Publish
+        run: |
+          gh release create "v$version" mobimixxx-windows-x64.zip \
+            --target "$GITHUB_SHA" --latest --title "mobimixxx $version" --notes-file notes.md

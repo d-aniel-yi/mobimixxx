@@ -24,6 +24,10 @@ jobs:
       - name: Test the FLX10 mapping
         run: node tools/mobimixxx/test_flx10_mapping.js
 
+      - name: Test the updater
+        shell: powershell
+        run: ./tools/mobimixxx/test_update.ps1
+
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
@@ -67,7 +71,7 @@ jobs:
       - name: Install to folder
         run: |
           cmake --install build --config RelWithDebInfo
-          Copy-Item "packaging/mobimixxx/*.bat" mobimixxx/
+          Copy-Item "packaging/mobimixxx/*.bat", "packaging/mobimixxx/*.ps1" mobimixxx/
 
       - name: Check the folder
         shell: pwsh
@@ -77,7 +81,7 @@ jobs:
           foreach ($opt in "FFMPEG", "STEM") {
             if (-not ($cache -match "^${opt}:[A-Z]+=(ON|TRUE|1)$")) { throw "$opt is not enabled" }
           }
-          foreach ($f in "mixxx.exe", "Start mobimixxx.bat", "skins/mobimixxx/defaults.cfg", "skins/mobimixxx/skin.xml", "effects/mobimixxx") {
+          foreach ($f in "mixxx.exe", "Start mobimixxx.bat", "skins/mobimixxx/defaults.cfg", "skins/mobimixxx/version.txt", "update-mobimixxx.ps1", "skins/mobimixxx/skin.xml", "effects/mobimixxx") {
             if (-not (Test-Path "mobimixxx/$f")) { throw "$f is missing" }
           }
           if (-not (Get-ChildItem mobimixxx -Recurse -Filter "mobimixxx-DDJ-FLX10.midi.xml")) { throw "FLX10 mapping is missing" }
