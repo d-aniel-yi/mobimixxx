@@ -5,6 +5,7 @@
 
 #include "controllers/controller.h"
 #include "controllers/controllerlearningeventfilter.h"
+#include "controllers/midi/testmidicontroller.h"
 #include "controllers/controllermappinginfoenumerator.h"
 #include "controllers/defs_controllers.h"
 #include "moc_controllermanager.cpp"
@@ -157,6 +158,10 @@ void ControllerManager::slotInitialize() {
 #ifdef __PORTMIDI__
     m_enumerators.append(new PortMidiEnumerator(m_pConfig));
 #endif
+    const QString testMidiFolder = qEnvironmentVariable("MOBIMIXXX_TEST_MIDI");
+    if (!testMidiFolder.isEmpty()) {
+        m_enumerators.append(new TestMidiEnumerator(testMidiFolder));
+    }
 #ifdef __HSS1394__
     m_enumerators.append(new Hss1394Enumerator());
 #endif
