@@ -132,6 +132,14 @@ test("faders start closed and their positions are asked for", () => {
     assert.strictEqual(values.get("[Channel1],volume"), 0);
     assert.deepStrictEqual(Array.from(midi.sysex.slice(6, 11)), [4, 1, 0, 3, 1]);
 });
+test("the tempo slider is faster at the bottom whatever Mixxx's slider direction is", () => {
+    [[-1, 0], [1, 1]].forEach(([direction, rate]) => {
+        values.set("[Channel1],rate_dir", direction);
+        press(0xB0, 0x00, 0x7F);
+        press(0xB0, 0x20, 0x7F);
+        assert.strictEqual(values.get("[Channel1],rate"), rate);
+    });
+});
 test("a lost light message is made up for", () => {
     tap(0x90, 0x54);
     tap(0x90, 0x54);

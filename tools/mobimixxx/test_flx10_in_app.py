@@ -139,8 +139,8 @@ k0 = get(C1, "key")
 fader(0xB0, 0, 8192)
 fader(0xB0, 0, 16383)
 chk(
-    "tempo max",
-    abs(abs(get(C1, "rate_ratio") - 1) - 0.06) < 0.002,
+    "tempo slider at the bottom is faster",
+    abs(get(C1, "rate_ratio") - 1.06) < 0.002,
     get(C1, "rate_ratio"),
 )
 chk(

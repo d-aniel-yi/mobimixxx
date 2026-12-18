@@ -201,12 +201,22 @@ const onTapOrHold = function(channel, tapNote, holdNote, tap, hold) {
 };
 const onTurn = (channel, number, callback) =>
     onMessage(CC + channel, number, (_c, _n, value) => callback(value));
+// Nobody moves this many knobs in the first seconds, so from here on the
+// controller must have answered the question for its positions.
+const ALL_READ = 20;
 // 14-bit knobs and faders send MSB then LSB. Acting on the LSB alone gives one
 // update for each movement.
+const positions = new Set();
 const onFader = function(channel, msb, callback) {
     let high = 0;
     onTurn(channel, msb, value => { high = value; });
-    onTurn(channel, msb + 0x20, value => callback((high * 128 + value) / 16383));
+    onTurn(channel, msb + 0x20, value => {
+        if (!positions.has(channel * 128 + msb)) {
+            positions.add(channel * 128 + msb);
+            if (positions.size === ALL_READ) { publish("controller", 2); }
+        }
+        callback((high * 128 + value) / 16383);
+    });
 };
 const bindFader = function(channel, msb, group, key) {
     onFader(channel, msb, value => engine.setParameter(group, key, value));
@@ -369,7 +379,11 @@ const setUpDeck = function(deck) {
     // Two decks share each TEMPO slider, so it has to catch up after a change
     engine.softTakeover(group, "rate", true);
     let rateKnown = false;
-    onFader(n, 0x00, value => {
+    // The slider sends more towards the + side, at the bottom. Whether a larger
+    // "rate" is faster depends on a setting in Mixxx.
+    const toRate = value => get(group, "rate_dir") < 0 ? 1 - value : value;
+    onFader(n, 0x00, position => {
+        const value = toRate(position);
         if (!rateKnown) {
             // Where the slider is at the start counts, however far that is
             rateKnown = true;
@@ -382,7 +396,7 @@ const setUpDeck = function(deck) {
         }
         engine.setParameter(group, "rate", value);
     });
-    onFader(n, 0x05, value => engine.setParameter(group, "rate", value));
+    onFader(n, 0x05, position => engine.setParameter(group, "rate", toRate(position)));
 
     // --- Key
     // Holding KEY SYNC is MASTER TEMPO
@@ -1102,6 +1116,7 @@ MobiFLX10.queryPositions = function() {
 
 MobiFLX10.init = function() {
     sent.clear();
+    positions.clear();
     DECKS.forEach(deck => {
         state[deck] = {
             mode: MODE.HOT_CUE, page: [0, 0, 0, 0, 0, 0, 0, 0], held: {},
@@ -1131,7 +1146,12 @@ MobiFLX10.init = function() {
         MobiFLX10.setActiveDeck(state.right);
         MobiFLX10.refresh();
     }, true);
+    publish("controller", 1);
     MobiFLX10.queryPositions();
+    // A controller that is still starting up may miss the first question
+    [1000, 3000, 6000].forEach(ms => engine.beginTimer(ms, () => {
+        if (positions.size < ALL_READ) { MobiFLX10.queryPositions(); }
+    }, true));
     MobiFLX10.jogTimer = engine.beginTimer(33, () => DECKS.forEach(updateJogPosition));
 };
 
@@ -1139,6 +1159,7 @@ MobiFLX10.shutdown = function() {
     [MobiFLX10.blinkTimer, MobiFLX10.jogTimer].forEach(timer => { if (timer) { engine.stopTimer(timer); } });
     handlers.forEach(handler => { if (handler) { handler.disconnect(); } });
     handlers = [];
+    publish("controller", 0);
     const keys = Array.from(sent.keys());
     keys.forEach(key => send(key >> 7, key & 0x7F, 0));
     // Hide the jog dial information rather than showing zeros

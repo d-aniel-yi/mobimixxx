@@ -82,7 +82,20 @@
           <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
           <Children>
             <Label><ObjectName>UtilCaption</ObjectName><Size>190f,56f</Size><Text>MY SETTINGS</Text></Label>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>LOAD WITHOUT ASKING WHEN A STICK IS PLUGGED IN</Text></State><State><Number>1</Number><Text>LOAD WITHOUT ASKING WHEN A STICK IS PLUGGED IN</Text></State><Connection><ConfigKey>[mobimixxx],my_settings_auto</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>LOAD WITHOUT ASKING</Text></State><State><Number>1</Number><Text>LOAD WITHOUT ASKING</Text></State><Connection><ConfigKey>[mobimixxx],my_settings_auto</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,56f</Size><Text>CONTROLLER</Text></Label>
+            <Label>
+              <ObjectName>UtilStatusOff</ObjectName><Size>0me,56f</Size><Alignment>center</Alignment><Text>NO FLX10. PLUG IT IN AND REOPEN THE APP</Text>
+              <Connection><ConfigKey>[mobimixxx],controller</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+            </Label>
+            <Label>
+              <ObjectName>UtilStatusWait</ObjectName><Size>0me,56f</Size><Alignment>center</Alignment><Text>FLX10 ON. MOVE KNOBS ONCE TO READ THEM</Text>
+              <Connection><ConfigKey>[mobimixxx],controller</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+            </Label>
+            <Label>
+              <ObjectName>UtilStatusOn</ObjectName><Size>0me,56f</Size><Alignment>center</Alignment><Text>FLX10 READY, KNOBS AND FADERS READ</Text>
+              <Connection><ConfigKey>[mobimixxx],controller</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+            </Label>
           </Children>
         </WidgetGroup>
         <WidgetGroup><Size>0min,0me</Size></WidgetGroup>

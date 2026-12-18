@@ -497,6 +497,8 @@ void CoreServices::createStandaloneControls() {
     add("jog_bend", 1, true);
     add("my_settings_auto", 0, true);
     // What the controller is doing
+    // 0 not connected, 1 connected, 2 it has told where its knobs and faders are
+    add("controller", 0, false);
     add("left_deck", 1, false);
     add("right_deck", 2, false);
     add("pad_mode_left", 0, false);
