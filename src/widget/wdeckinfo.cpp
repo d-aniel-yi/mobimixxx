@@ -14,6 +14,7 @@
 #include "skin/legacy/skincontext.h"
 #include "track/keyutils.h"
 #include "track/track.h"
+#include "widget/choicepanel.h"
 
 namespace {
 
@@ -26,6 +27,8 @@ constexpr double kInfoHeight = 82;
 constexpr double kBoxWidth = 120;
 // Below this the side list leaves out what is also on the FLX10
 constexpr int kFullSideHeight = 190;
+// Beside it, the value of quantize can be chosen
+constexpr int kQuantizeSwitchWidth = 50;
 
 const QColor kBlue(0x1E, 0x86, 0xFF);
 const QColor kOrange(0xF0, 0x7A, 0x1E);
@@ -37,6 +40,13 @@ const QColor kDim(0x6A, 0x6A, 0x6A);
 
 const ConfigKey kRemainKey(
         QStringLiteral("[Controls]"), QStringLiteral("ShowDurationRemaining"));
+
+const ConfigKey kQuantizeBeatKey(
+        QStringLiteral("[mobimixxx]"), QStringLiteral("quantize_beat"));
+constexpr double kQuantizeBeats[] = {0.125, 0.25, 0.5, 1};
+constexpr double kJumpBeats[] = {0.5, 1, 2, 4, 8, 16, 32, 64};
+// Semitones up and down, as far as the pads of KEY SHIFT go
+constexpr int kShifts = 6;
 
 QString beatsText(double beats) {
     if (beats >= 1 || beats <= 0) {
@@ -125,6 +135,8 @@ void WDeckInfo::tick() {
     values.range = get("rateRange");
     values.jump = get("beatjump_size");
     values.loop = get("beatloop_size");
+    values.quantizeBeat = std::clamp(
+            static_cast<int>(ControlObject::get(kQuantizeBeatKey)), 0, 3);
     if (pTrack) {
         const QString location = pTrack->getLocation();
         if (location != m_location) {
@@ -148,16 +160,8 @@ void WDeckInfo::tick() {
                 std::round((values.remaining ? duration - elapsed : elapsed) * 1000));
         const auto key = KeyUtils::keyFromNumericValue(get("key"));
         values.key = KeyUtils::keyToString(key);
-        for (int deck = 1; deck <= kDecks; ++deck) {
-            const QString group = QStringLiteral("[Channel%1]").arg(deck);
-            if (group != m_group &&
-                    ControlObject::get(ConfigKey(group, QStringLiteral("sync_leader"))) > 0) {
-                values.keyMatches = KeyUtils::getCompatibleKeys(
-                        KeyUtils::keyFromNumericValue(ControlObject::get(
-                                ConfigKey(group, QStringLiteral("key")))))
-                                            .contains(key);
-            }
-        }
+        values.keyMatches = leaderKeys().contains(key);
+        values.shift = static_cast<int>(std::round(get("pitch")));
     } else {
         m_location.clear();
     }
@@ -165,6 +169,67 @@ void WDeckInfo::tick() {
         m_values = values;
         update();
     }
+}
+
+QList<mixxx::track::io::key::ChromaticKey> WDeckInfo::leaderKeys() const {
+    for (int deck = 1; deck <= kDecks; ++deck) {
+        const QString group = QStringLiteral("[Channel%1]").arg(deck);
+        if (group != m_group &&
+                ControlObject::get(ConfigKey(group, QStringLiteral("sync_leader"))) > 0) {
+            return KeyUtils::getCompatibleKeys(KeyUtils::keyFromNumericValue(
+                    ControlObject::get(ConfigKey(group, QStringLiteral("key")))));
+        }
+    }
+    return {};
+}
+
+void WDeckInfo::chooseKey(const QRect& touched) {
+    if (!m_values.loaded) {
+        return;
+    }
+    // The higher ones on the first row, the original key in both
+    const auto original = KeyUtils::keyFromNumericValue(get("file_key"));
+    const auto matching = leaderKeys();
+    QList<ChoicePanel::Choice> choices;
+    QList<int> steps;
+    for (const int direction : {1, -1}) {
+        for (int i = 0; i <= kShifts; ++i) {
+            const int step = direction * i;
+            const auto key = KeyUtils::scaleKeySteps(original, step);
+            const QString shift = step == 0 ? QStringLiteral("RESET")
+                                            : QStringLiteral("%1%2").arg(step > 0 ? "+" : "\u2212").arg(i);
+            choices.append({shift + QChar('\n') + KeyUtils::keyToString(key),
+                    step == m_values.shift,
+                    matching.contains(key)});
+            steps.append(step);
+        }
+    }
+    ChoicePanel::open(this,
+            touched,
+            tr("KEY SHIFT"),
+            choices,
+            kShifts + 1,
+            [this, steps](int choice) { set("pitch", steps.at(choice)); });
+}
+
+void WDeckInfo::chooseJump(const QRect& touched) {
+    QList<ChoicePanel::Choice> choices;
+    for (const double beats : kJumpBeats) {
+        choices.append({beatsText(beats), beats == m_values.jump});
+    }
+    ChoicePanel::open(this, touched, tr("BEAT JUMP, BEATS"), choices, 4, [this](int choice) {
+        set("beatjump_size", kJumpBeats[choice]);
+    });
+}
+
+void WDeckInfo::chooseQuantize(const QRect& touched) {
+    QList<ChoicePanel::Choice> choices;
+    for (int i = 0; i < static_cast<int>(std::size(kQuantizeBeats)); ++i) {
+        choices.append({beatsText(kQuantizeBeats[i]), i == m_values.quantizeBeat});
+    }
+    ChoicePanel::open(this, touched, tr("QUANTIZE ALL DECKS TO, BEATS"), choices, 4, [](int choice) {
+        ControlObject::set(kQuantizeBeatKey, choice);
+    });
 }
 
 double WDeckInfo::infoScale() const {
@@ -186,6 +251,8 @@ void WDeckInfo::mousePressEvent(QMouseEvent* pEvent) {
         const auto shown = rows();
         const int row = pEvent->pos().y() * static_cast<int>(shown.size()) /
                 std::max(1, height());
+        const int rowHeight = height() / static_cast<int>(shown.size());
+        const QRect touched(0, row * rowHeight, width(), rowHeight);
         switch (shown.value(row)) {
         case Row::Deck:
             // As on a player, a playing track stays
@@ -198,8 +265,18 @@ void WDeckInfo::mousePressEvent(QMouseEvent* pEvent) {
             set("beatloop_activate", 1);
             set("beatloop_activate", 0);
             break;
+        case Row::Key:
+            chooseKey(touched);
+            break;
+        case Row::Jump:
+            chooseJump(touched);
+            break;
         case Row::Quantize:
-            toggle("quantize");
+            if (pEvent->pos().x() < kQuantizeSwitchWidth) {
+                toggle("quantize");
+            } else {
+                chooseQuantize(touched);
+            }
             break;
         default:
             break;
@@ -416,6 +493,14 @@ void WDeckInfo::paintSide(QPainter* pPainter) {
                     m_values.key,
                     valueSize,
                     m_values.keyMatches ? kGreen : value);
+            if (m_values.shift != 0) {
+                drawText(pPainter,
+                        width() - 42,
+                        baseline,
+                        QStringLiteral("%1%2").arg(m_values.shift > 0 ? "+" : "\u2212").arg(std::abs(m_values.shift)),
+                        valueSize - 3,
+                        kOrange);
+            }
             break;
         case Row::Jump:
             caption(QStringLiteral("BEAT"), QStringLiteral("JUMP"));
@@ -441,9 +526,12 @@ void WDeckInfo::paintSide(QPainter* pPainter) {
                     valueSize,
                     m_values.quantize ? kRed : kDim,
                     QFont::DemiBold);
-            if (m_values.quantize) {
-                drawText(pPainter, kValueLeft, baseline, QStringLiteral("1"), valueSize, kRed);
-            }
+            drawText(pPainter,
+                    kValueLeft,
+                    baseline,
+                    beatsText(kQuantizeBeats[m_values.quantizeBeat]),
+                    valueSize,
+                    m_values.quantize ? kRed : kDim);
             break;
         }
     }

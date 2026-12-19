@@ -1399,6 +1399,15 @@ QAbstractItemDelegate* RekordboxPlaylistModel::delegateForColumn(
             &RekordboxPreviewDelegate::released,
             this,
             &RekordboxPlaylistModel::previewReleased);
+    // PREVIEW on the browse screen. Later at first, as the header is not ready.
+    auto* pShow = new ControlProxy(QStringLiteral("[mobimixxx]"),
+            QStringLiteral("show_preview"),
+            pDelegate);
+    const auto apply = [pShow, pTableView, column] {
+        pTableView->setColumnHidden(column, !pShow->toBool());
+    };
+    pShow->connectValueChanged(pDelegate, apply);
+    QTimer::singleShot(0, pDelegate, apply);
     return pDelegate;
 }
 
@@ -2562,6 +2571,7 @@ void RekordboxFeature::applyMySettings() {
             set(group, "sync_enabled", settings->sync);
         }
     }
+    set(QStringLiteral("[mobimixxx]"), "quantize_beat", settings->quantizeBeat);
     set(QStringLiteral("[Controls]"), "ShowDurationRemaining", settings->timeRemain);
     if (settings->vinylMode) {
         // For the controller mapping, which keeps this per deck

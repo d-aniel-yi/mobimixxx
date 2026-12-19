@@ -1863,6 +1863,7 @@ add_library(
   src/widget/wplaybutton.cpp
   src/widget/wpushbutton.cpp
   src/widget/touchscroll.cpp
+  src/widget/choicepanel.cpp
   src/widget/wbrowsecategories.cpp
   src/widget/wbrowselist.cpp
   src/widget/wcuelist.cpp

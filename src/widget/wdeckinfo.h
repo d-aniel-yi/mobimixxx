@@ -2,6 +2,7 @@
 
 #include <QTimer>
 
+#include "proto/keys.pb.h"
 #include "track/track_decl.h"
 #include "widget/wwidget.h"
 
@@ -45,6 +46,8 @@ class WDeckInfo : public WWidget {
         bool looping{false};
         double jump{0};
         double loop{0};
+        int quantizeBeat{3};
+        int shift{0};
 
         bool operator==(const Values& other) const = default;
     };
@@ -62,6 +65,10 @@ class WDeckInfo : public WWidget {
     void set(const char* item, double value);
     void toggle(const char* item);
     QList<Row> rows() const;
+    void chooseKey(const QRect& touched);
+    void chooseJump(const QRect& touched);
+    void chooseQuantize(const QRect& touched);
+    QList<mixxx::track::io::key::ChromaticKey> leaderKeys() const;
     double infoScale() const;
     void paintInfo(QPainter* pPainter);
     void paintSide(QPainter* pPainter);
