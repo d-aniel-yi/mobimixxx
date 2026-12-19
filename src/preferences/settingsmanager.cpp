@@ -17,16 +17,21 @@ void applyPlayerDefaults(const UserSettingsPointer& pSettings) {
     const ConfigKey versionKey(QStringLiteral("[mobimixxx]"), QStringLiteral("SettingsVersion"));
     const int version = pSettings->getValue(versionKey, 0);
     const int newVersion = defaults.getValue(versionKey, 0);
-    const QSet<QString> replace = {
-            QStringLiteral("keylock"),
-            QStringLiteral("quantize"),
+    // In which version of the settings each of them was put right
+    const QHash<QString, int> replace = {
+            {QStringLiteral("keylock"), 5},
+            {QStringLiteral("quantize"), 5},
+            {QStringLiteral("view"), 6},
+            {QStringLiteral("RowHeight"), 6},
+            {QStringLiteral("Font"), 6},
+            {QStringLiteral("key_colors_enabled"), 6},
     };
     const auto groups = defaults.getGroups();
     for (const auto& group : groups) {
         const auto keys = defaults.getKeysWithGroup(group);
         for (const auto& key : keys) {
             if (!pSettings->exists(key) ||
-                    (version < newVersion && replace.contains(key.item))) {
+                    version < replace.value(key.item, 0)) {
                 pSettings->setValue(key, defaults.getValueString(key));
             }
         }

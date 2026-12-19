@@ -15,7 +15,7 @@
           <Label><ObjectName>BadgeWord</ObjectName><Text>DECK</Text><Alignment>center</Alignment></Label>
           <Label><ObjectName>BadgeNumber</ObjectName><Text><Variable name="n"/></Text><Alignment>center</Alignment></Label>
           <WidgetGroup><Size>0min,0me</Size></WidgetGroup>
-          <Label><ObjectName>OnAir</ObjectName><Text>ON AIR</Text><Alignment>center</Alignment><Connection><ConfigKey>[Channel<Variable name="n"/>],play_indicator</ConfigKey><BindProperty>highlight</BindProperty></Connection></Label>
+          <Label><ObjectName>OnAir</ObjectName><Text>ON AIR</Text><Alignment>center</Alignment><Connection><ConfigKey>[Channel<Variable name="n"/>],play</ConfigKey><BindProperty>highlight</BindProperty></Connection></Label>
         </Children>
       </WidgetGroup>
       <WidgetGroup>

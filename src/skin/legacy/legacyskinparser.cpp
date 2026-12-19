@@ -66,6 +66,8 @@
 #include "widget/wbrowsecategories.h"
 #include "widget/wbrowselist.h"
 #include "widget/wcuelist.h"
+#include "widget/wdeckinfo.h"
+#include "widget/wfxinfo.h"
 #include "widget/wphasemeter.h"
 #include "widget/wphrasebar.h"
 #include "widget/wpixmapstore.h"
@@ -575,6 +577,10 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
         result = wrapWidget(parseNumberRate(node));
     } else if (nodeName == "PhaseMeter") {
         result = wrapWidget(parsePhaseMeter(node));
+    } else if (nodeName == "DeckInfo") {
+        result = wrapWidget(parseDeckInfo(node));
+    } else if (nodeName == "FxInfo") {
+        result = wrapWidget(parseFxInfo(node));
     } else if (nodeName == "BrowseList") {
         result = wrapWidget(parseBrowseList(node));
     } else if (nodeName == "BrowseCategories") {
@@ -1314,6 +1320,19 @@ QWidget* LegacySkinParser::parsePhaseMeter(const QDomElement& node) {
     return pMeter;
 }
 
+QWidget* LegacySkinParser::parseDeckInfo(const QDomElement& node) {
+    auto* pInfo = new WDeckInfo(lookupNodeGroup(node), m_pPlayerManager, m_pParent);
+    commonWidgetSetup(node, pInfo);
+    pInfo->setup(node, *m_pContext);
+    return pInfo;
+}
+
+QWidget* LegacySkinParser::parseFxInfo(const QDomElement& node) {
+    auto* pInfo = new WFxInfo(m_pEffectsManager, m_pParent);
+    commonWidgetSetup(node, pInfo);
+    return pInfo;
+}
+
 QWidget* LegacySkinParser::parseBrowseList(const QDomElement& node) {
     auto* pList = new WBrowseList(m_pParent);
     pList->installEventFilter(m_pKeyboard);
@@ -1330,6 +1349,7 @@ QWidget* LegacySkinParser::parseBrowseCategories(const QDomElement& node) {
 QWidget* LegacySkinParser::parseCueList(const QDomElement& node) {
     auto* pList = new WCueList(lookupNodeGroup(node), m_pPlayerManager, m_pParent);
     commonWidgetSetup(node, pList);
+    pList->setup(node, *m_pContext);
     return pList;
 }
 

@@ -65,7 +65,7 @@
           <Connection><ConfigKey>[Channel4],waveform_zoom_up</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
         </PushButton>
         <PushButton>
-          <ObjectName>ToolButton</ObjectName><Size>64f,44f</Size><NumberStates>2</NumberStates>
+          <ObjectName>RecButton</ObjectName><Size>64f,44f</Size><NumberStates>2</NumberStates>
           <State><Number>0</Number><Text>REC</Text></State><State><Number>1</Number><Text>REC</Text></State>
           <Connection><ConfigKey>[Recording],toggle_recording</ConfigKey><ButtonState>LeftButton</ButtonState><EmitOnDownPress>true</EmitOnDownPress><ConnectValueToWidget>false</ConnectValueToWidget></Connection>
           <Connection><ConfigKey>[Recording],status</ConfigKey><ConnectValueFromWidget>false</ConnectValueFromWidget></Connection>

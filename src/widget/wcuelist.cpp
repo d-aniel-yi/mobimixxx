@@ -8,6 +8,7 @@
 #include "mixer/basetrackplayer.h"
 #include "mixer/playermanager.h"
 #include "moc_wcuelist.cpp"
+#include "skin/legacy/skincontext.h"
 #include "track/cue.h"
 #include "track/track.h"
 
@@ -21,6 +22,7 @@ constexpr int kFirstMemoryCue = 16;
 constexpr int kMemoryCues = 20;
 constexpr int kMaxRowHeight = 36;
 constexpr int kGap = 2;
+constexpr int kGridColumns = 4;
 
 QString timeText(double seconds) {
     const int whole = static_cast<int>(std::max(0.0, seconds));
@@ -35,6 +37,10 @@ WCueList::WCueList(const QString& group, PlayerManager* pPlayerManager, QWidget*
           m_pPlayerManager(pPlayerManager) {
     connect(&m_timer, &QTimer::timeout, this, &WCueList::tick);
     m_timer.start(kRefreshMillis);
+}
+
+void WCueList::setup(const QDomNode& node, const SkinContext& context) {
+    m_grid = context.selectBool(node, "Grid", false);
 }
 
 void WCueList::tick() {
@@ -84,6 +90,14 @@ int WCueList::rows() const {
 }
 
 const WCueList::Entry* WCueList::entryAt(const QPoint& position) const {
+    if (m_grid) {
+        const int number = position.x() * kGridColumns / std::max(1, width()) +
+                (position.y() * 2 >= height() ? kGridColumns : 0) + 1;
+        const auto it = std::find_if(m_hotCues.begin(),
+                m_hotCues.end(),
+                [number](const Entry& entry) { return entry.number == number; });
+        return it != m_hotCues.end() ? &*it : nullptr;
+    }
     const int row = position.y() * rows() / std::max(1, height());
     if (position.x() < width() / 2) {
         for (const auto& entry : m_hotCues) {
@@ -135,10 +149,50 @@ void WCueList::release() {
     }
 }
 
+void WCueList::paintGrid(QPainter* pPainter) {
+    constexpr int kGridGap = 6;
+    const double cellWidth = (width() - (kGridColumns - 1) * kGridGap) /
+            static_cast<double>(kGridColumns);
+    const double cellHeight = (height() - kGridGap) / 2.0;
+    for (int i = 0; i < kHotCues; ++i) {
+        const QRectF rect((i % kGridColumns) * (cellWidth + kGridGap),
+                (i / kGridColumns) * (cellHeight + kGridGap),
+                cellWidth,
+                cellHeight);
+        pPainter->fillRect(rect, QColor(0x24, 0x24, 0x24));
+        const QString letter(QChar('A' + i));
+        const auto it = std::find_if(m_hotCues.begin(),
+                m_hotCues.end(),
+                [i](const Entry& entry) { return entry.number == i + 1; });
+        if (it == m_hotCues.end()) {
+            pPainter->setPen(QColor(0xB4, 0xB4, 0xB4));
+            pPainter->drawText(rect, Qt::AlignCenter, letter);
+            continue;
+        }
+        const QRectF badge(rect.left(), rect.top(), rect.height(), rect.height());
+        pPainter->fillRect(badge, it->color);
+        pPainter->setPen(Qt::black);
+        pPainter->drawText(badge, Qt::AlignCenter, letter);
+        pPainter->setPen(Qt::white);
+        const QString text = it->name.isEmpty()
+                ? timeText(it->seconds)
+                : QStringLiteral("%1  %2").arg(timeText(it->seconds), it->name);
+        const QRectF textRect = rect.adjusted(badge.width() + 4, 0, -4, 0);
+        pPainter->drawText(textRect,
+                Qt::AlignCenter,
+                pPainter->fontMetrics().elidedText(
+                        text, Qt::ElideRight, static_cast<int>(textRect.width())));
+    }
+}
+
 void WCueList::paintEvent(QPaintEvent* pEvent) {
     Q_UNUSED(pEvent);
     QPainter painter(this);
     painter.setFont(font());
+    if (m_grid) {
+        paintGrid(&painter);
+        return;
+    }
     const double rowHeight = static_cast<double>(height()) / rows();
     const double columnWidth = (width() - kGap) / 2.0;
     const auto drawEntry = [&](int row, int column, const QString& badge, const Entry* pEntry) {

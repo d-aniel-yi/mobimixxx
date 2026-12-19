@@ -49,17 +49,30 @@ WPhraseBar::WPhraseBar(const QString& group,
           m_trackSamples(group, QStringLiteral("track_samples")),
           m_sampleRate(group, QStringLiteral("track_samplerate")),
           m_zoom(group, QStringLiteral("waveform_zoom")),
-          m_rateRatio(group, QStringLiteral("rate_ratio")) {
+          m_rateRatio(group, QStringLiteral("rate_ratio")),
+          m_fileBpm(group, QStringLiteral("file_bpm")) {
     connect(&m_timer, &QTimer::timeout, this, &WPhraseBar::tick);
 }
 
 void WPhraseBar::setup(const QDomNode& node, const SkinContext& context) {
     m_scrolling = context.selectBool(node, "Scrolling", false);
+    m_beatNumbers = context.selectBool(node, "BeatNumbers", false);
     m_timer.start(m_scrolling ? kScrollMillis : kOverviewMillis);
 }
 
 void WPhraseBar::tick() {
     if (!isVisible()) {
+        return;
+    }
+    if (m_beatNumbers) {
+        const double bpm = m_fileBpm.get();
+        const double pixelsPerBeat = bpm > 0
+                ? kVisualSampleRate / std::max(0.01, m_zoom.get() * m_rateRatio.get()) * 60 / bpm
+                : 0;
+        if (pixelsPerBeat != m_pixelsPerBeat) {
+            m_pixelsPerBeat = pixelsPerBeat;
+            update();
+        }
         return;
     }
     const BaseTrackPlayer* pPlayer = m_pPlayerManager->getPlayer(m_group);
@@ -93,6 +106,20 @@ void WPhraseBar::tick() {
 
 void WPhraseBar::paintEvent(QPaintEvent* pEvent) {
     Q_UNUSED(pEvent);
+    if (m_beatNumbers) {
+        QPainter painter(this);
+        painter.setFont(font());
+        painter.setPen(QColor(0xC4, 0xC4, 0xC4));
+        for (const int beats : {8, 16, 32, 64}) {
+            const double x = width() / 2.0 + beats * m_pixelsPerBeat;
+            if (m_pixelsPerBeat > 0 && x < width() - 12) {
+                painter.drawText(QRectF(x - 20, 0, 40, height()),
+                        Qt::AlignCenter,
+                        QString::number(beats));
+            }
+        }
+        return;
+    }
     if (!m_pPhrases) {
         return;
     }

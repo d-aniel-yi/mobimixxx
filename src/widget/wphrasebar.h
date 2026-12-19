@@ -13,7 +13,8 @@ class SkinContext;
 
 /// mobimixxx: a coloured strip with the phrases of a track. Either the whole
 /// track, to go with the overview, or the part that the scrolling waveform
-/// next to it shows.
+/// next to it shows. With `BeatNumbers` it says how many beats ahead of the
+/// playhead the waveform is at 8, 16, 32 and 64 beats.
 class WPhraseBar : public WWidget {
     Q_OBJECT
   public:
@@ -34,8 +35,11 @@ class WPhraseBar : public WWidget {
     PollingControlProxy m_sampleRate;
     PollingControlProxy m_zoom;
     PollingControlProxy m_rateRatio;
+    PollingControlProxy m_fileBpm;
     QTimer m_timer;
     bool m_scrolling{false};
+    bool m_beatNumbers{false};
+    double m_pixelsPerBeat{0};
 
     std::shared_ptr<const mixxx::rekordbox::Phrases> m_pPhrases;
     double m_firstSecond{0};

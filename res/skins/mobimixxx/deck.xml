@@ -1,0 +1,65 @@
+<!-- The deck panel of the 2 DECK view, in the order of an XDJ-AZ: title, track
+     number, time, tempo and BPM, then the whole track with its phrases. -->
+<Template>
+  <TrackWidgetGroup>
+    <ObjectName>Deck</ObjectName>
+    <Group>[Channel<Variable name="n"/>]</Group>
+    <Layout>vertical</Layout>
+    <SizePolicy>me,f</SizePolicy>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>DeckTitleRow</ObjectName><Layout>horizontal</Layout><Size>0me,50f</Size>
+        <Children>
+          <WidgetGroup>
+            <ObjectName>DeckBadge</ObjectName><Layout>vertical</Layout><Size>60f,50f</Size>
+            <Connection><ConfigKey>[mobimixxx],<Variable name="side"/>_deck</ConfigKey><Transform><IsEqual><Variable name="n"/></IsEqual></Transform><BindProperty>highlight</BindProperty></Connection>
+            <Children>
+              <Label><ObjectName>DeckWord</ObjectName><Text>DECK</Text><Alignment>center</Alignment></Label>
+              <Label><ObjectName>DeckNumber</ObjectName><Text><Variable name="n"/></Text><Alignment>center</Alignment></Label>
+            </Children>
+          </WidgetGroup>
+          <TrackProperty><ObjectName>DeckTitle</ObjectName><Property>title</Property><Group>[Channel<Variable name="n"/>]</Group><Elide>right</Elide><SizePolicy>me,me</SizePolicy></TrackProperty>
+          <TrackProperty><ObjectName>DeckArtist</ObjectName><Property>artist</Property><Group>[Channel<Variable name="n"/>]</Group><Elide>right</Elide><Alignment>right</Alignment><SizePolicy>me,me</SizePolicy></TrackProperty>
+        </Children>
+      </WidgetGroup>
+      <DeckInfo><ObjectName>DeckInfo</ObjectName><Size>0me,92f</Size><Group>[Channel<Variable name="n"/>]</Group></DeckInfo>
+      <!-- Browsing leaves more room for the tracks -->
+      <WidgetGroup>
+        <Layout>vertical</Layout><Size>0me,120f</Size>
+        <Connection><ConfigKey>[Skin],show_maximized_library</ConfigKey><Transform><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+        <Children>
+              <PhaseMeter>
+                <ObjectName>PhaseMeter</ObjectName><Size>0me,14f</Size>
+                <Group>[Channel<Variable name="n"/>]</Group>
+                <OwnColor>#43b4ff</OwnColor><ReferenceColor>#ff9d1f</ReferenceColor><OffColor>#1f2735</OffColor>
+              </PhaseMeter>
+              <Overview>
+                <ObjectName>CardOverview</ObjectName>
+                <Size>0me,0me</Size>
+                <Group>[Channel<Variable name="n"/>]</Group>
+                <Channel><Variable name="n"/></Channel>
+                <BgColor>#000000</BgColor><AxesColor>#00000000</AxesColor>
+                <SignalColor>#2f7de6</SignalColor>
+                <SignalLowColor>#1f5fe0</SignalLowColor><SignalMidColor>#e08a1e</SignalMidColor><SignalHighColor>#f4f6fa</SignalHighColor>
+                <PlayPosColor>#ffffff</PlayPosColor><EndOfTrackColor>#ff2b2b</EndOfTrackColor><PlayedOverlayColor>#90000000</PlayedOverlayColor>
+                <LabelTextSize>10</LabelTextSize>
+                <ShowMinuteMarkers>true</ShowMinuteMarkers>
+            <DefaultMark><Align>top|right</Align><Color>#ff3b3b</Color><TextColor>#ffffff</TextColor><Text> %1 </Text></DefaultMark>
+            <Mark><Control>cue_point</Control><Text>CUE</Text><Align>bottom|left</Align><Color>#ff9d1f</Color><TextColor>#111111</TextColor></Mark>
+            <MarkRange>
+              <StartControl>loop_start_position</StartControl><EndControl>loop_end_position</EndControl><EnabledControl>loop_enabled</EnabledControl>
+              <Color>#ff9d1f</Color><Opacity>0.45</Opacity><DisabledColor>#8a93a3</DisabledColor><DisabledOpacity>0.25</DisabledOpacity>
+            </MarkRange>
+            <Mark><Control>loop_start_position</Control><Color>#ff9d1f</Color></Mark>
+            <Mark><Control>loop_end_position</Control><Color>#ff9d1f</Color></Mark>
+                <Connection><ConfigKey>[Channel<Variable name="n"/>],playposition</ConfigKey></Connection>
+              </Overview>
+              <PhraseBar>
+                <ObjectName>PhraseBar</ObjectName><Size>0me,7f</Size>
+                <Group>[Channel<Variable name="n"/>]</Group>
+              </PhraseBar>
+        </Children>
+      </WidgetGroup>
+    </Children>
+  </TrackWidgetGroup>
+</Template>

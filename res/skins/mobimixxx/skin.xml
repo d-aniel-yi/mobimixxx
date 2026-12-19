@@ -7,7 +7,7 @@
   <manifest>
     <title>mobimixxx</title>
     <author>mobimixxx</author>
-    <version>0.3</version>
+    <version>0.7</version>
     <description>Standalone player layout with 2, 2/4 and 4 deck views</description>
     <language>*</language>
     <license>GPL</license>
@@ -15,7 +15,7 @@
       <attribute config_key="[App],num_decks">4</attribute>
       <attribute config_key="[App],num_samplers">16</attribute>
       <!-- 1: 2 DECK, 2: 2/4 DECK, 3: 4 DECK -->
-      <attribute persist="true" config_key="[mobimixxx],view">2</attribute>
+      <attribute persist="true" config_key="[mobimixxx],view">1</attribute>
       <!-- Which deck each side of the controller has selected -->
       <!-- Beat FX settings, reported by the controller mapping -->
       <attribute persist="true" config_key="[mobimixxx],fx_panel">1</attribute>
@@ -151,6 +151,40 @@
       </Children>
     </WidgetGroup>
 
+    <WidgetGroup>
+      <Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+      <Connection><ConfigKey>[Skin],show_maximized_library</ConfigKey><Transform><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children>
+    <WidgetGroup>
+      <ObjectName>HotCueRow</ObjectName>
+      <Layout>horizontal</Layout>
+      <SizePolicy>me,f</SizePolicy>
+      <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children>
+        <WidgetGroup>
+          <Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><CueList><ObjectName>HotCueGrid</ObjectName><Size>0me,54f</Size><Group>[Channel1]</Group><Grid>true</Grid></CueList></Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><CueList><ObjectName>HotCueGrid</ObjectName><Size>0me,54f</Size><Group>[Channel3]</Group><Grid>true</Grid></CueList></Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><CueList><ObjectName>HotCueGrid</ObjectName><Size>0me,54f</Size><Group>[Channel2]</Group><Grid>true</Grid></CueList></Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children><CueList><ObjectName>HotCueGrid</ObjectName><Size>0me,54f</Size><Group>[Channel4]</Group><Grid>true</Grid></CueList></Children>
+        </WidgetGroup>
+      </Children>
+    </WidgetGroup>
+      </Children>
+    </WidgetGroup>
     <Template src="skin:library.xml"/>
       </Children>
     </WidgetGroup>
@@ -185,22 +219,22 @@
         <WidgetGroup>
           <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
           <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
-          <Children><Template src="skin:card.xml"><SetVariable name="n">1</SetVariable><SetVariable name="side">left</SetVariable></Template></Children>
+          <Children><Template src="skin:deck.xml"><SetVariable name="n">1</SetVariable><SetVariable name="side">left</SetVariable></Template></Children>
         </WidgetGroup>
         <WidgetGroup>
           <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
           <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
-          <Children><Template src="skin:card.xml"><SetVariable name="n">3</SetVariable><SetVariable name="side">left</SetVariable></Template></Children>
+          <Children><Template src="skin:deck.xml"><SetVariable name="n">3</SetVariable><SetVariable name="side">left</SetVariable></Template></Children>
         </WidgetGroup>
         <WidgetGroup>
           <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
           <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
-          <Children><Template src="skin:card.xml"><SetVariable name="n">2</SetVariable><SetVariable name="side">right</SetVariable></Template></Children>
+          <Children><Template src="skin:deck.xml"><SetVariable name="n">2</SetVariable><SetVariable name="side">right</SetVariable></Template></Children>
         </WidgetGroup>
         <WidgetGroup>
           <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
           <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
-          <Children><Template src="skin:card.xml"><SetVariable name="n">4</SetVariable><SetVariable name="side">right</SetVariable></Template></Children>
+          <Children><Template src="skin:deck.xml"><SetVariable name="n">4</SetVariable><SetVariable name="side">right</SetVariable></Template></Children>
         </WidgetGroup>
       </Children>
     </WidgetGroup>

@@ -1865,6 +1865,8 @@ add_library(
   src/widget/wbrowsecategories.cpp
   src/widget/wbrowselist.cpp
   src/widget/wcuelist.cpp
+  src/widget/wdeckinfo.cpp
+  src/widget/wfxinfo.cpp
   src/widget/wphasemeter.cpp
   src/widget/wphrasebar.cpp
   src/widget/wraterange.cpp
