@@ -3,6 +3,7 @@
 #include <QKeyEvent>
 
 #include "moc_wbrowselist.cpp"
+#include "widget/touchscroll.h"
 
 WBrowseList::WBrowseList(QWidget* pParent)
         : QListWidget(pParent),
@@ -10,6 +11,8 @@ WBrowseList::WBrowseList(QWidget* pParent)
     setFocusPolicy(Qt::StrongFocus);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setUniformItemSizes(true);
+    setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    new TouchScroll(this);
 }
 
 void WBrowseList::setSizes(int fontPoints, int rowHeight) {

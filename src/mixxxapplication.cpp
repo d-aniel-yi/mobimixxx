@@ -20,6 +20,7 @@
 #include "util/color/rgbcolor.h"
 #include "util/fileinfo.h"
 #include "util/math.h"
+#include "widget/touchscroll.h"
 
 // When linking Qt statically, the Q_IMPORT_PLUGIN is needed for each linked plugin.
 // https://doc.qt.io/qt-5/plugins-howto.html#details-of-linking-static-plugins
@@ -207,6 +208,17 @@ bool MixxxApplication::notify(QObject* pTarget, QEvent* pEvent) {
         break;
     }
 #endif
+
+    switch (pEvent->type()) {
+    case QEvent::TouchBegin:
+    case QEvent::TouchUpdate:
+    case QEvent::TouchEnd:
+    case QEvent::TouchCancel:
+        TouchScroll::noteTouch(pEvent->type());
+        break;
+    default:
+        break;
+    }
 
     PerformanceTimer time;
 

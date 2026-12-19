@@ -21,6 +21,7 @@
 #include "util/color/color.h"
 #include "util/desktophelper.h"
 #include "util/widgethelper.h"
+#include "widget/touchscroll.h"
 
 #ifdef __VINYLCONTROL__
 #include "preferences/dialog/dlgprefvinyl.h"
@@ -66,6 +67,8 @@ DlgPreferences::DlgPreferences(
     setupUi(this);
     fixSliderStyle();
     contentsTreeWidget->setHeaderHidden(true);
+    contentsTreeWidget->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    new TouchScroll(contentsTreeWidget);
 
     // Add '&' to default button labels to always have Alt shortcuts, indpependent
     // of operating system.
@@ -552,6 +555,7 @@ void DlgPreferences::addPageWidget(const PreferencesPage& page,
     // Add a new scroll area to the stacked pages widget containing the page
     QScrollArea* sa = new QScrollArea(pagesWidget);
     sa->setWidgetResizable(true);
+    new TouchScroll(sa);
 
     sa->setWidget(pageCopy.pDlg);
     pagesWidget->addWidget(sa);

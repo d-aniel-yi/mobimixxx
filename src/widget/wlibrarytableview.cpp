@@ -10,6 +10,7 @@
 
 #include "moc_wlibrarytableview.cpp"
 #include "util/math.h"
+#include "widget/touchscroll.h"
 #include "widget/wtracktableviewheader.h"
 
 class QFocusEvent;
@@ -45,6 +46,9 @@ WLibraryTableView::WLibraryTableView(QWidget* parent,
     //Work around a Qt bug that lets you make your columns so wide you
     //can't reach the divider to make them small again.
     setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
+    // mobimixxx: follows a finger
+    setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    new TouchScroll(this);
 
     verticalHeader()->hide();
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);

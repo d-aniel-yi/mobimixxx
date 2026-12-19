@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "moc_rekordboxpreview.cpp"
+#include "widget/touchscroll.h"
 
 namespace {
 
@@ -196,6 +197,24 @@ RekordboxPreviewDelegate::RekordboxPreviewDelegate(
     m_pool.setMaxThreadCount(1);
     m_pool.setThreadPriority(QThread::LowPriority);
     pTableView->viewport()->installEventFilter(this);
+    if (auto* pTouchScroll = TouchScroll::of(pTableView)) {
+        // Swiping over the waveforms scrolls, resting on one plays it
+        pTouchScroll->setHoldArea([pSelf = QPointer<RekordboxPreviewDelegate>(this)](
+                                          const QPoint& position) {
+            return pSelf && pSelf->fractionAt(position) >= 0;
+        });
+    }
+}
+
+double RekordboxPreviewDelegate::fractionAt(const QPoint& position) const {
+    const QModelIndex index = m_pTableView->indexAt(position);
+    if (!index.isValid() || index.column() != m_analyzeColumn) {
+        return -1;
+    }
+    const QRect rect = m_pTableView->visualRect(index);
+    const double fraction = static_cast<double>(position.x() - rect.left()) /
+            std::max(1, rect.width() - rect.height());
+    return fraction < 1 ? fraction : -1;
 }
 
 RekordboxPreviewDelegate::~RekordboxPreviewDelegate() {
@@ -263,18 +282,13 @@ bool RekordboxPreviewDelegate::eventFilter(QObject* pObject, QEvent* pEvent) {
             pEvent->type() == QEvent::MouseButtonDblClick) {
         const auto* pMouse = static_cast<QMouseEvent*>(pEvent);
         const QModelIndex index = m_pTableView->indexAt(pMouse->pos());
-        if (pMouse->button() == Qt::LeftButton && index.isValid() &&
-                index.column() == m_analyzeColumn) {
-            const QRect rect = m_pTableView->visualRect(index);
-            const double fraction = static_cast<double>(pMouse->pos().x() - rect.left()) /
-                    std::max(1, rect.width() - rect.height());
-            if (fraction >= 0 && fraction < 1) {
-                m_pressed = true;
-                emit pressed(index, fraction);
-                // Choose the row, but do not load it on a second touch
-                m_pTableView->setCurrentIndex(index);
-                return true;
-            }
+        const double fraction = fractionAt(pMouse->pos());
+        if (pMouse->button() == Qt::LeftButton && fraction >= 0) {
+            m_pressed = true;
+            emit pressed(index, fraction);
+            // Choose the row, but do not load it on a second touch
+            m_pTableView->setCurrentIndex(index);
+            return true;
         }
     } else if (m_pressed && pEvent->type() == QEvent::MouseMove) {
         return true;

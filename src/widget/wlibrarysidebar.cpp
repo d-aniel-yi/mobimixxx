@@ -8,6 +8,7 @@
 #include "moc_wlibrarysidebar.cpp"
 #include "util/defs.h"
 #include "util/dnd.h"
+#include "widget/touchscroll.h"
 
 constexpr int expand_time = 250;
 
@@ -29,6 +30,9 @@ WLibrarySidebar::WLibrarySidebar(QWidget* parent)
     header()->setStretchLastSection(false);
     header()->setSectionResizeMode(QHeaderView::ResizeToContents);
     header()->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
+    // mobimixxx: follows a finger
+    setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    new TouchScroll(this);
 }
 
 void WLibrarySidebar::contextMenuEvent(QContextMenuEvent* pEvent) {

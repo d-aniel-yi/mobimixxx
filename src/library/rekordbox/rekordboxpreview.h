@@ -52,5 +52,8 @@ class RekordboxPreviewDelegate : public TableItemDelegate {
     mutable QCache<QString, Entry> m_cache;
     mutable QSet<QString> m_pending;
     mutable QThreadPool m_pool;
+    /// Where in the track `position` in the viewport is, or -1 next to a waveform
+    double fractionAt(const QPoint& position) const;
+
     bool m_pressed{false};
 };
