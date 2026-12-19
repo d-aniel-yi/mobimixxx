@@ -15,7 +15,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Categories on the left | Close | Playlist, Matching, Artist, Album, Track, Key, BPM, History, Tag List. Not the ones chosen in rekordbox, and no Year or Genre |
 | List, then its tracks | Same | The list makes room once a track is chosen |
 | Preview waveform and artwork | Same | From the stick, in 3 band, colour or blue |
-| Show or hide PREVIEW | Missing | |
+| Show or hide PREVIEW | Same | |
 | Touch Preview | Same | Heard in the headphones |
 | BACK | Same | On the FLX10 and on the screen |
 | Pressing the knob opens a list or loads a track | Same | |
@@ -37,11 +37,11 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | 2, 2/4 and 4 DECK | Same | |
 | Deck, eject, stick, key, beat jump, quantize beside the waveform | Same | Also the loop size. In 4 DECK without stick and beat jump |
 | Key green when it matches the master | Same | |
-| Key shift from the screen | Missing | On the FLX10 |
+| Key shift from the screen | Same | Touch KEY beside the waveform |
 | Beats ahead under the waveform | Same | Also at 8 |
 | Beats to the next cue | Same | |
-| Playhead left or in the centre | Close | Always in the centre |
-| BLUE, RGB and 3 BAND waveforms | Close | 3 band on the decks |
+| Playhead left or in the centre | Same | On UTILITY |
+| BLUE, RGB and 3 BAND waveforms | Close | The big waveforms. The whole track stays in 3 band |
 | HOT CUE strip with times | Same | Touch plays a cue |
 | Title, track number, time, tempo, range, BPM | Same | Touch time, range, MT, BPM and QUANTIZE to change them |
 | MASTER in orange, SYNC | Same | |
@@ -61,10 +61,10 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | MY SETTINGS SAVE | n/a | Nothing is written to the stick |
 | Tempo range, master tempo, quantize | Same | |
 | Vinyl speed adjust | Close | Brake time. No start time, and not for a touch of the platter |
-| Quantize beat value | Missing | Always 1 beat |
-| Beat jump beat value | Close | Only from My Settings |
+| Quantize beat value | Same | 1/8 to 1. With SYNC on, jumps stay on the beat |
+| Beat jump beat value | Same | 1/2 to 64, 16 at first |
 | Hot cue auto load | Close | Always on |
 | Auto cue level | Missing | |
 | Load lock | Close | Always on |
-| Waveform and background colour | Missing | |
+| Waveform and background colour | Close | No background colour |
 | Jog ring and jog display brightness | Missing | |

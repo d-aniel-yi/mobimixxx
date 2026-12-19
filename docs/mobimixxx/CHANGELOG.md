@@ -1,5 +1,17 @@
 # mobimixxx changes
 
+## v0.8.0
+
+- Touch KEY beside a waveform to shift the key. Every step shows the key it
+  gives, in green if it matches the master.
+- Touch BEAT JUMP to choose 1/2 to 64 beats. It starts at 16, as on a player.
+- Quantize to 1/8, 1/4, 1/2 or 1 beat: touch the value beside Q. Cues, loops and
+  jumps follow it. With SYNC on, jumps stay on the beat. Also read from MY
+  SETTINGS.
+- UTILITY: the waveforms in 3 BAND, RGB or BLUE, and the playhead in the centre
+  or on the left.
+- PREVIEW on the browse screen shows or hides the waveforms and artwork.
+
 ## v0.7.2
 
 - BEAT FX and PAD FX 2 can be heard. The effects inside the unit were off, so
