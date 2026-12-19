@@ -30,8 +30,10 @@
 #include <QSet>
 #include <QStringList>
 #include <QStringListModel>
+#include <QThreadPool>
 #include <QTimer>
 #include <QtConcurrentRun>
+#include <atomic>
 #include <fstream>
 
 #include "control/controlobject.h"
@@ -186,6 +188,11 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     ControlObject m_browseCategory;
     ControlPushButton m_browseBack;
     ControlObject m_browseListOpen;
+    ControlObject m_lateReads;
+    // Reads the files of loaded tracks ahead, see readAhead()
+    QThreadPool m_readAheadPool;
+    std::atomic<bool> m_stopping{false};
+    int m_quietPolls{0};
     ControlObject m_fontSize;
     std::unique_ptr<ControlProxy> m_pFocusedWidget;
     QPointer<WBrowseList> m_pBrowseList;

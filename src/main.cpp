@@ -26,6 +26,8 @@
 #endif
 #include "mixxxmainwindow.h"
 #if defined(__WINDOWS__)
+#include <windows.h>
+
 #include "nativeeventhandlerwin.h"
 #endif
 #include "sources/soundsourceproxy.h"
@@ -40,6 +42,44 @@ namespace {
 // Exit codes
 constexpr int kFatalErrorOnStartupExitCode = 1;
 constexpr int kParseCmdlineArgsErrorExitCode = 2;
+
+#if defined(__WINDOWS__)
+/// mobimixxx: a tablet saves power by slowing programs down and by letting
+/// others go first, which can be heard as gaps in the sound.
+void keepFullSpeed() {
+    // Before updates, virus scans and the like
+    if (!SetPriorityClass(GetCurrentProcess(), ABOVE_NORMAL_PRIORITY_CLASS)) {
+        qWarning() << "Cannot raise the priority:" << GetLastError();
+    }
+    // PROCESS_POWER_THROTTLING_STATE, which needs a newer Windows than the one
+    // this is built for
+    struct PowerThrottlingState {
+        ULONG Version;
+        ULONG ControlMask;
+        ULONG StateMask;
+    };
+    constexpr int kProcessPowerThrottling = 4;
+    constexpr ULONG kExecutionSpeed = 0x1;
+    constexpr ULONG kIgnoreTimerResolution = 0x4; // Windows 11
+    using SetProcessInformationFunction = BOOL(WINAPI*)(HANDLE, int, LPVOID, DWORD);
+    const auto setProcessInformation = reinterpret_cast<SetProcessInformationFunction>(
+            GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "SetProcessInformation"));
+    if (!setProcessInformation) {
+        return;
+    }
+    for (const ULONG mask : {kExecutionSpeed | kIgnoreTimerResolution, kExecutionSpeed}) {
+        PowerThrottlingState state{1, mask, 0};
+        if (setProcessInformation(GetCurrentProcess(),
+                    kProcessPowerThrottling,
+                    &state,
+                    sizeof(state))) {
+            qInfo() << "Power throttling is off" << mask;
+            return;
+        }
+    }
+    qWarning() << "Cannot turn power throttling off:" << GetLastError();
+}
+#endif
 
 constexpr char kScaleFactorEnvVar[] = "QT_SCALE_FACTOR";
 const QString kConfigGroup = QStringLiteral("[Config]");
@@ -77,6 +117,7 @@ int runMixxx(MixxxApplication* pApp, const CmdlineArgs& args) {
         pApp->installEventFilter(&mainWindow);
 
 #if defined(__WINDOWS__)
+        keepFullSpeed();
         WindowsEventHandler winEventHandler;
         pApp->installNativeEventFilter(&winEventHandler);
 #endif

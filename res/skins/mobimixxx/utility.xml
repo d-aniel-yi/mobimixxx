@@ -103,7 +103,13 @@
             </Label>
           </Children>
         </WidgetGroup>
-        <WidgetGroup><Size>0min,0me</Size></WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,me</SizePolicy>
+          <Children>
+            <Number><ObjectName>UtilSound</ObjectName><Size>0me,0me</Size><Alignment>center</Alignment><NumberOfDigits>0</NumberOfDigits><Text>SOUND DROPOUTS: %1</Text><Connection><ConfigKey>[App],audio_latency_overload_count</ConfigKey></Connection></Number>
+            <Number><ObjectName>UtilSound</ObjectName><Size>0me,0me</Size><Alignment>center</Alignment><NumberOfDigits>0</NumberOfDigits><Text>LATE READS FROM THE STICK: %1</Text><Connection><ConfigKey>[mobimixxx],late_reads</ConfigKey></Connection></Number>
+          </Children>
+        </WidgetGroup>
         <WidgetGroup>
           <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
           <Children>

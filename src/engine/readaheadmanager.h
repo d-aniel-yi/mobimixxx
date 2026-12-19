@@ -22,6 +22,10 @@ class RateControl;
 /// point.
 class ReadAheadManager {
   public:
+    /// mobimixxx: how often a deck was silent for a moment because the file
+    /// was not read in time, since the start of the app
+    static int lateReads();
+
     ReadAheadManager(); // Only for testing: ReadAheadManagerMock
     ReadAheadManager(CachingReader* pReader, LoopingControl* pLoopingControl);
     virtual ~ReadAheadManager();

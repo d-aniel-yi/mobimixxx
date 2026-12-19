@@ -16,12 +16,13 @@
 #include <algorithm>
 #include <cstdint>
 
-#include "engine/engine.h"
 #include "control/controlobject.h"
 #include "control/controlproxy.h"
-#include "library/library_decl.h"
+#include "engine/engine.h"
+#include "engine/readaheadmanager.h"
 #include "library/dao/trackschema.h"
 #include "library/library.h"
+#include "library/library_decl.h"
 #include "library/queryutil.h"
 #include "library/rekordbox/rekordboxconstants.h"
 #include "library/rekordbox/rekordboxmysettings.h"
@@ -45,6 +46,7 @@
 #include "util/defs.h"
 #include "util/sandbox.h"
 #include "waveform/waveform.h"
+#include "widget/touchscroll.h"
 #include "widget/wbrowselist.h"
 #include "widget/wlibrary.h"
 #include "widget/wlibrarysidebar.h"
@@ -80,6 +82,34 @@ const QString kTagListName = QStringLiteral("mobimixxx tag list");
 const QString kHistoryName = QStringLiteral("mobimixxx history");
 const QString kCategoryName = QStringLiteral("mobimixxx category");
 constexpr int kDevicePollMillis = 500;
+// With a stick in, look for changes only this often, and leave it alone
+// while it has music to deliver
+constexpr int kPollsWithStick = 4;
+
+/// Reads a whole file once, so that the system has it in memory and a slow
+/// moment of the USB stick is not heard. Runs in a thread of its own.
+void readAhead(const QString& location, const std::atomic<bool>& stopping) {
+    constexpr qint64 kBlockBytes = 512 * 1024;
+    constexpr qint64 kMaxBytes = 400 * 1024 * 1024;
+    constexpr int kLoadMillis = 1500;
+    // The deck itself goes first, also in between
+    for (int waited = 0; waited < kLoadMillis && !stopping; waited += 50) {
+        QThread::msleep(50);
+    }
+    QFile file(location);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Unbuffered)) {
+        return;
+    }
+    QByteArray block(kBlockBytes, Qt::Uninitialized);
+    for (qint64 total = 0; total < kMaxBytes && !stopping;) {
+        const qint64 bytes = file.read(block.data(), block.size());
+        if (bytes <= 0) {
+            break;
+        }
+        total += bytes;
+        QThread::msleep(15);
+    }
+}
 const QString kPLaylistPathDelimiter = QStringLiteral("-->");
 
 QString findRekordboxPdbPath(const QString& devicePath) {
@@ -1317,6 +1347,11 @@ RekordboxPlaylistModel::RekordboxPlaylistModel(QObject* parent,
 }
 
 QVariant RekordboxPlaylistModel::data(const QModelIndex& index, int role) const {
+    if (role == Qt::CheckStateRole &&
+            index.column() == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_BPM)) {
+        // Without the box that locks it, which means nothing on a stick
+        return {};
+    }
     if (role == Qt::ForegroundRole) {
         // The colors that the players use
         static const QBrush kMatching(QColor(0x3C, 0xF0, 0x6A));
@@ -1347,7 +1382,7 @@ QVariant RekordboxPlaylistModel::data(const QModelIndex& index, int role) const 
 QAbstractItemDelegate* RekordboxPlaylistModel::delegateForColumn(
         int column, QObject* pParent) {
     if (column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_BPM)) {
-        // Without the box that locks it, which means nothing on a stick
+        // Mixxx's own draws the box that locks it, see data()
         return nullptr;
     }
     auto* pTableView = qobject_cast<QTableView*>(pParent);
@@ -1700,6 +1735,8 @@ RekordboxFeature::RekordboxFeature(
           m_browseBack(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("browse_back"))),
           m_browseListOpen(ConfigKey(
                   QStringLiteral("[mobimixxx]"), QStringLiteral("browse_list_open"))),
+          m_lateReads(ConfigKey(
+                  QStringLiteral("[mobimixxx]"), QStringLiteral("late_reads"))),
           m_fontSize(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("font_size")),
                   true,
                   false,
@@ -1801,6 +1838,9 @@ RekordboxFeature::RekordboxFeature(
 
 RekordboxFeature::~RekordboxFeature() {
     m_pollTimer.stop();
+    m_stopping = true;
+    m_readAheadPool.clear();
+    m_readAheadPool.waitForDone();
     m_pollFutureWatcher.waitForFinished();
     m_devicesFuture.waitForFinished();
     m_tracksFuture.waitForFinished();
@@ -1841,12 +1881,22 @@ void RekordboxFeature::bindLibraryWidget(WLibrary* pLibraryWidget,
             }
             // After a touch, wait for a second one, so that a double tap does
             // not land on something else when the tracks move
-            const bool touched = QApplication::mouseButtons() != Qt::NoButton;
-            QTimer::singleShot(touched ? 600 : 0, this, [this, tracksFocused] {
+            const bool touched = QApplication::mouseButtons() != Qt::NoButton ||
+                    TouchScroll::touchedLately();
+            auto* pTimer = new QTimer(this);
+            pTimer->setSingleShot(true);
+            connect(pTimer, &QTimer::timeout, this, [this, pTimer, tracksFocused] {
+                if (TouchScroll::touchedLately()) {
+                    // Not while a finger is swiping
+                    pTimer->start(200);
+                    return;
+                }
                 if (tracksFocused(m_pFocusedWidget->get())) {
                     setListOpen(false);
                 }
+                pTimer->deleteLater();
             });
+            pTimer->start(touched ? 600 : 0);
         });
         applyFontSize();
     });
@@ -1944,6 +1994,10 @@ void RekordboxFeature::pollDevices() {
             m_tracksFutureWatcher.isRunning()) {
         return;
     }
+    if (!m_knownDevicePaths.isEmpty() && ++m_quietPolls < kPollsWithStick) {
+        return;
+    }
+    m_quietPolls = 0;
     m_pollFutureWatcher.setFuture(QtConcurrent::run(findRekordboxDevicePaths));
 }
 
@@ -2046,6 +2100,20 @@ void RekordboxFeature::setUpBrowsing() {
         }
     });
     m_browseListOpen.set(1);
+    connect(&m_pollTimer, &QTimer::timeout, this, [this] {
+        m_lateReads.set(ReadAheadManager::lateReads());
+    });
+    m_readAheadPool.setMaxThreadCount(1);
+    m_readAheadPool.setThreadPriority(QThread::LowestPriority);
+    connect(&PlayerInfo::instance(),
+            &PlayerInfo::trackChanged,
+            this,
+            [this](const QString& group, const TrackPointer& pNewTrack) {
+                if (pNewTrack && group != kPreviewGroup) {
+                    const QString location = pNewTrack->getLocation();
+                    m_readAheadPool.start([this, location] { readAhead(location, m_stopping); });
+                }
+            });
     connect(&m_fontSize, &ControlObject::valueChanged, this, &RekordboxFeature::applyFontSize);
     connect(m_pRekordboxPlaylistModel.get(),
             &RekordboxPlaylistModel::previewPressed,

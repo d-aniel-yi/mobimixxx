@@ -1,10 +1,21 @@
 #include "engine/readaheadmanager.h"
 
+#include <atomic>
+
 #include "engine/cachingreader/cachingreader.h"
 #include "engine/controls/loopingcontrol.h"
 #include "engine/controls/ratecontrol.h"
 #include "util/defs.h"
 #include "util/sample.h"
+
+namespace {
+std::atomic<int> s_lateReads{0};
+} // namespace
+
+// static
+int ReadAheadManager::lateReads() {
+    return s_lateReads.load(std::memory_order_relaxed);
+}
 
 ReadAheadManager::ReadAheadManager()
         : m_pLoopingControl(nullptr),
@@ -108,6 +119,7 @@ SINT ReadAheadManager::getNextSamples(double dRate,
                 samples_from_reader);
         // Reset the cache miss flag, because we are now back on track.
         if (!m_cacheMissExpected) {
+            s_lateReads.fetch_add(1, std::memory_order_relaxed);
             qDebug() << "ReadAheadManager: continue after number cache misses:" << m_cacheMissCount;
         }
         m_cacheMissCount = 0;

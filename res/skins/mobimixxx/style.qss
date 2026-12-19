@@ -79,6 +79,7 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #UtilToggle, #UtilAction, #UtilOff, #UtilDone { font-size: 15px; font-weight: bold; border: none; border-radius: 4px; color: #c8c8c8; background-color: #242424; }
 #UtilToggle[displayValue="1"] { color: #ffffff; background-color: #0a6fd6; }
 #UtilStatusOff, #UtilStatusWait, #UtilStatusOn { font-size: 15px; font-weight: bold; border-radius: 4px; background-color: #161616; }
+#UtilSound { font-size: 14px; font-weight: bold; color: #9a9a9a; }
 #UtilStatusOff { color: #ff6b5e; }
 #UtilStatusWait { color: #ff9d1f; }
 #UtilStatusOn { color: #3ccf62; }
