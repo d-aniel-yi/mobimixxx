@@ -1,0 +1,70 @@
+# Parity with the XDJ-AZ and CDJ-3000 screens
+
+What the players show and what mobimixxx shows. Made from the XDJ-AZ manual
+(screens on pages 34 to 65), the CDJ-3000 manual (pages 18 to 30 and 74 to 82)
+and the full size screenshots in Kyle Hosman's xdj-az-mods and xdj-az-emu.
+Nothing is copied from those: the drawings, colours and code here are our own.
+
+**Same**: there and works the same way. **Close**: there, but different in the
+way that is noted. **Missing**: not there. **n/a**: does not apply here.
+
+## Browse screen
+
+| On the player | Here | |
+| --- | --- | --- |
+| Categories on the left | Close | Playlist, Matching, Artist, Album, Track, Key, BPM, History, Tag List. Not the ones chosen in rekordbox, and no Year or Genre |
+| List, then its tracks | Same | The list makes room once a track is chosen |
+| Preview waveform and artwork | Same | From the stick, in 3 band, colour or blue |
+| Show or hide PREVIEW | Missing | |
+| Touch Preview | Same | Heard in the headphones |
+| BACK | Same | On the FLX10 and on the screen |
+| Pressing the knob opens a list or loads a track | Same | |
+| Touch a title to sort | Same | |
+| Second column of your choice | Close | All columns at once, scroll sideways |
+| Three text sizes | Same | |
+| Matching keys green | Same | |
+| Tag List | Close | Forgotten when the app closes |
+| History | Close | Of this session only |
+| Playlist Bank | Missing | |
+| INFO for a track | Missing | |
+| Search with an on-screen keyboard | Close | The keyboard of Windows |
+| Streaming, cloud, Wi-Fi, Bluetooth | n/a | |
+
+## Waveform screen
+
+| On the player | Here | |
+| --- | --- | --- |
+| 2, 2/4 and 4 DECK | Same | |
+| Deck, eject, stick, key, beat jump, quantize beside the waveform | Same | Also the loop size. In 4 DECK without stick and beat jump |
+| Key green when it matches the master | Same | |
+| Key shift from the screen | Missing | On the FLX10 |
+| Beats ahead under the waveform | Same | Also at 8 |
+| Beats to the next cue | Same | |
+| Playhead left or in the centre | Close | Always in the centre |
+| BLUE, RGB and 3 BAND waveforms | Close | 3 band on the decks |
+| HOT CUE strip with times | Same | Touch plays a cue |
+| Title, track number, time, tempo, range, BPM | Same | Touch time, range, MT, BPM and QUANTIZE to change them |
+| MASTER in orange, SYNC | Same | |
+| Whole track with cues and phrases | Same | |
+| Phase meter | Same | |
+| BEAT FX: tempo, name, beats, time | Same | |
+| X-PAD | n/a | The FLX10 has none |
+| SINGLE or CONTINUE, AUTO CUE, SMART CUE | Missing | |
+| ZOOM and GRID | Close | Zoom on the screen, grid on the FLX10 |
+| Stacked waveforms | Same | The two lanes of 2 DECK |
+
+## Settings
+
+| On the player | Here | |
+| --- | --- | --- |
+| MY SETTINGS LOAD | Same | |
+| MY SETTINGS SAVE | n/a | Nothing is written to the stick |
+| Tempo range, master tempo, quantize | Same | |
+| Vinyl speed adjust | Close | Brake time. No start time, and not for a touch of the platter |
+| Quantize beat value | Missing | Always 1 beat |
+| Beat jump beat value | Close | Only from My Settings |
+| Hot cue auto load | Close | Always on |
+| Auto cue level | Missing | |
+| Load lock | Close | Always on |
+| Waveform and background colour | Missing | |
+| Jog ring and jog display brightness | Missing | |

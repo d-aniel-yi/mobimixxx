@@ -39,6 +39,8 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 
 ## Known differences from an XDJ-AZ
 
+[PARITY.md](PARITY.md) compares the screens item by item. Besides those:
+
 - Enigma Jet, Stretch, Mobius Saw and Mobius Tri follow the descriptions of
   the mixer effects, so they will not sound identical.
 - MIX POINT LINK works as Master Tempo, and MIX POINT SELECT shifts the key.
