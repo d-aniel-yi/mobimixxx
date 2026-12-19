@@ -1,5 +1,22 @@
 # mobimixxx changes
 
+## v0.7.0
+
+New screens, laid out like those of an XDJ-AZ. [PARITY.md](PARITY.md) lists what
+matches and what does not yet.
+
+- Browse: buttons for playlists, matching tracks, artists, albums, tracks, keys,
+  tempos, history and the tag list. The browse knob opens lists and loads
+  tracks, and BACK returns to the list.
+- The track list shows the waveform and artwork of every track. Hold a finger on
+  the waveform to hear that part in the headphones.
+- 2 DECK has tall deck panels with track number, time, tempo and BPM, a strip of
+  hot cues, and stick, key, beat jump, loop and quantize beside each waveform.
+- The Beat FX panel shows the tempo, three beat values and the time.
+- Black and grey with blue and orange, like the players. Three text sizes.
+- Stem buttons no longer push one playhead out of line with the other.
+- Starts in 2 DECK. 2/4 DECK and 4 DECK are still there.
+
 ## v0.6.2
 
 - VINYL BRAKE on the UTILITY page: PLAY/PAUSE slows the deck to a stop in 0.5,
