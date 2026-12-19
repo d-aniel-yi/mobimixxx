@@ -1,6 +1,7 @@
 #pragma once
 
 #include "engine/controls/enginecontrol.h"
+#include "engine/controls/quantizebeats.h"
 #include "preferences/usersettings.h"
 #include "track/beats.h"
 #include "track/track_decl.h"
@@ -34,6 +35,7 @@ class QuantizeControl : public EngineControl {
     void updateClosestBeat(mixxx::audio::FramePos position);
     void playPosChanged(mixxx::audio::FramePos position);
 
+    QuantizeBeats m_quantizeBeats;
     ControlPushButton* m_pCOQuantizeEnabled;
     ControlObject* m_pCONextBeat;
     ControlObject* m_pCOPrevBeat;

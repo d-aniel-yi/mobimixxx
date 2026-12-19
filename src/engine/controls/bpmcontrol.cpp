@@ -735,6 +735,22 @@ bool BpmControl::getBeatContextNoLookup(
     return true;
 }
 
+mixxx::audio::FramePos BpmControl::toQuantizePart(
+        mixxx::audio::FramePos position, mixxx::audio::FramePos inPhase) {
+    const int parts = m_quantizeBeats.parts();
+    const mixxx::BeatsPointer pBeats = m_pBeats;
+    if (parts == 1 || !pBeats || isSynchronized() || !position.isValid() || !inPhase.isValid()) {
+        return inPhase;
+    }
+    mixxx::audio::FrameDiff_t beatLengthFrames = 0;
+    if (!getBeatContext(pBeats, inPhase, nullptr, nullptr, &beatLengthFrames, nullptr) ||
+            beatLengthFrames <= 0) {
+        return inPhase;
+    }
+    const double part = beatLengthFrames / parts;
+    return inPhase + std::round((position - inPhase) / part) * part;
+}
+
 mixxx::audio::FramePos BpmControl::getNearestPositionInPhase(
         mixxx::audio::FramePos thisPosition, bool respectLoops, bool playing) {
     // Without a beatgrid, we don't know the phase offset.

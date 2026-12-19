@@ -5,6 +5,7 @@
 
 #include "control/controlvalue.h"
 #include "engine/controls/enginecontrol.h"
+#include "engine/controls/quantizebeats.h"
 #include "preferences/usersettings.h"
 #include "track/beats.h"
 #include "track/track_decl.h"
@@ -240,6 +241,7 @@ class LoopingControl : public EngineControl {
     double m_prevLoopSize;
     LoopInfo m_oldLoopInfo;
     ControlValueAtomic<mixxx::audio::FramePos> m_currentPosition;
+    QuantizeBeats m_quantizeBeats;
     ControlObject* m_pQuantizeEnabled;
     QAtomicPointer<BeatLoopingControl> m_pActiveBeatLoop;
 

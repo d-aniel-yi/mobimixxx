@@ -6,6 +6,7 @@
 #include "control/controlproxy.h"
 #include "control/pollingcontrolproxy.h"
 #include "engine/controls/enginecontrol.h"
+#include "engine/controls/quantizebeats.h"
 #include "engine/sync/syncable.h"
 #include "track/beats.h"
 #include "util/tapfilter.h"
@@ -37,6 +38,12 @@ class BpmControl : public EngineControl {
     // out of sync.
     double calcSyncedRate(double userTweak);
     // Get the phase offset from the specified position.
+    /// mobimixxx: with quantize at less than a beat, the position closest to
+    /// `position` that is whole parts of a beat away from `inPhase`. With sync
+    /// on the beats stay on the beats.
+    mixxx::audio::FramePos toQuantizePart(
+            mixxx::audio::FramePos position,
+            mixxx::audio::FramePos inPhase);
     mixxx::audio::FramePos getNearestPositionInPhase(
             mixxx::audio::FramePos thisPosition,
             bool respectLoops,
@@ -184,6 +191,7 @@ class BpmControl : public EngineControl {
     // distance to get the virtual beat distance used for sync.
     ControlValueAtomic<double> m_dUserOffset;
     QAtomicInt m_resetSyncAdjustment;
+    QuantizeBeats m_quantizeBeats;
     PollingControlProxy m_pSyncMode;
 
     TapFilter m_bpmTapFilter;   // threadsafe

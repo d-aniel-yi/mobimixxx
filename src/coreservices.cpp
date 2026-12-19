@@ -494,6 +494,8 @@ void CoreServices::createStandaloneControls() {
     };
     // Settings
     add("hotcue_gate", 0, true);
+    add("quantize_beat", 3, true); // 1/8, 1/4, 1/2, 1 beat
+    add("show_preview", 1, true);
     add("jog_bend", 1, true);
     add("vinyl_brake", 0, true);
     add("my_settings_auto", 0, true);

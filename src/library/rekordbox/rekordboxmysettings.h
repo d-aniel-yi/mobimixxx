@@ -10,6 +10,8 @@ namespace rekordbox {
 
 struct MySettings {
     std::optional<bool> quantize;
+    /// 0 to 3: 1/8, 1/4, 1/2, 1 beat
+    std::optional<int> quantizeBeat;
     std::optional<bool> sync;
     std::optional<bool> masterTempo;
     std::optional<bool> vinylMode;

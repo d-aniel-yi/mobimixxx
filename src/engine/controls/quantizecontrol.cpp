@@ -135,9 +135,7 @@ void QuantizeControl::updateClosestBeat(mixxx::audio::FramePos position) {
         m_pCOClosestBeat->set(prevBeatPosition.toEngineSamplePos());
     } else {
         const mixxx::audio::FramePos currentClosestBeatPosition =
-                (nextBeatPosition - position > position - prevBeatPosition)
-                ? prevBeatPosition
-                : nextBeatPosition;
+                m_quantizeBeats.closest(position, prevBeatPosition, nextBeatPosition);
         const auto closestBeatPosition =
                 mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_pCOClosestBeat->get());

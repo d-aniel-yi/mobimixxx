@@ -17,6 +17,7 @@ constexpr int kDataLength = 40;
 // Positions in the data of MYSETTING.DAT
 constexpr int kQuantize = 10;
 constexpr int kSync = 22;
+constexpr int kQuantizeBeat = 24;
 constexpr int kTimeMode = 32;
 constexpr int kJogMode = 33;
 constexpr int kMasterTempo = 35;
@@ -83,6 +84,9 @@ std::optional<MySettings> readMySettings(const QString& devicePath) {
     }
     if (!data.isEmpty()) {
         settings.quantize = onOff(data, kQuantize);
+        if (const auto part = choice(data, kQuantizeBeat, 4)) {
+            settings.quantizeBeat = 3 - *part; // stored from 1 beat to 1/8
+        }
         settings.sync = onOff(data, kSync);
         settings.timeRemain = onOff(data, kTimeMode);
         settings.vinylMode = onOff(data, kJogMode);

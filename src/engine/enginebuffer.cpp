@@ -1413,7 +1413,8 @@ void EngineBuffer::processSeek(bool paused) {
             kLogger.trace() << "processSeek" << getGroup() << "Seeking phase";
         }
         const mixxx::audio::FramePos syncPosition =
-                m_pBpmControl->getBeatMatchPosition(position, true, true);
+                m_pBpmControl->toQuantizePart(position,
+                        m_pBpmControl->getBeatMatchPosition(position, true, true));
         position = m_pLoopingControl->getSyncPositionInsideLoop(position, syncPosition);
         if (kLogger.traceEnabled()) {
             kLogger.trace()
