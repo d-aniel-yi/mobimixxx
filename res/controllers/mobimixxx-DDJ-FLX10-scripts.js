@@ -28,6 +28,8 @@ MobiFLX10.config = {
     // The mobimixxx skin shows pad modes and Beat FX settings
     skinInfo: true,
     blinkMs: 250,
+    // Seconds until a deck stands still after PLAY/PAUSE, for each step of VINYL BRAKE
+    brakeSeconds: [0, 0.5, 1, 2],
     // Seconds of "track ending" warning on the jog ring
     endWarning: 30,
 };
@@ -317,7 +319,48 @@ const instantDouble = function(deck) {
     return source;
 };
 
+// Vinyl brake: PLAY/PAUSE slows the deck down evenly like a turntable. "play"
+// stays on until it stands still. Everything else that starts, stops or moves
+// the deck ends the brake first.
+const endBrake = function(deck, stop) {
+    const s = state[deck];
+    if (!s.brake) { return false; }
+    engine.stopTimer(s.brake);
+    s.brake = 0;
+    if (stop) { set(grp(deck), "play", 0); }
+    set(grp(deck), "scratch2_enable", 0);
+    set(grp(deck), "scratch2", 0);
+    s.playLight();
+    return true;
+};
+const playPause = function(deck) {
+    const group = grp(deck);
+    const s = state[deck];
+    // Pressed again while it slows down: play on
+    if (endBrake(deck, false)) { return; }
+    const steps = MobiFLX10.config.brakeSeconds;
+    const seconds = steps[clamp(Math.round(get("[mobimixxx]", "vinyl_brake")), 0, steps.length - 1)];
+    if (!get(group, "play") || !s.vinyl || !seconds || engine.isScratching(deck)) {
+        toggle(group, "play");
+        return;
+    }
+    const from = get(group, "rate_ratio") * (get(group, "reverse") ? -1 : 1);
+    const start = Date.now();
+    set(group, "scratch2", from);
+    set(group, "scratch2_enable", 1);
+    s.brake = engine.beginTimer(20, () => {
+        const left = 1 - (Date.now() - start) / 1000 / seconds;
+        if (left <= 0 || !get(group, "play")) {
+            endBrake(deck, true);
+        } else {
+            set(group, "scratch2", from * left);
+        }
+    });
+    s.playLight();
+};
+
 const load = function(deck) {
+    endBrake(deck, true);
     const now = Date.now();
     if (now - state[deck].lastLoad < 500) {
         instantDouble(deck);
@@ -340,11 +383,23 @@ const setUpDeck = function(deck) {
     const s = state[deck];
 
     // --- Transport
-    onNote(n, 0x0B, pressed => { if (pressed) { toggle(group, "play"); } });
-    onNote(n, 0x47, pressed => { if (pressed) { toggle(group, "play"); } });
-    onNote(n, 0x0C, pressed => set(group, "cue_default", pressed ? 1 : 0));
-    onPress(n, 0x48, () => pulse(group, "start_stop"));
-    watch(group, "play_indicator", value => light(n, [0x0B, 0x47], value));
+    onNote(n, 0x0B, pressed => { if (pressed) { playPause(deck); } });
+    onNote(n, 0x47, pressed => { if (pressed) { playPause(deck); } });
+    onNote(n, 0x0C, pressed => {
+        // Right after the brake Mixxx still takes the platter as touched, and
+        // "cue_default" would set a new cue point instead of returning to it
+        if (pressed && endBrake(deck, true)) {
+            pulse(group, "cue_gotoandstop");
+            return;
+        }
+        set(group, "cue_default", pressed ? 1 : 0);
+    });
+    onPress(n, 0x48, () => {
+        endBrake(deck, false);
+        pulse(group, "start_stop");
+    });
+    s.playLight = () => light(n, [0x0B, 0x47], !s.brake && get(group, "play_indicator"));
+    watch(group, "play_indicator", s.playLight);
     watch(group, "cue_indicator", value => light(n, [0x0C, 0x48], value));
 
     // --- Sync and tempo
@@ -519,6 +574,7 @@ const setUpDeck = function(deck) {
     const ticks = value => value - 64;
     onNote(n, 0x36, pressed => {
         if (pressed && s.vinyl) {
+            endBrake(deck, true);
             const c = MobiFLX10.config;
             engine.scratchEnable(deck, c.ticksPerRevolution, c.rpm, c.alpha, c.beta, true);
         } else {
@@ -586,9 +642,15 @@ const setUpDeck = function(deck) {
     onPress(n, 0x1D, () => set(group, "orientation", 1));
     onPress(n, 0x18, () => set(group, "orientation", 2));
     // Fader start
-    onPress(n, 0x66, () => set(group, "play", 1));
+    onPress(n, 0x66, () => {
+        endBrake(deck, false);
+        set(group, "play", 1);
+    });
     onPress(n, 0x5D, () => set(group, "sync_enabled", 1));
-    onPress(n, 0x52, () => pulse(group, "cue_gotoandstop"));
+    onPress(n, 0x52, () => {
+        endBrake(deck, true);
+        pulse(group, "cue_gotoandstop");
+    });
 
     // --- Deck select: tells the skin which deck each side controls
     onNote(n, 0x3C, pressed => {
@@ -644,11 +706,13 @@ const PAD_HANDLERS = {
             if (pressed) { pulse(grp(deck), `hotcue_${number}_clear`); }
             return;
         }
+        if (pressed) { endBrake(deck, false); }
         set(grp(deck), `hotcue_${number}_activate`, pressed ? 1 : 0);
         if (pressed) { state[deck].keyCue = number; }
     },
     [MODE.PAD_FX1]: function(deck, page, pad, pressed) {
         const group = grp(deck);
+        if (pressed) { endBrake(deck, false); }
         if (pad < 6) {
             set(group, `beatlooproll_${sizeName(ROLL_SIZES[page][pad])}_activate`, pressed ? 1 : 0);
         } else if (pad === 6) {
@@ -703,6 +767,7 @@ PAD_HANDLERS[MODE.KEYBOARD] = function(deck, page, pad, pressed, shift) {
         return;
     }
     const cue = s.keyCue || 1;
+    if (pressed) { endBrake(deck, false); }
     if (pressed) { set(group, "pitch", clamp(keyboardPitch(page, pad), -6, 6)); }
     set(group, `hotcue_${cue}_activate`, pressed ? 1 : 0);
 };
@@ -1123,6 +1188,7 @@ MobiFLX10.init = function() {
             vinyl: true, lastLoad: 0, calledCue: 0, keyCue: 0, syncRate: 0, adjust: null,
             gridTempo: 0, gridSlide: 0, color: 0.5, roll: 0, stemFx: {},
             remaining: MobiFLX10.config.remainingTime,
+            brake: 0, playLight: () => {},
             padLights: () => {}, loopLights: () => {},
         };
     });
@@ -1157,6 +1223,7 @@ MobiFLX10.init = function() {
 
 MobiFLX10.shutdown = function() {
     [MobiFLX10.blinkTimer, MobiFLX10.jogTimer].forEach(timer => { if (timer) { engine.stopTimer(timer); } });
+    DECKS.forEach(deck => endBrake(deck, true));
     handlers.forEach(handler => { if (handler) { handler.disconnect(); } });
     handlers = [];
     publish("controller", 0);

@@ -1,5 +1,11 @@
 # mobimixxx changes
 
+## v0.6.2
+
+- VINYL BRAKE on the UTILITY page: PLAY/PAUSE slows the deck to a stop in 0.5,
+  1 or 2 seconds. It is off by default and works while VINYL is lit. Pressing
+  PLAY/PAUSE again before it stops plays on.
+
 ## v0.6.1
 
 - The FLX10 always gets the mobimixxx mapping. A simple mapping from the first

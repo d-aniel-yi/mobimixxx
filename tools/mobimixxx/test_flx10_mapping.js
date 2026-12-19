@@ -140,6 +140,39 @@ test("the tempo slider is faster at the bottom whatever Mixxx's slider direction
         assert.strictEqual(values.get("[Channel1],rate"), rate);
     });
 });
+test("vinyl brake slows down, then stops, and can be taken back", () => {
+    const v = key => engine.getValue("[Channel1]", key);
+    const before = timers;
+    values.set("[Channel1],play", 1);
+    engine.setValue("[Channel1]", "play_indicator", 1);
+    tap(0x90, 0x0B);
+    assert.strictEqual(v("play"), 0); // off by default
+    values.set("[mobimixxx],vinyl_brake", 2);
+    const start = () => { timers = []; values.set("[Channel1],play", 1); tap(0x90, 0x0B); };
+    start();
+    assert(v("play") && v("scratch2_enable") && !lit(0x90, 0x0B));
+    runTimers();
+    assert(v("scratch2") < 1 && v("scratch2") > 0);
+    tap(0x90, 0x0B); // again: plays on
+    assert(v("play") && !v("scratch2_enable") && lit(0x90, 0x0B));
+    start();
+    for (let i = 0; i < 12; i++) { runTimers(); }
+    assert(!v("play") && !v("scratch2_enable"));
+    start();
+    press(0x90, 0x0C); // CUE returns to the cue point and must not set a new one
+    assert(!v("play") && !v("cue_default"));
+    press(0x90, 0x0C, 0);
+    start();
+    press(0x97, 0); // a hot cue plays at full speed
+    assert(v("play") && !v("scratch2_enable"));
+    press(0x97, 0, 0);
+    start();
+    press(0x90, 0x36); // a hand on the platter keeps it stopped
+    assert(!v("play") && !v("scratch2_enable"));
+    press(0x90, 0x36, 0);
+    values.set("[mobimixxx],vinyl_brake", 0);
+    timers = before;
+});
 test("a lost light message is made up for", () => {
     tap(0x90, 0x54);
     tap(0x90, 0x54);

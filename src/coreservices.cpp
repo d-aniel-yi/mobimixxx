@@ -495,6 +495,7 @@ void CoreServices::createStandaloneControls() {
     // Settings
     add("hotcue_gate", 0, true);
     add("jog_bend", 1, true);
+    add("vinyl_brake", 0, true);
     add("my_settings_auto", 0, true);
     // What the controller is doing
     // 0 not connected, 1 connected, 2 it has told where its knobs and faders are
