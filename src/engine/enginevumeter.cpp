@@ -23,10 +23,12 @@ constexpr CSAMPLE kDecaySmoothing = 0.1f;  //.16//.4
 constexpr CSAMPLE kMeterRangeDb = 36.0f;
 
 CSAMPLE meterValue(CSAMPLE average) {
-    // A sine at full scale reads as 0 dB, the top of the meter
-    constexpr CSAMPLE kSinePeak = 1.5708f;
+    // A sine at full scale would read as 0 dB, the top of the meter, with
+    // pi / 2. The rest is so that a loud track reaches the red with the trim at
+    // 11 o'clock, as on players and controllers.
+    constexpr CSAMPLE kScale = 1.5708f * 1.29f;
     return average > 0
-            ? std::max(0.0f, 1 + 20 * std::log10(average * kSinePeak) / kMeterRangeDb)
+            ? std::max(0.0f, 1 + 20 * std::log10(average * kScale) / kMeterRangeDb)
             : 0.0f;
 }
 

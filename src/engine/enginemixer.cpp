@@ -777,6 +777,8 @@ void EngineMixer::process(const std::size_t bufferSize) {
         if (m_pVumeter != nullptr) {
             m_pVumeter->process(m_main.data(), bufferSize);
         }
+        // After the meter, which shows how hard the limiter has to work
+        m_mainLimiter.process(m_main.data(), bufferSize, m_sampleRate.value());
 
         // Handle mono mixdown for the main output and booth.
         // Headphone mixdown is handled separately since they have more
