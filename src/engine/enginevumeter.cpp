@@ -1,5 +1,8 @@
 #include "engine/enginevumeter.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include "audio/types.h"
 #include "moc_enginevumeter.cpp"
 #include "util/sample.h"
@@ -14,6 +17,18 @@ constexpr int kPeakDuration = 500; // in ms
 // Must be from 0-1 the lower the factor, the more smoothing that is applied
 constexpr CSAMPLE kAttackSmoothing = 1.0f; // .85
 constexpr CSAMPLE kDecaySmoothing = 0.1f;  //.16//.4
+
+// mobimixxx: even steps in dB, as on the meters of a mixer. Mixxx's own curve
+// is nearly full long before anything clips.
+constexpr CSAMPLE kMeterRangeDb = 36.0f;
+
+CSAMPLE meterValue(CSAMPLE average) {
+    // A sine at full scale reads as 0 dB, the top of the meter
+    constexpr CSAMPLE kSinePeak = 1.5708f;
+    return average > 0
+            ? std::max(0.0f, 1 + 20 * std::log10(average * kSinePeak) / kMeterRangeDb)
+            : 0.0f;
+}
 
 } // namespace
 
@@ -53,9 +68,9 @@ void EngineVuMeter::process(CSAMPLE* pIn, const std::size_t bufferSize) {
     // Are we ready to update the VU meter?:
     if (m_samplesCalculated > (sampleRate / kVuUpdateRate)) {
         doSmooth(m_fRMSvolumeL,
-                std::log10(SHRT_MAX * m_fRMSvolumeSumL / (m_samplesCalculated * 1000) + 1));
+                meterValue(m_fRMSvolumeSumL / m_samplesCalculated));
         doSmooth(m_fRMSvolumeR,
-                std::log10(SHRT_MAX * m_fRMSvolumeSumR / (m_samplesCalculated * 1000) + 1));
+                meterValue(m_fRMSvolumeSumR / m_samplesCalculated));
 
         const double epsilon = .0001;
 

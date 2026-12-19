@@ -120,6 +120,12 @@ void EnginePregain::process(CSAMPLE* pInOut, const std::size_t bufferSize) {
 
     m_pTotalGain->set(totalGain);
 
+    // mobimixxx: like a DJ mixer, leave room above a track with the trim in the
+    // middle, so that two loud tracks together do not clip. Not part of
+    // total_gain, which also scales the waveforms.
+    constexpr CSAMPLE_GAIN kHeadroom = 0.5f; // -6 dB
+    totalGain *= kHeadroom;
+
     // Vinylsoundemu:
     // Apply Gain change depending on the speed.
     // We have measured -Inf dB at x0, -6 dB at x0.3, 0 dB at x1 and 3.5 dB
