@@ -155,6 +155,10 @@ class WaveformWidgetFactory : public QObject,
     /// Changes the widget type and recreates them. Used from the preferences
     /// dialog.
     bool setWidgetTypeFromHandle(int handleIndex, bool force = false);
+    /// The type that is kept in the settings, also before the skin is loaded
+    WaveformWidgetType::Type getConfigType() const {
+        return m_configType;
+    }
     WaveformWidgetType::Type getType() const { return m_type;}
     QString getTypeDisplayName() const {
         return WaveformWidgetAbstractHandle::getDisplayName(m_type);

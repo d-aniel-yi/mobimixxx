@@ -311,6 +311,7 @@ void MixxxMainWindow::initialize() {
     WaveformWidgetFactory::createInstance(); // takes a long time
     WaveformWidgetFactory::instance()->setConfig(m_pCoreServices->getSettings());
     WaveformWidgetFactory::instance()->startVSync(m_pGuiTick, m_pVisualsManager, false);
+    createWaveformControls();
 
     connect(this,
             &MixxxMainWindow::skinLoaded,
@@ -841,6 +842,39 @@ void MixxxMainWindow::createTouchControls() {
     });
     add(QStringLiteral("quit"), [this] {
         QTimer::singleShot(0, this, &MixxxMainWindow::close);
+    });
+}
+
+void MixxxMainWindow::createWaveformControls() {
+    // mobimixxx: the waveform settings of a player. Kept by the factory.
+    auto* pFactory = WaveformWidgetFactory::instance();
+    const auto add = [this](const char* item, double value, auto action) {
+        auto pControl = std::make_unique<ControlObject>(
+                ConfigKey(QStringLiteral("[mobimixxx]"), QString::fromLatin1(item)));
+        pControl->set(value);
+        // Queued, as the waveforms are made anew while their button is pressed
+        connect(pControl.get(),
+                &ControlObject::valueChanged,
+                this,
+                action,
+                Qt::QueuedConnection);
+        m_touchControls.push_back(std::move(pControl));
+    };
+    static constexpr std::array kTypes = {
+            WaveformWidgetType::Filtered, // 3 band
+            WaveformWidgetType::RGB,
+            WaveformWidgetType::Simple, // blue
+    };
+    const auto* const pType = std::find(kTypes.begin(), kTypes.end(), pFactory->getConfigType());
+    add("waveform_color",
+            pType == kTypes.end() ? 0 : static_cast<double>(pType - kTypes.begin()),
+            [pFactory](double value) {
+                const auto type = kTypes.at(std::clamp(static_cast<int>(value), 0, 2));
+                pFactory->setWidgetTypeFromHandle(pFactory->findHandleIndexFromType(type));
+            });
+    constexpr double kLeft = 0.2;
+    add("playhead_left", pFactory->getPlayMarkerPosition() < 0.35, [pFactory](double value) {
+        pFactory->setPlayMarkerPosition(value > 0 ? kLeft : 0.5);
     });
 }
 

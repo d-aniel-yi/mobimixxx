@@ -53,6 +53,7 @@ class MixxxMainWindow : public QMainWindow {
     /// creates the menu_bar and inserts the file Menu
     void createMenuBar();
     void createTouchControls();
+    void createWaveformControls();
     void connectMenuBar();
     void setInhibitScreensaver(mixxx::preferences::ScreenSaver inhibit);
     mixxx::preferences::ScreenSaver getInhibitScreensaver();
@@ -145,7 +146,7 @@ class MixxxMainWindow : public QMainWindow {
     VisualsManager* m_pVisualsManager;
 
     parented_ptr<WMainMenuBar> m_pMenuBar;
-    std::vector<std::unique_ptr<ControlPushButton>> m_touchControls;
+    std::vector<std::unique_ptr<ControlObject>> m_touchControls;
 #ifdef __LINUX__
     const bool m_supportsGlobalMenuBar;
 #endif

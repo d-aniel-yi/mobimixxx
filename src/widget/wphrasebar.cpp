@@ -8,8 +8,13 @@
 #include "skin/legacy/skincontext.h"
 #include "track/track.h"
 #include "waveform/visualplayposition.h"
+#include "waveform/waveformwidgetfactory.h"
 
 namespace {
+
+double playheadPosition() {
+    return WaveformWidgetFactory::instance()->getPlayMarkerPosition();
+}
 
 constexpr int kScrollMillis = 16;
 constexpr int kOverviewMillis = 200;
@@ -90,7 +95,7 @@ void WPhraseBar::tick() {
         const auto pPosition = VisualPlayPosition::getVisualPlayPosition(m_group);
         const double position = pPosition->isValid() ? pPosition->getEnginePlayPos()
                                                      : m_playPosition.get();
-        firstSecond = position * seconds - width() / 2.0 / pixelsPerSecond;
+        firstSecond = position * seconds - width() * playheadPosition() / pixelsPerSecond;
     } else if (pPhrases) {
         pixelsPerSecond = width() / seconds;
     }
@@ -111,7 +116,7 @@ void WPhraseBar::paintEvent(QPaintEvent* pEvent) {
         painter.setFont(font());
         painter.setPen(QColor(0xC4, 0xC4, 0xC4));
         for (const int beats : {8, 16, 32, 64}) {
-            const double x = width() / 2.0 + beats * m_pixelsPerBeat;
+            const double x = width() * playheadPosition() + beats * m_pixelsPerBeat;
             if (m_pixelsPerBeat > 0 && x < width() - 12) {
                 painter.drawText(QRectF(x - 20, 0, 40, height()),
                         Qt::AlignCenter,
