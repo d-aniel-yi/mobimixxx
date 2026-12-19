@@ -307,10 +307,10 @@ void WDeckInfo::paintInfo(QPainter* pPainter) {
     pPainter->setPen(QPen(m_values.keylock ? kRed : QColor(0x3A, 0x3A, 0x3A), 1));
     pPainter->setBrush(Qt::NoBrush);
     pPainter->drawRect(keylock);
-    QFont small = pPainter->font();
-    small.setPixelSize(13);
-    small.setWeight(QFont::Bold);
-    pPainter->setFont(small);
+    QFont smallFont = pPainter->font();
+    smallFont.setPixelSize(13);
+    smallFont.setWeight(QFont::Bold);
+    pPainter->setFont(smallFont);
     pPainter->drawText(keylock, Qt::AlignCenter, QStringLiteral("MT"));
     const QString tempo = QStringLiteral("%1%2").arg(
             m_values.tempo < 0 ? QStringLiteral("-") : QStringLiteral("+"),
