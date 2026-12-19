@@ -860,16 +860,16 @@ void MixxxMainWindow::createWaveformControls() {
                 Qt::QueuedConnection);
         m_touchControls.push_back(std::move(pControl));
     };
-    static constexpr std::array kTypes = {
+    static constexpr WaveformWidgetType::Type kTypes[] = {
             WaveformWidgetType::Filtered, // 3 band
             WaveformWidgetType::RGB,
             WaveformWidgetType::Simple, // blue
     };
-    const auto* const pType = std::find(kTypes.begin(), kTypes.end(), pFactory->getConfigType());
+    const auto* const pType = std::find(std::begin(kTypes), std::end(kTypes), pFactory->getConfigType());
     add("waveform_color",
-            pType == kTypes.end() ? 0 : static_cast<double>(pType - kTypes.begin()),
+            pType == std::end(kTypes) ? 0 : static_cast<double>(pType - std::begin(kTypes)),
             [pFactory](double value) {
-                const auto type = kTypes.at(std::clamp(static_cast<int>(value), 0, 2));
+                const auto type = kTypes[std::clamp(static_cast<int>(value), 0, 2)];
                 pFactory->setWidgetTypeFromHandle(pFactory->findHandleIndexFromType(type));
             });
     constexpr double kLeft = 0.2;
