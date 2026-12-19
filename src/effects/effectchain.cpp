@@ -77,7 +77,10 @@ EffectChain::EffectChain(const QString& group,
     connect(m_pControlChainSuperParameter.get(),
             &ControlObject::valueChanged,
             this,
-            [=, this](double value) { slotControlChainSuperParameter(value, false); });
+            [=, this](double value) {
+                // mobimixxx: always, as nothing else turns the effects' own knobs
+                slotControlChainSuperParameter(value, true);
+            });
     m_pControlChainSuperParameter->setDefaultValue(0.0);
 
     m_pControlChainMixMode =
@@ -379,8 +382,11 @@ void EffectChain::slotControlLoadedChainPresetRequest(double value) {
     if (index < 0 || index >= numPresets()) {
         return;
     }
+    // mobimixxx: the new effect starts where the knob is, not in the middle
+    const double superParameter = m_pControlChainSuperParameter->get();
     // loadChainPreset calls setAndConfirm
     loadChainPreset(presetAtIndex(index));
+    setSuperParameter(superParameter, true);
 }
 
 void EffectChain::setControlLoadedPresetIndex(int index) {

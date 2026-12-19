@@ -1,5 +1,6 @@
 #include "effects/chains/standardeffectchain.h"
 
+#include "effects/effectslot.h"
 #include "effects/effectsmanager.h"
 #include "mixer/playermanager.h"
 #include "moc_standardeffectchain.cpp"
@@ -13,6 +14,8 @@ StandardEffectChain::StandardEffectChain(unsigned int iChainNumber,
                   SignalProcessingStage::Postfader) {
     for (int i = 0; i < kNumEffectsPerUnit; ++i) {
         addEffectSlot(formatEffectSlotGroup(iChainNumber, i));
+        // mobimixxx: a player has one switch for its effect, that of the unit
+        m_effectSlots.at(i)->setEnabled(true);
     }
 
     const QSet<ChannelHandleAndGroup>& registeredChannels =

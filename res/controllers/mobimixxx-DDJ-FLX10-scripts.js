@@ -1037,6 +1037,15 @@ const setUpBeatFx = function() {
         applyBeats(BEAT_UNIT);
         MobiFLX10.applyBeatFx();
     };
+    // Mixxx loads the effect a little later, with the beats of its preset
+    engine.makeConnection(BEAT_UNIT, "loaded_chain_preset", () => applyBeats(BEAT_UNIT));
+    DECKS.forEach(deck => {
+        for (let stem = 1; stem <= 4; stem++) {
+            engine.makeConnection(stemFx(deck, stem), "loaded_chain_preset", () => {
+                if (state[deck].stemFx[stem]) { applyBeats(stemFx(deck, stem)); }
+            });
+        }
+    });
     BEAT_FX.forEach((_fx, index) => onPress(FX, 0x20 + index, () => choose(index)));
     TARGETS.forEach((_name, index) => onPress(FX, 0x10 + index, () => {
         state.target = index;
