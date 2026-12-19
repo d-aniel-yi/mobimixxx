@@ -1,5 +1,16 @@
 # mobimixxx changes
 
+## v0.7.2
+
+- BEAT FX and PAD FX 2 can be heard. The effects inside the unit were off, so
+  the lights came on and the sound stayed the same.
+- Switching to a SOUND COLOR FX starts where the COLOR knob is. It used to do
+  nothing until the knob moved.
+- A newly chosen Beat FX takes the beats and the LEVEL/DEPTH that are set.
+- As loud as before v0.7.1 again. A loud track reaches the red of the meters
+  with the trim at 11 o'clock.
+- A limiter on the main output, so two loud tracks together do not crackle.
+
 ## v0.7.1
 
 - Swipe the track list, playlists, artists and other lists to scroll them, and
