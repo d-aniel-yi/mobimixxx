@@ -210,7 +210,10 @@ void WLibraryTableView::setTrackTableFont(const QFont& font) {
     // system font's size (that set with Qt5 Settings respectively). Above that,
     // the indicators start to overlap the item text because the painter rectangle
     // is not resized (also depending on the system font size).
-    setStyleSheet(QStringLiteral(
+    // mobimixxx: the skin sets a font size for all widgets, which would win
+    // over setFont()
+    setStyleSheet(QStringLiteral("QTableView { font-size: %1pt; } ").arg(font.pointSize()) +
+            QStringLiteral(
             "WTrackTableView::indicator,"
             "#LibraryBPMButton::indicator {"
             "height: %1px;"

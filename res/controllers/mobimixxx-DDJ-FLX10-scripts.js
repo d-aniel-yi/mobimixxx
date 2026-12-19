@@ -359,7 +359,14 @@ const playPause = function(deck) {
     s.playLight();
 };
 
+// Pressing the browse knob loads a track. In a list of playlists, artists and
+// so on it opens the entry, as on a player.
+const LISTS_FOCUSED = [2, 7]; // the sidebar and WBrowseList
 const load = function(deck) {
+    if (get("[Skin]", "show_maximized_library") && LISTS_FOCUSED.includes(get("[Library]", "focused_widget"))) {
+        pulse("[Library]", "GoToItem");
+        return;
+    }
     endBrake(deck, true);
     const now = Date.now();
     if (now - state[deck].lastLoad < 500) {
@@ -895,7 +902,7 @@ const setUpBrowser = function() {
     onTurn(GLOBAL, 0x40, value => set("[Library]", "MoveVertical", signed(value)));
     onTurn(GLOBAL, 0x64, value => DECKS.forEach(deck =>
         pulse(grp(deck), signed(value) > 0 ? "waveform_zoom_up" : "waveform_zoom_down")));
-    onPress(GLOBAL, 0x65, () => pulse("[Library]", "MoveFocusBackward"));
+    onPress(GLOBAL, 0x65, () => pulse("[mobimixxx]", "browse_back"));
     onPress(GLOBAL, 0x66, () => pulse("[Library]", "sort_focused_column"));
     // Holding VIEW adds the track to the tag list, or removes it
     onTapOrHold(GLOBAL, 0x7A, 0x67,

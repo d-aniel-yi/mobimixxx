@@ -318,6 +318,12 @@ void WTrackTableViewHeader::loadDefaultHeaderState() {
             resizeSection(i, header_size);
         }
     }
+    // mobimixxx: players show the preview to the left of the track number
+    const TrackModel* pTrackModel = getTrackModel();
+    const int leading = pTrackModel ? pTrackModel->leadingColumn() : -1;
+    if (leading >= 0) {
+        moveSection(visualIndex(leading), 0);
+    }
 }
 
 bool WTrackTableViewHeader::hasPersistedHeaderState() {

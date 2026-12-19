@@ -226,6 +226,10 @@ class TrackModel {
         m_eDefaultSortOrder = sortOrder;
     }
 
+    /// mobimixxx: the column to show on the left, if it is not the first one
+    virtual int leadingColumn() const {
+        return -1;
+    }
     virtual bool isColumnSortable(int column) const {
         Q_UNUSED(column);
         return true;

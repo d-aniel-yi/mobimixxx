@@ -1,40 +1,52 @@
+<!-- Like a player: how to browse on the left, then the list of playlists,
+     artists and so on, then the tracks. The list makes room for the tracks
+     once a track is chosen, and BACK brings it back. -->
 <Template>
   <WidgetGroup>
     <ObjectName>Browser</ObjectName>
-    <Layout>horizontal</Layout>
+    <Layout>vertical</Layout>
     <SizePolicy>me,me</SizePolicy>
     <Connection><ConfigKey>[Skin],show_maximized_library</ConfigKey><BindProperty>visible</BindProperty></Connection>
     <Children>
-      <WidgetGroup>
-        <ObjectName>BrowserSide</ObjectName>
-        <Layout>vertical</Layout>
-        <Size>300f,0me</Size>
-        <Children>
-          <SearchBox><ObjectName>SearchBox</ObjectName><Size>0me,44f</Size></SearchBox>
-          <LibrarySidebar/>
-        </Children>
-      </WidgetGroup>
-      <WidgetGroup>
-        <Layout>vertical</Layout>
-        <SizePolicy>me,me</SizePolicy>
-        <Children>
         <WidgetGroup>
           <ObjectName>BrowseBar</ObjectName><Layout>horizontal</Layout><Size>0me,52f</Size>
           <Children>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>120f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>PLAYLISTS</Text></State><State><Number>1</Number><Text>PLAYLISTS</Text></State><Connection><ConfigKey>[mobimixxx],browse_source</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>120f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>TAG LIST</Text></State><State><Number>1</Number><Text>TAG LIST</Text></State><Connection><ConfigKey>[mobimixxx],browse_source</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <Number><ObjectName>ListCount</ObjectName><Size>34f,44f</Size><NumberOfDigits>0</NumberOfDigits><Alignment>left</Alignment><Connection><ConfigKey>[mobimixxx],tag_count</ConfigKey></Connection></Number>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>120f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>HISTORY</Text></State><State><Number>1</Number><Text>HISTORY</Text></State><Connection><ConfigKey>[mobimixxx],browse_source</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <Number><ObjectName>ListCount</ObjectName><Size>34f,44f</Size><NumberOfDigits>0</NumberOfDigits><Alignment>left</Alignment><Connection><ConfigKey>[mobimixxx],history_count</ConfigKey></Connection></Number>
+            <PushButton><ObjectName>BarBack</ObjectName><Size>96f,44f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>&#9664;  BACK</Text></State><Connection><ConfigKey>[mobimixxx],browse_back</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <SearchBox><ObjectName>SearchBox</ObjectName><Size>360f,44f</Size></SearchBox>
             <WidgetGroup><Size>0me,0min</Size></WidgetGroup>
-            <Label><ObjectName>UtilCaption</ObjectName><Text>MATCH</Text></Label>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>80f,44f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>KEY</Text></State><State><Number>1</Number><Text>KEY</Text></State><Connection><ConfigKey>[mobimixxx],filter_key</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>80f,44f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>BPM</Text></State><State><Number>1</Number><Text>BPM</Text></State><Connection><ConfigKey>[mobimixxx],filter_bpm</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <WidgetGroup><Size>12f,0min</Size></WidgetGroup>
-            <PushButton><ObjectName>UtilAction</ObjectName><Size>150f,44f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>TAG TRACK</Text></State><Connection><ConfigKey>[mobimixxx],tag_track</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <Label><ObjectName>BarCaption</ObjectName><Text>ONLY MATCHING</Text></Label>
+            <PushButton><ObjectName>BarButton</ObjectName><Size>70f,44f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>KEY</Text></State><State><Number>1</Number><Text>KEY</Text></State><Connection><ConfigKey>[mobimixxx],filter_key</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>BarButton</ObjectName><Size>70f,44f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>BPM</Text></State><State><Number>1</Number><Text>BPM</Text></State><Connection><ConfigKey>[mobimixxx],filter_bpm</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <WidgetGroup><Size>10f,0min</Size></WidgetGroup>
+            <Label><ObjectName>BarCaption</ObjectName><Text>TEXT</Text></Label>
+            <PushButton><ObjectName>BarButton</ObjectName><Size>44f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>S</Text></State><State><Number>1</Number><Text>S</Text></State><Connection><ConfigKey>[mobimixxx],font_size</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>BarButton</ObjectName><Size>44f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>M</Text></State><State><Number>1</Number><Text>M</Text></State><Connection><ConfigKey>[mobimixxx],font_size</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>BarButton</ObjectName><Size>44f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>L</Text></State><State><Number>1</Number><Text>L</Text></State><Connection><ConfigKey>[mobimixxx],font_size</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <WidgetGroup><Size>10f,0min</Size></WidgetGroup>
+            <PushButton><ObjectName>BarAction</ObjectName><Size>130f,44f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>TAG TRACK</Text></State><Connection><ConfigKey>[mobimixxx],tag_track</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
           </Children>
         </WidgetGroup>
-        <Library><ShowButtonText>true</ShowButtonText><TrackTableBackgroundColorOpacity>0.35</TrackTableBackgroundColorOpacity><BgColor>#05070c</BgColor><FgColor>#eef2f8</FgColor></Library>
+      <WidgetGroup>
+        <Layout>horizontal</Layout><SizePolicy>me,me</SizePolicy>
+        <Children>
+          <BrowseCategories><ObjectName>BrowseCategories</ObjectName><Size>108f,0me</Size></BrowseCategories>
+          <WidgetGroup>
+            <ObjectName>BrowserSide</ObjectName><Layout>vertical</Layout><Size>420f,0me</Size>
+            <Connection><ConfigKey>[mobimixxx],browse_list_open</ConfigKey><BindProperty>visible</BindProperty></Connection>
+            <Children>
+              <WidgetGroup>
+                <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+                <Connection><ConfigKey>[mobimixxx],browse_category</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+                <Children><LibrarySidebar/></Children>
+              </WidgetGroup>
+              <WidgetGroup>
+                <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+                <Connection><ConfigKey>[mobimixxx],browse_category</ConfigKey><Transform><IsEqual>0</IsEqual><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+                <Children><BrowseList><ObjectName>BrowseList</ObjectName><SizePolicy>me,me</SizePolicy></BrowseList></Children>
+              </WidgetGroup>
+            </Children>
+          </WidgetGroup>
+          <Library><ShowButtonText>true</ShowButtonText><TrackTableBackgroundColorOpacity>0.35</TrackTableBackgroundColorOpacity><BgColor>#000000</BgColor><FgColor>#eef2f8</FgColor></Library>
         </Children>
       </WidgetGroup>
     </Children>

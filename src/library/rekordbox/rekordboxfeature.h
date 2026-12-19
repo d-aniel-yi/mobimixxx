@@ -46,6 +46,8 @@
 class TrackCollectionManager;
 class BaseExternalPlaylistModel;
 
+class ControlProxy;
+class WBrowseList;
 class WLibrary;
 
 class RekordboxPlaylistModel : public BaseExternalPlaylistModel {
@@ -59,10 +61,20 @@ class RekordboxPlaylistModel : public BaseExternalPlaylistModel {
     bool isColumnInternal(int column) override;
     QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
 
+    /// mobimixxx: the column with the waveform and the artwork
+    QAbstractItemDelegate* delegateForColumn(int column, QObject* pParent) override;
+    QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
+    int leadingColumn() const override;
+    bool isColumnSortable(int column) const override;
+
     /// mobimixxx: the key of the master deck. Keys that mix with it are green.
     void setMasterKey(mixxx::track::io::key::ChromaticKey key);
     /// mobimixxx: locations of tracks to mark as tagged and as played
     void setMarkedTracks(const QStringList& tagged, const QStringList& played);
+
+  signals:
+    void previewPressed(const QModelIndex& index, double fraction);
+    void previewReleased();
 
   protected:
     void initSortColumnMapping() override;
@@ -112,15 +124,37 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     void findMySettings(const QStringList& devicePaths);
     void applyMySettings();
 
-    /// What the track list shows. The tag list and the history last until the
-    /// app is closed, as nothing is written to a stick.
-    enum class Source {
-        Stick = 0,
-        TagList = 1,
-        History = 2,
+    /// What the browse screen lists, in the order of the buttons of
+    /// WBrowseCategories. The tag list and the history last until the app is
+    /// closed, as nothing is written to a stick.
+    enum class Category {
+        Playlist = 0,
+        Matching,
+        Artist,
+        Album,
+        Track,
+        Key,
+        Bpm,
+        History,
+        TagList,
     };
+    Category category() const;
+    static bool hasList(Category category);
+    /// Puts the artists, albums, keys or tempos of the stick in the list
+    void fillList();
+    void showListEntry();
+    /// What BACK on a player does: from the tracks to the list they are from
+    void openCategory();
+    void goBack();
+    void focusList();
+    void setListOpen(bool open);
+    WBrowseList* browseList();
+    void storeCategoryTracks(const QString& condition, const QVariant& value, const QString& order);
+    void startPreview(const QModelIndex& index, double fraction);
+    void stopPreview();
+    void applyFontSize();
     void setUpBrowsing();
-    void showSource();
+    void showCategory();
     void toggleTag();
     void addToHistory(const TrackPointer& pTrack);
     void storeSessionList(int playlistId, const QString& name, const QStringList& locations);
@@ -149,7 +183,17 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     ControlObject m_jogMode;
 
     ControlPushButton m_tagTrack;
-    ControlObject m_browseSource;
+    ControlObject m_browseCategory;
+    ControlPushButton m_browseBack;
+    ControlObject m_browseListOpen;
+    ControlObject m_fontSize;
+    std::unique_ptr<ControlProxy> m_pFocusedWidget;
+    QPointer<WBrowseList> m_pBrowseList;
+    QTimer m_previewTimer;
+    QString m_previewLocation;
+    double m_previewFraction{0};
+    int m_previewTries{0};
+    QString m_stickPath;
     ControlPushButton m_filterKey;
     ControlPushButton m_filterBpm;
     ControlObject m_tagCount;

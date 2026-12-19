@@ -63,6 +63,8 @@
 #include "widget/wnumberpos.h"
 #include "widget/wnumberrate.h"
 #include "widget/woverview.h"
+#include "widget/wbrowsecategories.h"
+#include "widget/wbrowselist.h"
 #include "widget/wcuelist.h"
 #include "widget/wphasemeter.h"
 #include "widget/wphrasebar.h"
@@ -573,6 +575,10 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
         result = wrapWidget(parseNumberRate(node));
     } else if (nodeName == "PhaseMeter") {
         result = wrapWidget(parsePhaseMeter(node));
+    } else if (nodeName == "BrowseList") {
+        result = wrapWidget(parseBrowseList(node));
+    } else if (nodeName == "BrowseCategories") {
+        result = wrapWidget(parseBrowseCategories(node));
     } else if (nodeName == "CueList") {
         result = wrapWidget(parseCueList(node));
     } else if (nodeName == "PhraseBar") {
@@ -1306,6 +1312,19 @@ QWidget* LegacySkinParser::parsePhaseMeter(const QDomElement& node) {
     commonWidgetSetup(node, pMeter);
     pMeter->setup(node, *m_pContext);
     return pMeter;
+}
+
+QWidget* LegacySkinParser::parseBrowseList(const QDomElement& node) {
+    auto* pList = new WBrowseList(m_pParent);
+    pList->installEventFilter(m_pKeyboard);
+    commonWidgetSetup(node, pList, false);
+    return pList;
+}
+
+QWidget* LegacySkinParser::parseBrowseCategories(const QDomElement& node) {
+    auto* pCategories = new WBrowseCategories(m_pParent);
+    commonWidgetSetup(node, pCategories);
+    return pCategories;
 }
 
 QWidget* LegacySkinParser::parseCueList(const QDomElement& node) {

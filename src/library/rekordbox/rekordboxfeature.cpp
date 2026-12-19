@@ -4,6 +4,7 @@
 #include <rekordbox_anlz.h>
 #include <rekordbox_pdb.h>
 
+#include <QApplication>
 #include <QDir>
 #include <QMap>
 #include <QMessageBox>
@@ -17,12 +18,15 @@
 
 #include "engine/engine.h"
 #include "control/controlobject.h"
+#include "control/controlproxy.h"
+#include "library/library_decl.h"
 #include "library/dao/trackschema.h"
 #include "library/library.h"
 #include "library/queryutil.h"
 #include "library/rekordbox/rekordboxconstants.h"
 #include "library/rekordbox/rekordboxmysettings.h"
 #include "library/rekordbox/rekordboxphrases.h"
+#include "library/rekordbox/rekordboxpreview.h"
 #include "library/rekordbox/rekordboxstems.h"
 #include "library/rekordbox/rekordboxwaveform.h"
 #include "library/trackcollection.h"
@@ -41,7 +45,9 @@
 #include "util/defs.h"
 #include "util/sandbox.h"
 #include "waveform/waveform.h"
+#include "widget/wbrowselist.h"
 #include "widget/wlibrary.h"
+#include "widget/wlibrarysidebar.h"
 #include "widget/wlibrarytextbrowser.h"
 #include "widget/wtracktableview.h"
 
@@ -67,8 +73,12 @@ constexpr int kFirstMemoryCueIndex = 16;
 // mobimixxx: lists of this session, stored next to the playlists of the sticks
 constexpr int kTagListId = 1000001;
 constexpr int kHistoryId = 1000002;
+constexpr int kCategoryId = 1000003;
+const QString kArtworkPathColumn = QStringLiteral("artwork_path");
+const QString kPreviewGroup = QStringLiteral("[PreviewDeck1]");
 const QString kTagListName = QStringLiteral("mobimixxx tag list");
 const QString kHistoryName = QStringLiteral("mobimixxx history");
+const QString kCategoryName = QStringLiteral("mobimixxx category");
 constexpr int kDevicePollMillis = 500;
 const QString kPLaylistPathDelimiter = QStringLiteral("-->");
 
@@ -135,6 +145,7 @@ bool createLibraryTable(QSqlDatabase& database, const QString& tableName) {
             "    key_id INTEGER,"
             "    rating INTEGER,"
             "    analyze_path TEXT,"
+            "    artwork_path TEXT,"
             "    device TEXT,"
             "    color INTEGER"
             ");");
@@ -423,6 +434,7 @@ void insertTrack(
         QMap<uint32_t, QString>& albumsMap,
         QMap<uint32_t, QString>& genresMap,
         QMap<uint32_t, QString>& keysMap,
+        QMap<uint32_t, QString>& artworkMap,
         const QString& devicePath,
         const QString& device,
         int audioFilesCount) {
@@ -462,6 +474,8 @@ void insertTrack(
     query.bindValue(":bpm", bpm);
     query.bindValue(":bitrate", bitrate);
     query.bindValue(":analyze_path", anlzPath);
+    const QString artwork = artworkMap.value(track->artwork_id());
+    query.bindValue(":artwork_path", artwork.isEmpty() ? QString() : devicePath + artwork);
     query.bindValue(":device", device);
     query.bindValue(":color",
             mixxx::RgbColor::toQVariant(
@@ -544,10 +558,10 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     query.prepare("INSERT INTO " + kRekordboxLibraryTable +
             " (rb_id, artist, title, album, year,"
             "genre,comment,tracknumber,bpm, bitrate,duration, location,"
-            "rating,key,key_id,analyze_path,device,color) VALUES (:rb_id, :artist, "
+            "rating,key,key_id,analyze_path,artwork_path,device,color) VALUES (:rb_id, :artist, "
             ":title, :album, :year,:genre,"
             ":comment, :tracknumber,:bpm, :bitrate,:duration, :location,"
-            ":rating,:key,:key_id,:analyze_path,:device,:color)");
+            ":rating,:key,:key_id,:analyze_path,:artwork_path,:device,:color)");
 
     int audioFilesCount = 0;
 
@@ -582,9 +596,10 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     // Attempt was made to also recover HISTORY
     // playlists (which are found on removable Rekordbox devices), however
     // they didn't appear to contain valid row_ref_t structures.
-    constexpr int totalTables = 8;
+    constexpr int totalTables = 9;
 
     rekordbox_pdb_t::page_type_t tableOrder[totalTables] = {
+            rekordbox_pdb_t::PAGE_TYPE_ARTWORK,
             rekordbox_pdb_t::PAGE_TYPE_KEYS,
             rekordbox_pdb_t::PAGE_TYPE_GENRES,
             rekordbox_pdb_t::PAGE_TYPE_ARTISTS,
@@ -595,6 +610,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
             rekordbox_pdb_t::PAGE_TYPE_HISTORY};
 
     QMap<uint32_t, QString> keysMap;
+    QMap<uint32_t, QString> artworkMap;
     QMap<uint32_t, QString> genresMap;
     QMap<uint32_t, QString> artistsMap;
     QMap<uint32_t, QString> albumsMap;
@@ -619,6 +635,12 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
                             for (const auto& rowRef : *rowgroup->rows()) {
                                 if (rowRef->present()) {
                                     switch (tableOrder[tableOrderIndex]) {
+                                    case rekordbox_pdb_t::PAGE_TYPE_ARTWORK: {
+                                        auto* artwork =
+                                                static_cast<rekordbox_pdb_t::artwork_row_t*>(
+                                                        rowRef->body());
+                                        artworkMap[artwork->id()] = getText(artwork->path());
+                                    } break;
                                     case rekordbox_pdb_t::PAGE_TYPE_KEYS: {
                                         auto* key =
                                                 static_cast<rekordbox_pdb_t::key_row_t*>(
@@ -663,6 +685,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
                                                 albumsMap,
                                                 genresMap,
                                                 keysMap,
+                                                artworkMap,
                                                 devicePath,
                                                 device,
                                                 audioFilesCount);
@@ -1287,7 +1310,7 @@ RekordboxPlaylistModel::RekordboxPlaylistModel(QObject* parent,
         QSharedPointer<BaseTrackCache> trackSource)
         : BaseExternalPlaylistModel(parent,
                   trackCollectionManager,
-                  "mixxx.db.model.rekordbox.playlistmodel",
+                  "mixxx.db.model.rekordbox.playlistmodel.mobimixxx",
                   kRekordboxPlaylistsTable,
                   kRekordboxPlaylistTracksTable,
                   trackSource) {
@@ -1319,6 +1342,67 @@ QVariant RekordboxPlaylistModel::data(const QModelIndex& index, int role) const 
         }
     }
     return BaseExternalPlaylistModel::data(index, role);
+}
+
+QAbstractItemDelegate* RekordboxPlaylistModel::delegateForColumn(
+        int column, QObject* pParent) {
+    if (column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_BPM)) {
+        // Without the box that locks it, which means nothing on a stick
+        return nullptr;
+    }
+    auto* pTableView = qobject_cast<QTableView*>(pParent);
+    if (column != leadingColumn() || !pTableView) {
+        return BaseExternalPlaylistModel::delegateForColumn(column, pParent);
+    }
+    auto* pDelegate = new RekordboxPreviewDelegate(
+            pTableView, column, fieldIndex(kArtworkPathColumn));
+    connect(pDelegate,
+            &RekordboxPreviewDelegate::pressed,
+            this,
+            &RekordboxPlaylistModel::previewPressed);
+    connect(pDelegate,
+            &RekordboxPreviewDelegate::released,
+            this,
+            &RekordboxPlaylistModel::previewReleased);
+    return pDelegate;
+}
+
+QVariant RekordboxPlaylistModel::headerData(
+        int section, Qt::Orientation orientation, int role) const {
+    if (orientation == Qt::Horizontal) {
+        if (section == leadingColumn() && role == Qt::DisplayRole) {
+            return tr("Preview");
+        }
+        if (role == kHeaderWidthRole) {
+            // In the proportions of a player's list
+            const QList<std::pair<ColumnCache::Column, int>> widths = {
+                    {ColumnCache::COLUMN_REKORDBOX_ANALYZE_PATH, 250},
+                    {ColumnCache::COLUMN_PLAYLISTTRACKSTABLE_POSITION, 64},
+                    {ColumnCache::COLUMN_LIBRARYTABLE_TITLE, 360},
+                    {ColumnCache::COLUMN_LIBRARYTABLE_ARTIST, 320},
+                    {ColumnCache::COLUMN_LIBRARYTABLE_BPM, 96},
+                    {ColumnCache::COLUMN_LIBRARYTABLE_KEY, 84},
+                    {ColumnCache::COLUMN_LIBRARYTABLE_DURATION, 80},
+                    {ColumnCache::COLUMN_LIBRARYTABLE_RATING, 120},
+                    {ColumnCache::COLUMN_LIBRARYTABLE_GENRE, 180},
+                    {ColumnCache::COLUMN_LIBRARYTABLE_COMMENT, 260},
+            };
+            for (const auto& [column, width] : widths) {
+                if (section == fieldIndex(column)) {
+                    return width;
+                }
+            }
+        }
+    }
+    return BaseExternalPlaylistModel::headerData(section, orientation, role);
+}
+
+int RekordboxPlaylistModel::leadingColumn() const {
+    return fieldIndex(ColumnCache::COLUMN_REKORDBOX_ANALYZE_PATH);
+}
+
+bool RekordboxPlaylistModel::isColumnSortable(int column) const {
+    return column != leadingColumn() && BaseExternalPlaylistModel::isColumnSortable(column);
 }
 
 void RekordboxPlaylistModel::setMasterKey(mixxx::track::io::key::ChromaticKey key) {
@@ -1487,6 +1571,10 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
     if (!track || !QFile(location).exists()) {
         return track;
     }
+    // mobimixxx: a player shows the place in the list as the track number
+    track->setTrackNumber(getFieldVariant(
+            index, ColumnCache::COLUMN_PLAYLISTTRACKSTABLE_POSITION)
+                                  .toString());
 
     // The following code accounts for timing offsets required to
     // correctly align timing information (cue points, loops, beatgrids)
@@ -1588,7 +1676,7 @@ bool RekordboxPlaylistModel::isColumnHiddenByDefault(int column) {
 }
 
 bool RekordboxPlaylistModel::isColumnInternal(int column) {
-    return column == fieldIndex(ColumnCache::COLUMN_REKORDBOX_ANALYZE_PATH) ||
+    return column == fieldIndex(kArtworkPathColumn) ||
             column == fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_KEY_ID) ||
             BaseExternalPlaylistModel::isColumnInternal(column);
 }
@@ -1607,14 +1695,22 @@ RekordboxFeature::RekordboxFeature(
           m_jogMode(ConfigKey(QStringLiteral("[mobimixxx]"),
                   QStringLiteral("jog_mode"))),
           m_tagTrack(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("tag_track"))),
-          m_browseSource(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("browse_source"))),
+          m_browseCategory(ConfigKey(
+                  QStringLiteral("[mobimixxx]"), QStringLiteral("browse_category"))),
+          m_browseBack(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("browse_back"))),
+          m_browseListOpen(ConfigKey(
+                  QStringLiteral("[mobimixxx]"), QStringLiteral("browse_list_open"))),
+          m_fontSize(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("font_size")),
+                  true,
+                  false,
+                  true,
+                  1),
           m_filterKey(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("filter_key"))),
           m_filterBpm(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("filter_bpm"))),
           m_tagCount(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("tag_count"))),
           m_historyCount(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("history_count"))),
           m_masterKey(mixxx::track::io::key::INVALID),
           m_masterBpm(0) {
-    setUpBrowsing();
     m_jogMode.set(1);
     connect(&m_loadMySettings,
             &ControlObject::valueChanged,
@@ -1644,7 +1740,8 @@ RekordboxFeature::RekordboxFeature(
             LIBRARYTABLE_BITRATE,
             LIBRARYTABLE_KEY_ID,
             LIBRARYTABLE_COLOR,
-            REKORDBOX_ANALYZE_PATH};
+            REKORDBOX_ANALYZE_PATH,
+            kArtworkPathColumn};
 
     const QStringList searchColumns = {
             LIBRARYTABLE_ARTIST,
@@ -1664,6 +1761,8 @@ RekordboxFeature::RekordboxFeature(
             false);
     m_pRekordboxPlaylistModel = make_parented<RekordboxPlaylistModel>(
             this, pLibrary->trackCollectionManager(), m_trackSource);
+
+    setUpBrowsing();
 
     m_title = tr("Rekordbox");
 
@@ -1724,6 +1823,33 @@ void RekordboxFeature::bindLibraryWidget(WLibrary* pLibraryWidget,
     pEdit->setOpenLinks(false);
     connect(pEdit, &WLibraryTextBrowser::anchorClicked, this, &RekordboxFeature::htmlLinkClicked);
     pLibraryWidget->registerView("REKORDBOXHOME", pEdit);
+
+    // mobimixxx: choosing a track gives the whole width to the tracks. The
+    // skin is complete, and the focus control exists, once this returned.
+    m_pBrowseList = nullptr;
+    QTimer::singleShot(0, this, [this] {
+        m_pFocusedWidget = std::make_unique<ControlProxy>(QStringLiteral("[Library]"),
+                QStringLiteral("focused_widget"),
+                this);
+        m_pFocusedWidget->connectValueChanged(this, [this](double value) {
+            const auto tracksFocused = [](double focused) {
+                return static_cast<FocusWidget>(static_cast<int>(focused)) ==
+                        FocusWidget::TracksTable;
+            };
+            if (!tracksFocused(value)) {
+                return;
+            }
+            // After a touch, wait for a second one, so that a double tap does
+            // not land on something else when the tracks move
+            const bool touched = QApplication::mouseButtons() != Qt::NoButton;
+            QTimer::singleShot(touched ? 600 : 0, this, [this, tracksFocused] {
+                if (tracksFocused(m_pFocusedWidget->get())) {
+                    setListOpen(false);
+                }
+            });
+        });
+        applyFontSize();
+    });
 }
 
 void RekordboxFeature::htmlLinkClicked(const QUrl& link) {
@@ -1910,7 +2036,25 @@ void RekordboxFeature::setUpBrowsing() {
             toggleTag();
         }
     });
-    connect(&m_browseSource, &ControlObject::valueChanged, this, &RekordboxFeature::showSource);
+    connect(&m_browseCategory,
+            &ControlObject::valueChanged,
+            this,
+            &RekordboxFeature::openCategory);
+    connect(&m_browseBack, &ControlObject::valueChanged, this, [this](double value) {
+        if (value > 0) {
+            goBack();
+        }
+    });
+    m_browseListOpen.set(1);
+    connect(&m_fontSize, &ControlObject::valueChanged, this, &RekordboxFeature::applyFontSize);
+    connect(m_pRekordboxPlaylistModel.get(),
+            &RekordboxPlaylistModel::previewPressed,
+            this,
+            &RekordboxFeature::startPreview);
+    connect(m_pRekordboxPlaylistModel.get(),
+            &RekordboxPlaylistModel::previewReleased,
+            this,
+            &RekordboxFeature::stopPreview);
     connect(&PlayerInfo::instance(),
             &PlayerInfo::currentPlayingTrackChanged,
             this,
@@ -1924,6 +2068,21 @@ void RekordboxFeature::setUpBrowsing() {
                 });
             });
     connect(&m_pollTimer, &QTimer::timeout, this, &RekordboxFeature::followMasterDeck);
+    // The preview deck plays once the track is there, for as long as it is held
+    connect(&m_previewTimer, &QTimer::timeout, this, [this] {
+        constexpr int kMaxTries = 250;
+        const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(kPreviewGroup);
+        const bool loaded = ControlObject::get(ConfigKey(
+                                    kPreviewGroup, QStringLiteral("track_loaded"))) > 0;
+        if (loaded && pTrack && pTrack->getLocation() == m_previewLocation) {
+            m_previewTimer.stop();
+            ControlObject::set(ConfigKey(kPreviewGroup, QStringLiteral("playposition")),
+                    m_previewFraction);
+            ControlObject::set(ConfigKey(kPreviewGroup, QStringLiteral("play")), 1);
+        } else if (++m_previewTries > kMaxTries) {
+            m_previewTimer.stop();
+        }
+    });
 }
 
 void RekordboxFeature::storeSessionList(
@@ -1964,21 +2123,244 @@ void RekordboxFeature::storeSessionList(
     transaction.commit();
 }
 
-void RekordboxFeature::showSource() {
-    const auto source = static_cast<Source>(static_cast<int>(m_browseSource.get()));
+RekordboxFeature::Category RekordboxFeature::category() const {
+    return static_cast<Category>(static_cast<int>(m_browseCategory.get()));
+}
+
+bool RekordboxFeature::hasList(Category category) {
+    return category == Category::Playlist || category == Category::Artist ||
+            category == Category::Album || category == Category::Key ||
+            category == Category::Bpm;
+}
+
+WBrowseList* RekordboxFeature::browseList() {
+    if (!m_pBrowseList && m_pLibraryWidget) {
+        m_pBrowseList = m_pLibraryWidget->window()->findChild<WBrowseList*>();
+        if (m_pBrowseList) {
+            connect(m_pBrowseList,
+                    &WBrowseList::currentRowChanged,
+                    this,
+                    &RekordboxFeature::showListEntry);
+            // The knob was pressed, so go on to the tracks
+            connect(m_pBrowseList, &WBrowseList::entered, this, [] {
+                ControlObject::set(ConfigKey(QStringLiteral("[Library]"),
+                                           QStringLiteral("focused_widget")),
+                        static_cast<double>(FocusWidget::TracksTable));
+            });
+        }
+    }
+    return m_pBrowseList;
+}
+
+void RekordboxFeature::setListOpen(bool open) {
+    m_browseListOpen.set(open && hasList(category()) ? 1 : 0);
+}
+
+void RekordboxFeature::focusList() {
+    const ConfigKey focusKey(
+            QStringLiteral("[Library]"), QStringLiteral("focused_widget"));
+    if (category() == Category::Playlist) {
+        ControlObject::set(focusKey, static_cast<double>(FocusWidget::Sidebar));
+    } else if (hasList(category()) && browseList()) {
+        browseList()->setFocus();
+    } else {
+        ControlObject::set(focusKey, static_cast<double>(FocusWidget::TracksTable));
+    }
+}
+
+void RekordboxFeature::openCategory() {
+    fillList();
+    showCategory();
+    setListOpen(true);
+    focusList();
+}
+
+void RekordboxFeature::goBack() {
+    if (!hasList(category())) {
+        m_browseCategory.set(static_cast<int>(Category::Playlist));
+        openCategory();
+        return;
+    }
+    setListOpen(true);
+    focusList();
+}
+
+void RekordboxFeature::applyFontSize() {
+    // S, M and L, as on a player
+    struct Size {
+        int points;
+        int rowHeight;
+    };
+    constexpr Size kSizes[] = {{12, 38}, {15, 46}, {18, 54}};
+    const auto& size = kSizes[std::clamp(static_cast<int>(m_fontSize.get()), 0, 2)];
+    QFont font = m_pLibrary->getTrackTableFont();
+    font.setPointSize(size.points);
+    m_pLibrary->setFont(font);
+    m_pLibrary->setRowHeight(size.rowHeight);
+    if (browseList()) {
+        browseList()->setSizes(size.points, size.rowHeight);
+    }
+}
+
+void RekordboxFeature::fillList() {
+    WBrowseList* pList = browseList();
+    if (!pList || category() == Category::Playlist || !hasList(category())) {
+        return;
+    }
+    QString sql;
+    switch (category()) {
+    case Category::Artist:
+        sql = QStringLiteral("SELECT DISTINCT artist, artist FROM %1 WHERE %2 ORDER BY artist COLLATE NOCASE");
+        break;
+    case Category::Album:
+        sql = QStringLiteral("SELECT DISTINCT album, album FROM %1 WHERE %2 ORDER BY album COLLATE NOCASE");
+        break;
+    case Category::Key:
+        sql = QStringLiteral("SELECT key, key_id FROM %1 WHERE %2 GROUP BY key_id ORDER BY key_id");
+        break;
+    default:
+        // Whole beats a minute, as on a player
+        sql = QStringLiteral(
+                "SELECT DISTINCT CAST(bpm AS INTEGER), CAST(bpm AS INTEGER) "
+                "FROM %1 WHERE %2 ORDER BY 1");
+        break;
+    }
+    QSqlQuery query(m_pTrackCollection->database());
+    query.prepare(sql.arg(kRekordboxLibraryTable,
+            QStringLiteral("substr(location, 1, length(:stick))=:stick")));
+    query.bindValue(QStringLiteral(":stick"), m_stickPath);
+    if (!query.exec()) {
+        LOG_FAILED_QUERY(query);
+        return;
+    }
+    const QSignalBlocker blocker(pList);
+    pList->clear();
+    while (query.next()) {
+        const QString text = query.value(0).toString();
+        auto* pItem = new QListWidgetItem(text.isEmpty() ? tr("(none)") : text, pList);
+        pItem->setData(Qt::UserRole, query.value(1));
+    }
+    pList->setCurrentRow(0);
+}
+
+void RekordboxFeature::storeCategoryTracks(
+        const QString& condition, const QVariant& value, const QString& order) {
+    storeSessionList(kCategoryId, kCategoryName, {});
+    QSqlDatabase database = m_pTrackCollection->database();
+    ScopedTransaction transaction(database);
+    QSqlQuery query(database);
+    query.prepare(QStringLiteral(
+            "INSERT INTO %1 (playlist_id, track_id, position) "
+            "SELECT %2, id, ROW_NUMBER() OVER (ORDER BY %3) FROM %4 "
+            "WHERE substr(location, 1, length(:stick))=:stick AND (%5)")
+                    .arg(kRekordboxPlaylistTracksTable,
+                            QString::number(kCategoryId),
+                            order,
+                            kRekordboxLibraryTable,
+                            condition));
+    query.bindValue(QStringLiteral(":stick"), m_stickPath);
+    if (value.isValid()) {
+        query.bindValue(QStringLiteral(":value"), value);
+    }
+    if (!query.exec()) {
+        LOG_FAILED_QUERY(query);
+    }
+    transaction.commit();
+}
+
+void RekordboxFeature::showListEntry() {
+    const QString byTitle = QStringLiteral("title COLLATE NOCASE");
+    const QListWidgetItem* pItem = browseList() ? browseList()->currentItem() : nullptr;
+    const QVariant value = pItem ? pItem->data(Qt::UserRole) : QVariant();
+    if (!pItem) {
+        storeCategoryTracks(QStringLiteral("0"), QVariant(), byTitle);
+    } else if (category() == Category::Artist) {
+        storeCategoryTracks(QStringLiteral("artist IS :value"), value, byTitle);
+    } else if (category() == Category::Album) {
+        storeCategoryTracks(QStringLiteral("album IS :value"),
+                value,
+                QStringLiteral("CAST(tracknumber AS INTEGER), ") + byTitle);
+    } else if (category() == Category::Key) {
+        storeCategoryTracks(QStringLiteral("key_id IS :value"), value, QStringLiteral("bpm"));
+    } else if (category() == Category::Bpm) {
+        storeCategoryTracks(QStringLiteral("CAST(bpm AS INTEGER)=:value"), value, byTitle);
+    }
+    m_pRekordboxPlaylistModel->setPlaylist(kCategoryName);
+    emit showTrackModel(m_pRekordboxPlaylistModel, false);
+}
+
+void RekordboxFeature::showCategory() {
     QString playlist = m_stickPlaylist;
-    if (source == Source::TagList) {
+    switch (category()) {
+    case Category::Playlist:
+        break;
+    case Category::Matching: {
+        // What goes with the master deck: its key, or one that mixes with it,
+        // and a tempo within the usual range of the fader
+        constexpr double kRange = 0.06;
+        QStringList keys;
+        const auto matching = KeyUtils::getCompatibleKeys(m_masterKey);
+        for (const auto key : matching) {
+            keys << QString::number(static_cast<int>(key));
+        }
+        playlist = kCategoryName;
+        if (m_masterBpm > 0 && !keys.isEmpty()) {
+            storeCategoryTracks(
+                    QStringLiteral("key_id IN (%1) AND abs(bpm/:value - 1) <= %2")
+                            .arg(keys.join(QChar(',')), QString::number(kRange)),
+                    m_masterBpm,
+                    QStringLiteral("title COLLATE NOCASE"));
+        } else {
+            storeCategoryTracks(QStringLiteral("0"), QVariant(), QStringLiteral("title"));
+        }
+        break;
+    }
+    case Category::Track:
+        playlist = kCategoryName;
+        storeCategoryTracks(
+                QStringLiteral("1"), QVariant(), QStringLiteral("title COLLATE NOCASE"));
+        break;
+    case Category::TagList:
         playlist = kTagListName;
         storeSessionList(kTagListId, kTagListName, m_tagList);
-    } else if (source == Source::History) {
+        break;
+    case Category::History:
         playlist = kHistoryName;
         storeSessionList(kHistoryId, kHistoryName, m_history);
+        break;
+    default:
+        if (!m_stickPath.isEmpty()) {
+            showListEntry();
+        }
+        return;
     }
-    if (playlist.isEmpty()) {
+    if (playlist.isEmpty() || m_stickPath.isEmpty()) {
         return;
     }
     m_pRekordboxPlaylistModel->setPlaylist(playlist);
-    emit showTrackModel(m_pRekordboxPlaylistModel);
+    emit showTrackModel(m_pRekordboxPlaylistModel, false);
+}
+
+void RekordboxFeature::startPreview(const QModelIndex& index, double fraction) {
+    stopPreview();
+    const TrackPointer pTrack = m_pRekordboxPlaylistModel->getTrack(index);
+    if (!pTrack) {
+        return;
+    }
+    m_previewLocation = pTrack->getLocation();
+    m_previewFraction = fraction;
+    m_previewTries = 0;
+#ifdef __STEM__
+    emit loadTrackToPlayer(pTrack, kPreviewGroup, mixxx::StemChannelSelection(), false);
+#else
+    emit loadTrackToPlayer(pTrack, kPreviewGroup, false);
+#endif
+    m_previewTimer.start(20);
+}
+
+void RekordboxFeature::stopPreview() {
+    m_previewTimer.stop();
+    ControlObject::set(ConfigKey(kPreviewGroup, QStringLiteral("play")), 0);
 }
 
 void RekordboxFeature::toggleTag() {
@@ -1998,8 +2380,8 @@ void RekordboxFeature::toggleTag() {
     }
     m_tagCount.set(m_tagList.size());
     m_pRekordboxPlaylistModel->setMarkedTracks(m_tagList, m_history);
-    if (static_cast<int>(m_browseSource.get()) == static_cast<int>(Source::TagList)) {
-        showSource();
+    if (category() == Category::TagList) {
+        showCategory();
     }
 }
 
@@ -2010,8 +2392,8 @@ void RekordboxFeature::addToHistory(const TrackPointer& pTrack) {
     m_history.append(pTrack->getLocation());
     m_historyCount.set(m_history.size());
     m_pRekordboxPlaylistModel->setMarkedTracks(m_tagList, m_history);
-    if (static_cast<int>(m_browseSource.get()) == static_cast<int>(Source::History)) {
-        showSource();
+    if (category() == Category::History) {
+        showCategory();
     }
 }
 
@@ -2039,6 +2421,9 @@ void RekordboxFeature::followMasterDeck() {
     m_masterBpm = bpm;
     if (newKey) {
         m_pRekordboxPlaylistModel->setMasterKey(key);
+    }
+    if ((newKey || newBpm) && category() == Category::Matching) {
+        showCategory();
     }
     if ((newKey && m_filterKey.toBool()) || (newBpm && m_filterBpm.toBool())) {
         updateFilter();
@@ -2208,7 +2593,10 @@ void RekordboxFeature::activateChild(const QModelIndex& index) {
     } else {
         qDebug() << "Activate Rekordbox Playlist: " << playlist;
         m_stickPlaylist = playlist;
-        m_browseSource.set(static_cast<int>(Source::Stick));
+        m_stickPath = playlist.section(kPLaylistPathDelimiter, 0, 0);
+        // Not through showCategory(), as this is called for every step of the
+        // knob and must not take the focus
+        m_browseCategory.set(static_cast<int>(Category::Playlist));
         m_pRekordboxPlaylistModel->setPlaylist(playlist);
         emit showTrackModel(m_pRekordboxPlaylistModel);
     }
@@ -2308,7 +2696,9 @@ void RekordboxFeature::onTracksFound() {
     qDebug() << "Show Rekordbox Device Playlist: " << devicePlaylist;
 
     m_stickPlaylist = devicePlaylist;
-    m_browseSource.set(static_cast<int>(Source::Stick));
+    m_stickPath = devicePlaylist;
+    m_browseCategory.set(static_cast<int>(Category::Playlist));
+    setListOpen(true);
     m_pRekordboxPlaylistModel->setPlaylist(devicePlaylist);
     emit showTrackModel(m_pRekordboxPlaylistModel);
 
@@ -2320,6 +2710,17 @@ void RekordboxFeature::onTracksFound() {
         const QVariantList data = pRoot->child(row)->getData().toList();
         if (!data.isEmpty() && data.first().toString() == devicePlaylist) {
             emit featureSelect(this, m_pSidebarModel->index(row, 0));
+            // Show its playlists, without another step to open it
+            if (m_pLibraryWidget) {
+                QTimer::singleShot(0, this, [this] {
+                    auto* pSidebar = m_pLibraryWidget
+                            ? m_pLibraryWidget->window()->findChild<WLibrarySidebar*>()
+                            : nullptr;
+                    if (pSidebar && pSidebar->currentIndex().isValid()) {
+                        pSidebar->expand(pSidebar->currentIndex());
+                    }
+                });
+            }
             break;
         }
     }

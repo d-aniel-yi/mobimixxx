@@ -1523,6 +1523,7 @@ add_library(
   src/library/rekordbox/rekordboxfeature.cpp
   src/library/rekordbox/rekordboxmysettings.cpp
   src/library/rekordbox/rekordboxphrases.cpp
+  src/library/rekordbox/rekordboxpreview.cpp
   src/library/rekordbox/rekordboxstems.cpp
   src/library/rekordbox/rekordboxwaveform.cpp
   src/library/rhythmbox/rhythmboxfeature.cpp
@@ -1861,6 +1862,8 @@ add_library(
   src/widget/wpixmapstore.cpp
   src/widget/wplaybutton.cpp
   src/widget/wpushbutton.cpp
+  src/widget/wbrowsecategories.cpp
+  src/widget/wbrowselist.cpp
   src/widget/wcuelist.cpp
   src/widget/wphasemeter.cpp
   src/widget/wphrasebar.cpp

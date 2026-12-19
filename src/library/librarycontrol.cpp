@@ -15,6 +15,7 @@
 #include "mixer/playermanager.h"
 #include "moc_librarycontrol.cpp"
 #include "util/cmdlineargs.h"
+#include "widget/wbrowselist.h"
 #include "widget/wlibrary.h"
 #include "widget/wlibrarysidebar.h"
 #include "widget/wsearchlineedit.h"
@@ -812,8 +813,13 @@ void LibraryControl::slotMoveVertical(double v) {
         // at top/bottom. Doesn't match Up/Down key behaviour and may not be desired.
         // Proceed and let emitkeyEvent deal with it.
         break;
-    case FocusWidget::None:
     case FocusWidget::Unknown:
+        // mobimixxx: the list of artists, albums, keys or tempos
+        if (qobject_cast<WBrowseList*>(QApplication::focusWidget())) {
+            break;
+        }
+        [[fallthrough]];
+    case FocusWidget::None:
     default:
         // 'Unknown' uncategorized widget like a QComboBox. Return to not alter
         // any WBeatSpinBox or WEffectSelector

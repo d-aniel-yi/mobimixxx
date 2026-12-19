@@ -56,7 +56,7 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
     QVariant headerData(
             int section,
             Qt::Orientation orientation,
-            int role = Qt::DisplayRole) const final;
+            int role = Qt::DisplayRole) const override;
     bool setHeaderData(
             int section,
             Qt::Orientation orientation,
@@ -93,7 +93,7 @@ class BaseTrackTableModel : public QAbstractTableModel, public TrackModel {
 
     QAbstractItemDelegate* delegateForColumn(
             const int column,
-            QObject* pParent) final;
+            QObject* pParent) override;
 
     int fieldIndex(
             const QString& fieldName) const override {
