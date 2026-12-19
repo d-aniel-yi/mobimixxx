@@ -1,5 +1,20 @@
 # mobimixxx changes
 
+## v0.7.1
+
+- Swipe the track list, playlists, artists and other lists to scroll them, and
+  the track list sideways too. The list glides on; touch it to stop. Tap to
+  choose, tap twice to load, rest a finger on a waveform to hear it.
+- 6 dB of headroom, so two loud tracks with their trims in the middle do not
+  clip. Everything is 6 dB quieter than before; make up for it with MASTER LEVEL.
+- The level meters show dB in even steps. They used to be full long before
+  anything clipped.
+- Against gaps in the sound: Windows no longer slows the app down to save power,
+  the app goes before background programs, and a loaded track is read into
+  memory, so a slow USB stick is not heard.
+- UTILITY counts sound dropouts and late reads from the stick.
+- No boxes beside the BPM in the track list.
+
 ## v0.7.0
 
 New screens, laid out like those of an XDJ-AZ. [PARITY.md](PARITY.md) lists what
