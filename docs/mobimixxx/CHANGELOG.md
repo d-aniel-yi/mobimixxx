@@ -14,6 +14,7 @@
   opens the genre list.
 - S. CUE (Smart Cue) in the top bar: when on, a hot cue you set or play
   from becomes the cue point, as on the XDJ-AZ. Off at first.
+- UTILITY > LOAD LOCK: UNLOCK lets a track load onto a deck that plays.
 
 ## v0.10.0
 

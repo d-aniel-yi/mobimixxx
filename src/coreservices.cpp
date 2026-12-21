@@ -508,6 +508,24 @@ void CoreServices::createStandaloneControls() {
     add("jog_bend", 1, true);
     add("vinyl_brake", 0, true);
     add("my_settings_auto", 0, true);
+    // LOAD LOCK: no loading onto a deck that plays. Kept in the setting the
+    // library reads.
+    add("load_lock", 1, true);
+    {
+        ControlObject* pLoadLock = m_standaloneControls.back().get();
+        const UserSettingsPointer pConfig = m_pSettingsManager->settings();
+        const auto apply = [pConfig](double value) {
+            pConfig->setValue(ConfigKey(QStringLiteral("[Controls]"),
+                                      QStringLiteral("AllowTrackLoadToPlayingDeck")),
+                    value <= 0);
+            // 0 refuses, 1 allows (LoadWhenDeckPlaying in dlgprefdeck.h)
+            pConfig->setValue(ConfigKey(QStringLiteral("[Controls]"),
+                                      QStringLiteral("LoadWhenDeckPlaying")),
+                    value <= 0 ? 1 : 0);
+        };
+        apply(pLoadLock->get());
+        QObject::connect(pLoadLock, &ControlObject::valueChanged, pLoadLock, apply);
+    }
     // What the controller is doing
     // 0 not connected, 1 connected, 2 it has told where its knobs and faders are
     add("controller", 0, false);

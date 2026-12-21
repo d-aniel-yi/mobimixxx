@@ -86,6 +86,14 @@
         <WidgetGroup>
           <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
           <Children>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,43f</Size><Text>LOAD LOCK</Text></Label>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>LOCK</Text></State><State><Number>1</Number><Text>LOCK</Text></State><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>UNLOCK</Text></State><State><Number>1</Number><Text>UNLOCK</Text></State><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+          </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+          <Children>
             <Label><ObjectName>UtilCaption</ObjectName><Size>190f,43f</Size><Text>PLAY MODE</Text></Label>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>SINGLE</Text></State><State><Number>1</Number><Text>SINGLE</Text></State><Connection><ConfigKey>[mobimixxx],play_mode</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>CONTINUE</Text></State><State><Number>1</Number><Text>CONTINUE</Text></State><Connection><ConfigKey>[mobimixxx],play_mode</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>

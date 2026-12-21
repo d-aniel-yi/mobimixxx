@@ -69,6 +69,6 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Hot cue auto load | Close | Always on |
 | Cues saved to the stick | Same | Hot cues and memory cues, when a track leaves a deck or at EXIT |
 | Auto cue level | Same | Memory Cue, Hot Cue, -78 to -36 dB |
-| Load lock | Close | Always on |
+| Load lock | Same | LOCK or UNLOCK on UTILITY |
 | Waveform and background colour | Close | No background colour |
 | Jog ring and jog display brightness | Missing | |
