@@ -7,6 +7,15 @@ Writing to the stick (first part):
 - Hot cues and memory cues you change are saved to the track's analysis
   files when the track leaves the deck or when you press EXIT. Cues you
   did not touch keep their colours and comments exactly.
+- INFO > RATING: touch a star to rate the track (the same star again
+  clears it). The stars are saved to the stick's export.pdb, and ratings
+  already on the stick now show.
+- TAG LIST: each stick keeps its own tag list (up to 100 tracks), saved
+  to PIONEER/mobimixxx/taglist.m3u8 at EXIT and loaded again next time.
+- HISTORY: at EXIT, the tracks played from each stick are saved as
+  PIONEER/mobimixxx/history/HISTORY <date time>.m3u8, a playlist rekordbox
+  can import. (Players write history into export.pdb itself; that comes
+  later.)
 - UTILITY > SAVE MY SETTINGS writes the player settings (quantize, auto
   cue level, beat jump, tempo range and so on) to the stick, the way
   rekordbox reads them.
