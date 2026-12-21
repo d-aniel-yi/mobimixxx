@@ -127,7 +127,11 @@ void StickWriter::request(Item item,
 }
 
 void StickWriter::showNext() {
-    if (m_asking || m_pending.isEmpty()) {
+    if (m_asking) {
+        return;
+    }
+    if (m_pending.isEmpty()) {
+        emit idle();
         return;
     }
     const Request request = m_pending.takeFirst();

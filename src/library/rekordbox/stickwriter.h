@@ -49,9 +49,18 @@ class StickWriter : public QObject {
 
     /// For `write`: backs up, then replaces or creates `filePath` on `stickPath`.
     /// Returns an error or nothing.
+    /// Whether nothing waits to be asked or saved
+    bool isIdle() const {
+        return !m_asking && m_pending.isEmpty();
+    }
+
     QString replaceFile(const QString& stickPath,
             const QString& filePath,
             const QByteArray& content);
+
+  signals:
+    /// Everything asked has been answered and saved
+    void idle();
 
   private:
     struct Request {

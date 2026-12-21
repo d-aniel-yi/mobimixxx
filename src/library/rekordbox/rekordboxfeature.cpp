@@ -25,6 +25,7 @@
 #include "library/library_decl.h"
 #include "library/queryutil.h"
 #include "library/rekordbox/rekordboxconstants.h"
+#include "library/rekordbox/rekordboxcues.h"
 #include "library/rekordbox/rekordboxmysettings.h"
 #include "library/rekordbox/rekordboxphrases.h"
 #include "library/rekordbox/rekordboxpreview.h"
@@ -1295,6 +1296,15 @@ void readAnalyze(TrackPointer track,
                 memoryCuesAndLoops.end(),
                 [](const memory_cue_loop_t& a, const memory_cue_loop_t& b)
                         -> bool { return a.startPosition < b.startPosition; });
+        // mobimixxx: a file can have the same cues in a plain and an extended
+        // list. Keep each once, the extended one with its colour and comment.
+        for (int i = memoryCuesAndLoops.size() - 1; i > 0; --i) {
+            const auto& a = memoryCuesAndLoops[i - 1];
+            const auto& b = memoryCuesAndLoops[i];
+            if (a.startPosition == b.startPosition && a.endPosition == b.endPosition) {
+                memoryCuesAndLoops.removeAt(b.color || !b.comment.isEmpty() ? i - 1 : i);
+            }
+        }
 
         bool mainCueFound = false;
         lastHotCueIndex = std::max(lastHotCueIndex, kFirstMemoryCueIndex - 1);
@@ -1678,6 +1688,9 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
                     .toString();
     QString anlzPathExt = anlzPath.left(anlzPath.length() - 3) + "EXT";
 
+    // mobimixxx: to save cues set while playing back to the stick
+    mixxx::rekordbox::rememberAnalysis(track->getLocation(), {anlzPath, timingOffset});
+
     if (QFile(anlzPathExt).exists()) {
         // Beatgrids appear to be only correct in legacy ANLZ file
         readAnalyze(track, sampleRate, timingOffset, true, anlzPath);
@@ -1751,6 +1764,7 @@ RekordboxFeature::RekordboxFeature(
                   QStringLiteral("[mobimixxx]"), QStringLiteral("track_info"))),
           m_saveMySettings(ConfigKey(
                   QStringLiteral("[mobimixxx]"), QStringLiteral("save_my_settings"))),
+          m_exit(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("exit"))),
           m_pStickWriter(new StickWriter(pConfig, this)),
           m_fontSize(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("font_size")),
                   true,
@@ -2110,6 +2124,16 @@ void RekordboxFeature::setUpBrowsing() {
             &ControlObject::valueChanged,
             this,
             &RekordboxFeature::openCategory);
+    connect(&m_exit, &ControlObject::valueChanged, this, [this](double value) {
+        if (value > 0) {
+            exit();
+        }
+    });
+    connect(m_pStickWriter, &StickWriter::idle, this, [this] {
+        if (m_exiting) {
+            ControlObject::set(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("quit")), 1);
+        }
+    });
     connect(&m_saveMySettings, &ControlObject::valueChanged, this, [this](double value) {
         if (value > 0) {
             saveMySettings();
@@ -2134,7 +2158,12 @@ void RekordboxFeature::setUpBrowsing() {
     connect(&PlayerInfo::instance(),
             &PlayerInfo::trackChanged,
             this,
-            [this](const QString& group, const TrackPointer& pNewTrack) {
+            [this](const QString& group,
+                    const TrackPointer& pNewTrack,
+                    const TrackPointer& pOldTrack) {
+                if (pOldTrack && group.startsWith(QStringLiteral("[Channel"))) {
+                    saveCues(pOldTrack);
+                }
                 if (pNewTrack && group != kPreviewGroup) {
                     const QString location = pNewTrack->getLocation();
                     m_readAheadPool.start([this, location] { readAhead(location, m_stopping); });
@@ -2384,6 +2413,81 @@ void RekordboxFeature::saveMySettings() {
                 }
                 return QString();
             });
+}
+
+void RekordboxFeature::saveCues(const TrackPointer& pTrack) {
+    const auto analysis = mixxx::rekordbox::analysisOf(pTrack->getLocation());
+    if (!analysis || !m_pStickWriter->enabled(StickWriter::Item::Cues)) {
+        return;
+    }
+    const int pioneer = analysis->datPath.indexOf(QStringLiteral("/PIONEER/"), 0, Qt::CaseInsensitive);
+    if (pioneer < 0) {
+        return;
+    }
+    const QString stick = analysis->datPath.left(pioneer);
+    const QString datPath = analysis->datPath;
+    const QString extPath = datPath.left(datPath.size() - 3) + QStringLiteral("EXT");
+    const auto readFile = [](const QString& path) {
+        QFile file(path);
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    };
+    const auto cues = mixxx::rekordbox::cuesOfTrack(pTrack, analysis->timingOffset);
+    const bool hasExt = QFile::exists(extPath);
+    const auto saved = mixxx::rekordbox::readSavedCues(readFile(hasExt ? extPath : datPath));
+    if (!mixxx::rekordbox::cuesDiffer(cues, saved)) {
+        return;
+    }
+    int hot = 0;
+    for (const auto& cue : cues) {
+        hot += cue.hotCue > 0 ? 1 : 0;
+    }
+    m_pStickWriter->request(StickWriter::Item::Cues,
+            stick,
+            tr("Cues of %1: %2 hot cues, %3 memory cues.")
+                    .arg(pTrack->getTitle())
+                    .arg(hot)
+                    .arg(cues.size() - hot),
+            [stick, datPath, extPath, hasExt, cues, readFile](StickWriter* pWriter) {
+                QStringList paths{datPath};
+                if (hasExt) {
+                    paths << extPath;
+                }
+                // Both files read again, in case the stick changed meanwhile.
+                // A file without cue lists takes the cues of the other one.
+                const auto reference =
+                        mixxx::rekordbox::readSavedCues(readFile(hasExt ? extPath : datPath));
+                for (const auto& path : paths) {
+                    const QByteArray file = readFile(path);
+                    auto old = mixxx::rekordbox::readSavedCues(file);
+                    if (old.isEmpty()) {
+                        old = reference;
+                    }
+                    const QByteArray changed = mixxx::rekordbox::replaceCues(file, cues, old);
+                    if (changed.isEmpty()) {
+                        return tr("a file of the track could not be read");
+                    }
+                    if (const QString error = pWriter->replaceFile(stick, path, changed);
+                            !error.isEmpty()) {
+                        return error;
+                    }
+                }
+                return QString();
+            });
+}
+
+void RekordboxFeature::exit() {
+    m_exiting = true;
+    constexpr int kDecks = 4;
+    for (int deck = 1; deck <= kDecks; ++deck) {
+        const TrackPointer pTrack =
+                PlayerInfo::instance().getTrackInfo(QStringLiteral("[Channel%1]").arg(deck));
+        if (pTrack) {
+            saveCues(pTrack);
+        }
+    }
+    if (m_pStickWriter->isIdle()) {
+        emit m_pStickWriter->idle();
+    }
 }
 
 void RekordboxFeature::openTrackInfo() {

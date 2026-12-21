@@ -162,6 +162,10 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     void informationJump(TrackInfoPanel::Jump jump, const QVariant& value);
     void openTrackInfo();
     void saveMySettings();
+    /// Asks to save the cues of a track that leaves a deck, if they changed
+    void saveCues(const TrackPointer& pTrack);
+    /// EXIT: saves what is on the decks, then quits
+    void exit();
     WPlaylistBank* playlistBank();
     /// The playlists in the banks, without the stick they are on
     QString bankEntry(int bank) const;
@@ -203,6 +207,8 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     ControlObject m_lateReads;
     ControlPushButton m_trackInfo;
     ControlPushButton m_saveMySettings;
+    ControlPushButton m_exit;
+    bool m_exiting{false};
     StickWriter* m_pStickWriter;
     // Reads the files of loaded tracks ahead, see readAhead()
     QThreadPool m_readAheadPool;
