@@ -30,6 +30,7 @@
 #include "library/rekordbox/rekordboxexport.h"
 #include "widget/choicepanel.h"
 #include "util/ejectdrive.h"
+#include "util/stickcache.h"
 #include "library/starrating.h"
 #include "library/rekordbox/rekordboxmysettings.h"
 #include "library/rekordbox/rekordboxphrases.h"
@@ -1893,6 +1894,8 @@ RekordboxFeature::RekordboxFeature(
             &RekordboxFeature::onDevicesPolled);
     connect(&m_pollTimer, &QTimer::timeout, this, &RekordboxFeature::pollDevices);
     m_pollTimer.start(kDevicePollMillis);
+    // Copies of decks' tracks from an earlier run
+    mixxx::StickCache::clear();
     connect(&m_endTimer, &QTimer::timeout, this, &RekordboxFeature::playNextTracks);
     m_endTimer.start(100);
     // initialize the model
@@ -2086,6 +2089,10 @@ void RekordboxFeature::onDevicesPolled() {
     }
     qInfo() << "Rekordbox devices changed from" << m_knownDevicePaths << "to" << paths;
     m_knownDevicePaths = paths;
+    mixxx::StickCache::setSticks(paths);
+    for (const auto& path : paths) {
+        m_ejectedSticks.remove(path);
+    }
     findMySettings(paths);
     m_devicesFuture = QtConcurrent::run(findRekordboxDevices);
     m_devicesFutureWatcher.setFuture(m_devicesFuture);
@@ -2106,8 +2113,21 @@ void RekordboxFeature::startEmergencyLoops(const QString& devicePath) {
         const auto key = [&group](const char* item) {
             return ConfigKey(group, QString::fromLatin1(item));
         };
-        if (!pTrack || !pTrack->getLocation().startsWith(devicePath) ||
-                ControlObject::get(key("play")) <= 0 ||
+        if (!pTrack || !pTrack->getLocation().startsWith(devicePath)) {
+            continue;
+        }
+        // Read from a copy on this computer: it plays on as if nothing happened
+        if (mixxx::StickCache::hasCopy(group, pTrack->getLocation())) {
+            if (!m_ejectedSticks.contains(devicePath)) {
+                m_pStickWriter->notify(
+                        tr("%1 was pulled out. Deck %2 plays on from this computer.")
+                                .arg(QDir(devicePath).dirName())
+                                .arg(deck),
+                        true);
+            }
+            continue;
+        }
+        if (ControlObject::get(key("play")) <= 0 ||
                 ControlObject::get(key("loop_enabled")) > 0) {
             continue;
         }
@@ -2185,6 +2205,9 @@ void RekordboxFeature::setUpBrowsing() {
                         ? tr("%1 can be pulled out now").arg(name)
                         : tr("%1 was not ejected: %2").arg(name, error),
                 !error.isEmpty());
+        if (error.isEmpty()) {
+            m_ejectedSticks.insert(m_ejectingStick);
+        }
         m_ejectingStick.clear();
         // Notice it is gone at once
         m_quietPolls = kPollsWithStick;
@@ -2492,6 +2515,10 @@ void RekordboxFeature::saveCues(const TrackPointer& pTrack) {
         return;
     }
     const QString stick = analysis->datPath.left(pioneer);
+    // Ejected or pulled out: nothing to save to
+    if (!QFileInfo::exists(stick)) {
+        return;
+    }
     const QString datPath = analysis->datPath;
     const QString extPath = datPath.left(datPath.size() - 3) + QStringLiteral("EXT");
     const auto readFile = [](const QString& path) {
@@ -2733,10 +2760,15 @@ void RekordboxFeature::ejectStick(const QString& stickPath) {
     const auto onStick = [&stickPath](const TrackPointer& pTrack) {
         return pTrack && pTrack->getLocation().startsWith(stickPath + QLatin1Char('/'));
     };
+    // Reading the stick itself, not a copy on this computer
+    const auto readsStick = [onStick](const QString& group) {
+        const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
+        return onStick(pTrack) && !mixxx::StickCache::hasCopy(group, pTrack->getLocation());
+    };
     // A track that plays from it would stop
     for (int deck = 1; deck <= kDecks; ++deck) {
         const QString group = QStringLiteral("[Channel%1]").arg(deck);
-        if (onStick(PlayerInfo::instance().getTrackInfo(group)) &&
+        if (readsStick(group) &&
                 ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0) {
             m_pStickWriter->notify(
                     tr("Deck %1 plays from %2. Stop it first.")
@@ -2757,15 +2789,19 @@ void RekordboxFeature::ejectStick(const QString& stickPath) {
     }
     saveTagLists(stickPath);
     saveHistory(stickPath);
-    const auto finish = [this, stickPath, onStick] {
-        // Nothing may read from it any more
+    const auto finish = [this, stickPath, onStick, readsStick] {
+        // Nothing may read from it any more. Decks that read a copy keep
+        // their track.
         stopPreview();
         for (const QString& group : {QStringLiteral("[Channel1]"),
                      QStringLiteral("[Channel2]"),
                      QStringLiteral("[Channel3]"),
                      QStringLiteral("[Channel4]"),
                      kPreviewGroup}) {
-            if (onStick(PlayerInfo::instance().getTrackInfo(group))) {
+            const bool reads = group == kPreviewGroup
+                    ? onStick(PlayerInfo::instance().getTrackInfo(group))
+                    : readsStick(group);
+            if (reads) {
                 ControlObject::set(ConfigKey(group, QStringLiteral("play")), 0);
                 ControlObject::set(ConfigKey(group, QStringLiteral("eject")), 1);
                 ControlObject::set(ConfigKey(group, QStringLiteral("eject")), 0);

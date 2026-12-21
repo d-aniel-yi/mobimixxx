@@ -235,6 +235,8 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     bool m_exiting{false};
     QFutureWatcher<QString> m_ejectWatcher;
     QString m_ejectingStick;
+    // Ejected with EJECT USB, so not pulled out by mistake
+    QSet<QString> m_ejectedSticks;
     StickWriter* m_pStickWriter;
     // Reads the files of loaded tracks ahead, see readAhead()
     QThreadPool m_readAheadPool;

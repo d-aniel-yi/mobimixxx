@@ -64,6 +64,10 @@ class SoundSourceProxy {
 
     explicit SoundSourceProxy(TrackPointer pTrack);
 
+    /// mobimixxx: `pTrack`, read from `readFrom`, a copy of its file
+
+    SoundSourceProxy(TrackPointer pTrack, const QUrl& readFrom);
+
     // Only needed for testing all available providers explicitly
     SoundSourceProxy(
             TrackPointer pTrack,

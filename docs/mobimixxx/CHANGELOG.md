@@ -5,7 +5,14 @@
 - ⏏ USB in the browse bar ejects a stick, as there is no eject button on a
   hub: it saves what belongs on the stick (cues, tag list, history, with
   the usual question), takes its tracks off the decks and makes it safe to
-  pull out. It is refused while a deck plays from that stick.
+  pull out. Decks keep their tracks (see below), so it works while they
+  play.
+- A track loaded on a deck is copied to this computer first, and the deck
+  plays the copy until the next track is loaded. Pulling a stick out,
+  even the wrong one, no longer stops the music; a notice says which
+  stick went and which decks play on. (Files over 120 MB are still read
+  from the stick, with the emergency loop as before.)
+- Cues of a track whose stick is gone are no longer offered for saving.
 
 ## v0.10.0
 

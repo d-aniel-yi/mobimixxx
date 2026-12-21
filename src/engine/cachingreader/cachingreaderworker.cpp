@@ -6,6 +6,7 @@
 #include "analyzer/analyzersilence.h"
 #include "moc_cachingreaderworker.cpp"
 #include "sources/soundsourceproxy.h"
+#include "util/stickcache.h"
 #include "track/track.h"
 #include "util/compatibility/qmutex.h"
 #include "util/event.h"
@@ -219,7 +220,15 @@ void CachingReaderWorker::loadTrack(const TrackPointer& pTrack) {
 #ifdef __STEM__
     config.setStemMask(stemMask);
 #endif
-    m_pAudioSource = SoundSourceProxy(pTrack).openAudioSource(config);
+    // mobimixxx: a deck reads a track of a stick from a copy on this computer
+    const QString location = pTrack->getLocation();
+    const QString readFrom = mixxx::StickCache::readFrom(m_group, location);
+    if (readFrom == location) {
+        m_pAudioSource = SoundSourceProxy(pTrack).openAudioSource(config);
+    } else {
+        m_pAudioSource = SoundSourceProxy(pTrack, QUrl::fromLocalFile(readFrom))
+                                 .openAudioSource(config);
+    }
     if (!m_pAudioSource) {
         kLogger.warning()
                 << m_group

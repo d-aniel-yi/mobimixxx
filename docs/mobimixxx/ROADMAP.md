@@ -64,11 +64,9 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 Ideas for once the players are matched.
 
 1. **Software eject.** Done in 0.11.0: ⏏ USB in the browse bar.
-2. **Smart caching and drive protection.** Guard against pulling the wrong
-   stick, or pulling one before it was ejected. Every track on a deck stays in
-   memory until the next track is played, so a pulled stick is not heard. Keep
-   the moments in which a stick is written as few and as short as possible, so
-   that pulling it mid action cannot spoil it.
+2. **Smart caching and drive protection.** Done in 0.11.0: each deck plays a
+   copy of its track on this computer, so a pulled stick is not heard, and
+   writing to a stick only ever replaces whole files (see StickWriter).
 
 ## Publishing a version
 
