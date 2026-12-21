@@ -1698,8 +1698,13 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
                     .toString();
     QString anlzPathExt = anlzPath.left(anlzPath.length() - 3) + "EXT";
 
+    // mobimixxx: HOT CUE AUTO LOAD on UTILITY
+    const ConfigKey autoLoadKey(QStringLiteral("[mobimixxx]"), QStringLiteral("hotcue_auto_load"));
+    const bool loadHotCues =
+            !ControlObject::exists(autoLoadKey) || ControlObject::get(autoLoadKey) > 0;
     // mobimixxx: to save cues set while playing back to the stick
-    mixxx::rekordbox::rememberAnalysis(track->getLocation(), {anlzPath, timingOffset});
+    mixxx::rekordbox::rememberAnalysis(
+            track->getLocation(), {anlzPath, timingOffset, loadHotCues});
 
     if (QFile(anlzPathExt).exists()) {
         // Beatgrids appear to be only correct in legacy ANLZ file
@@ -1707,6 +1712,18 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
         readAnalyze(track, sampleRate, timingOffset, false, anlzPathExt);
     } else {
         readAnalyze(track, sampleRate, timingOffset, false, anlzPath);
+    }
+    if (!loadHotCues) {
+        // Also those the library kept from an earlier load
+        const auto cuePoints = track->getCuePoints();
+        for (const auto& pCue : cuePoints) {
+            const int index = pCue->getHotCue();
+            if (index >= 0 && index < kFirstMemoryCueIndex &&
+                    (pCue->getType() == mixxx::CueType::HotCue ||
+                            pCue->getType() == mixxx::CueType::Loop)) {
+                track->removeCue(pCue);
+            }
+        }
     }
     mixxx::rekordbox::applyWaveform(track, anlzPath, timingOffset);
     mixxx::rekordbox::setPhrases(track->getLocation(),
@@ -2461,9 +2478,14 @@ void RekordboxFeature::saveCues(const TrackPointer& pTrack) {
         QFile file(path);
         return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
     };
-    const auto cues = mixxx::rekordbox::cuesOfTrack(pTrack, analysis->timingOffset);
     const bool hasExt = QFile::exists(extPath);
     const auto saved = mixxx::rekordbox::readSavedCues(readFile(hasExt ? extPath : datPath));
+    // Hot cues that were not loaded are kept as they are on the stick
+    const bool hotCuesLoaded = analysis->hotCuesLoaded;
+    auto cues = mixxx::rekordbox::cuesOfTrack(pTrack, analysis->timingOffset);
+    if (!hotCuesLoaded) {
+        cues = mixxx::rekordbox::withSavedHotCues(cues, saved);
+    }
     if (!mixxx::rekordbox::cuesDiffer(cues, saved)) {
         return;
     }
@@ -2477,7 +2499,8 @@ void RekordboxFeature::saveCues(const TrackPointer& pTrack) {
                     .arg(pTrack->getTitle())
                     .arg(hot)
                     .arg(cues.size() - hot),
-            [stick, datPath, extPath, hasExt, cues, readFile](StickWriter* pWriter) {
+            [stick, datPath, extPath, hasExt, cues, hotCuesLoaded, readFile](
+                    StickWriter* pWriter) {
                 QStringList paths{datPath};
                 if (hasExt) {
                     paths << extPath;
@@ -2486,13 +2509,16 @@ void RekordboxFeature::saveCues(const TrackPointer& pTrack) {
                 // A file without cue lists takes the cues of the other one.
                 const auto reference =
                         mixxx::rekordbox::readSavedCues(readFile(hasExt ? extPath : datPath));
+                const auto toWrite = hotCuesLoaded
+                        ? cues
+                        : mixxx::rekordbox::withSavedHotCues(cues, reference);
                 for (const auto& path : paths) {
                     const QByteArray file = readFile(path);
                     auto old = mixxx::rekordbox::readSavedCues(file);
                     if (old.isEmpty()) {
                         old = reference;
                     }
-                    const QByteArray changed = mixxx::rekordbox::replaceCues(file, cues, old);
+                    const QByteArray changed = mixxx::rekordbox::replaceCues(file, toWrite, old);
                     if (changed.isEmpty()) {
                         return tr("a file of the track could not be read");
                     }

@@ -48,6 +48,8 @@ Player features:
   0.5, 1 or 2 seconds, like a turntable. PLAY again during it stops.
 - UTILITY > LOAD LOCK: UNLOCK lets a track load onto a deck that plays.
 - The whole-track waveform follows WAVEFORM (3 BAND, RGB or BLUE) too.
+- UTILITY > HOT CUE > AUTO LOAD: off, a track loads without its hot cues.
+  Saving its cues then keeps the stick's hot cues, except on pads you set.
 - UTILITY > HOT CUE > COLOR: pads light in each cue's own colour (on, as
   before) or green for cues and orange for loops (off), as on a player.
 - UTILITY > DIVISIONS: the whole-track waveform shows its phrases (as at

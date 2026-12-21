@@ -201,6 +201,20 @@ std::optional<Analysis> analysisOf(const QString& location) {
     return *found;
 }
 
+namespace {
+
+/// Hot cues by pad, then memory cues by time, as rekordbox lists them
+void sortCues(QList<SavedCue>* pCues) {
+    std::sort(pCues->begin(), pCues->end(), [](const SavedCue& a, const SavedCue& b) {
+        if ((a.hotCue == 0) != (b.hotCue == 0)) {
+            return a.hotCue != 0;
+        }
+        return a.hotCue != 0 ? a.hotCue < b.hotCue : a.timeMillis < b.timeMillis;
+    });
+}
+
+} // namespace
+
 QList<SavedCue> cuesOfTrack(const TrackPointer& pTrack, int timingOffset) {
     QList<SavedCue> cues;
     const double millisPerFrame = 1000.0 / pTrack->getSampleRate().value();
@@ -228,12 +242,23 @@ QList<SavedCue> cuesOfTrack(const TrackPointer& pTrack, int timingOffset) {
         cues.append(cue);
     }
     // Hot cues by pad, memory cues by time, as rekordbox lists them
-    std::sort(cues.begin(), cues.end(), [](const SavedCue& a, const SavedCue& b) {
-        if ((a.hotCue == 0) != (b.hotCue == 0)) {
-            return a.hotCue != 0;
+    sortCues(&cues);
+    return cues;
+}
+
+QList<SavedCue> withSavedHotCues(QList<SavedCue> cues, const QList<SavedCue>& saved) {
+    for (const auto& cue : saved) {
+        if (cue.hotCue == 0) {
+            continue;
         }
-        return a.hotCue != 0 ? a.hotCue < b.hotCue : a.timeMillis < b.timeMillis;
-    });
+        const bool padUsed = std::any_of(cues.cbegin(), cues.cend(), [&cue](const SavedCue& other) {
+            return other.hotCue == cue.hotCue;
+        });
+        if (!padUsed) {
+            cues.append(cue);
+        }
+    }
+    sortCues(&cues);
     return cues;
 }
 

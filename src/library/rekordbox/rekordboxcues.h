@@ -30,12 +30,16 @@ struct SavedCue {
 struct Analysis {
     QString datPath;
     int timingOffset{0};
+    // Off with HOT CUE AUTO LOAD: the stick's hot cues stay there untouched
+    bool hotCuesLoaded{true};
 };
 void rememberAnalysis(const QString& location, const Analysis& analysis);
 std::optional<Analysis> analysisOf(const QString& location);
 
 /// The cues of a track, in the form of the stick
 QList<SavedCue> cuesOfTrack(const TrackPointer& pTrack, int timingOffset);
+/// `cues` with the hot cues of `saved` on the pads `cues` leaves free
+QList<SavedCue> withSavedHotCues(QList<SavedCue> cues, const QList<SavedCue>& saved);
 
 /// The cues in an ANLZ file. The extended ones, if there are, else the others.
 QList<SavedCue> readSavedCues(const QByteArray& file);
