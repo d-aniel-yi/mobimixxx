@@ -64,11 +64,9 @@
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>ELAPSED</Text></State><State><Number>1</Number><Text>ELAPSED</Text></State><Connection><ConfigKey>[Controls],ShowDurationRemaining</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>REMAIN</Text></State><State><Number>1</Number><Text>REMAIN</Text></State><Connection><ConfigKey>[Controls],ShowDurationRemaining</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>BOTH</Text></State><State><Number>1</Number><Text>BOTH</Text></State><Connection><ConfigKey>[Controls],ShowDurationRemaining</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <Label><ObjectName>UtilCaption</ObjectName><Size>150f,43f</Size><Text>VINYL BRAKE</Text></Label>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>OFF</Text></State><State><Number>1</Number><Text>OFF</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>0.5 S</Text></State><State><Number>1</Number><Text>0.5 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>1 S</Text></State><State><Number>1</Number><Text>1 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>2 S</Text></State><State><Number>1</Number><Text>2 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>150f,43f</Size><Text>PLAY MODE</Text></Label>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>SINGLE</Text></State><State><Number>1</Number><Text>SINGLE</Text></State><Connection><ConfigKey>[mobimixxx],play_mode</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>CONTINUE</Text></State><State><Number>1</Number><Text>CONTINUE</Text></State><Connection><ConfigKey>[mobimixxx],play_mode</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
           </Children>
         </WidgetGroup>
         <WidgetGroup>
@@ -79,6 +77,11 @@
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>0.5 S</Text></State><State><Number>1</Number><Text>0.5 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_start</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>1 S</Text></State><State><Number>1</Number><Text>1 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_start</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>2 S</Text></State><State><Number>1</Number><Text>2 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_start</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>150f,43f</Size><Text>VINYL BRAKE</Text></Label>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>OFF</Text></State><State><Number>1</Number><Text>OFF</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>0.5 S</Text></State><State><Number>1</Number><Text>0.5 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>1 S</Text></State><State><Number>1</Number><Text>1 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>2 S</Text></State><State><Number>1</Number><Text>2 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
           </Children>
         </WidgetGroup>
         <WidgetGroup>
@@ -87,26 +90,13 @@
             <Label><ObjectName>UtilCaption</ObjectName><Size>190f,43f</Size><Text>HOT CUE</Text></Label>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>PLAY ON</Text></State><State><Number>1</Number><Text>PLAY ON</Text></State><Connection><ConfigKey>[mobimixxx],hotcue_gate</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>WHILE HELD</Text></State><State><Number>1</Number><Text>WHILE HELD</Text></State><Connection><ConfigKey>[mobimixxx],hotcue_gate</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,43f</Size><Text>JOG BEND</Text></Label>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>150f,43f</Size><Text>JOG BEND</Text></Label>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>LIGHT</Text></State><State><Number>1</Number><Text>LIGHT</Text></State><Connection><ConfigKey>[mobimixxx],jog_bend</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>NORMAL</Text></State><State><Number>1</Number><Text>NORMAL</Text></State><Connection><ConfigKey>[mobimixxx],jog_bend</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>STRONG</Text></State><State><Number>1</Number><Text>STRONG</Text></State><Connection><ConfigKey>[mobimixxx],jog_bend</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-          </Children>
-        </WidgetGroup>
-        <WidgetGroup>
-          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
-          <Children>
-            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,43f</Size><Text>LOAD LOCK</Text></Label>
+            <Label><ObjectName>UtilCaption</ObjectName><Size>150f,43f</Size><Text>LOAD LOCK</Text></Label>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>LOCK</Text></State><State><Number>1</Number><Text>LOCK</Text></State><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>UNLOCK</Text></State><State><Number>1</Number><Text>UNLOCK</Text></State><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-          </Children>
-        </WidgetGroup>
-        <WidgetGroup>
-          <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
-          <Children>
-            <Label><ObjectName>UtilCaption</ObjectName><Size>190f,43f</Size><Text>PLAY MODE</Text></Label>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>SINGLE</Text></State><State><Number>1</Number><Text>SINGLE</Text></State><Connection><ConfigKey>[mobimixxx],play_mode</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>CONTINUE</Text></State><State><Number>1</Number><Text>CONTINUE</Text></State><Connection><ConfigKey>[mobimixxx],play_mode</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
           </Children>
         </WidgetGroup>
         <WidgetGroup>
@@ -181,34 +171,34 @@
           <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
           <Children>
             <PushButton>
-              <ObjectName>UtilOff</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates>
+              <ObjectName>UtilOff</ObjectName><Size>0me,56f</Size><NumberStates>1</NumberStates>
               <State><Number>0</Number><Text>NO SETTINGS ON THE STICK</Text></State>
               <Connection><ConfigKey>[mobimixxx],load_my_settings</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
               <Connection><ConfigKey>[mobimixxx],my_settings_state</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
             </PushButton>
             <PushButton>
-              <ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates>
+              <ObjectName>UtilAction</ObjectName><Size>0me,56f</Size><NumberStates>1</NumberStates>
               <State><Number>0</Number><Text>LOAD MY SETTINGS</Text></State>
               <Connection><ConfigKey>[mobimixxx],load_my_settings</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
               <Connection><ConfigKey>[mobimixxx],my_settings_state</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
             </PushButton>
             <PushButton>
-              <ObjectName>UtilDone</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates>
+              <ObjectName>UtilDone</ObjectName><Size>0me,56f</Size><NumberStates>1</NumberStates>
               <State><Number>0</Number><Text>MY SETTINGS LOADED</Text></State>
               <Connection><ConfigKey>[mobimixxx],load_my_settings</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
               <Connection><ConfigKey>[mobimixxx],my_settings_state</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
             </PushButton>
-            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SOUND AND CONTROLLER</Text></State><Connection><ConfigKey>[mobimixxx],show_preferences</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>CHECK FOR UPDATE</Text></State><Connection><ConfigKey>[mobimixxx],check_update</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>FULL SCREEN</Text></State><Connection><ConfigKey>[mobimixxx],toggle_fullscreen</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>EXIT</Text></State><Connection><ConfigKey>[mobimixxx],exit</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-          </Children>
-        </WidgetGroup>
             <PushButton>
-              <ObjectName>UtilAction</ObjectName><Size>0me,64f</Size><NumberStates>1</NumberStates>
+              <ObjectName>UtilAction</ObjectName><Size>0me,56f</Size><NumberStates>1</NumberStates>
               <State><Number>0</Number><Text>SAVE MY SETTINGS</Text></State>
               <Connection><ConfigKey>[mobimixxx],save_my_settings</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
             </PushButton>
+            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,56f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SOUND AND CONTROLLER</Text></State><Connection><ConfigKey>[mobimixxx],show_preferences</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,56f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>CHECK FOR UPDATE</Text></State><Connection><ConfigKey>[mobimixxx],check_update</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,56f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>FULL SCREEN</Text></State><Connection><ConfigKey>[mobimixxx],toggle_fullscreen</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilAction</ObjectName><Size>0me,56f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>EXIT</Text></State><Connection><ConfigKey>[mobimixxx],exit</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+          </Children>
+        </WidgetGroup>
     </Children>
   </WidgetGroup>
 </Template>

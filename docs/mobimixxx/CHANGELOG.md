@@ -1,23 +1,5 @@
 # mobimixxx changes
 
-## v0.10.1
-
-- MEMORY, DELETE and CALL ◀ ▶ under each deck's cue list (CUES), as on a
-  player: MEMORY saves a memory cue where the deck is (or the loop that
-  plays), CALL moves between memory cues with the deck paused, DELETE
-  removes the one the deck is at. They are saved to the stick with the
-  other cues.
-- UTILITY > PLAY MODE: SINGLE stops at the end of a track; CONTINUE (the
-  players' default) loads and plays the next track of the list it came
-  from.
-- GENRE and YEAR categories in browse. Touching the genre on INFO now
-  opens the genre list.
-- S. CUE (Smart Cue) in the top bar: when on, a hot cue you set or play
-  from becomes the cue point, as on the XDJ-AZ. Off at first.
-- UTILITY > VINYL START: in vinyl mode, PLAY speeds the deck up over
-  0.5, 1 or 2 seconds, like a turntable. PLAY again during it stops.
-- UTILITY > LOAD LOCK: UNLOCK lets a track load onto a deck that plays.
-
 ## v0.10.0
 
 Writing to the stick (first part):
@@ -45,6 +27,24 @@ Writing to the stick (first part):
 - Note: sticks that only use the newer OneLibrary database will not
   see these changes on Pioneer players yet; rekordbox-format files are
   updated.
+
+Player features:
+
+- MEMORY, DELETE and CALL ◀ ▶ under each deck's cue list (CUES), as on a
+  player: MEMORY saves a memory cue where the deck is (or the loop that
+  plays), CALL moves between memory cues with the deck paused, DELETE
+  removes the one the deck is at. They are saved to the stick with the
+  other cues.
+- UTILITY > PLAY MODE: SINGLE stops at the end of a track; CONTINUE (the
+  players' default) loads and plays the next track of the list it came
+  from.
+- GENRE and YEAR categories in browse. Touching the genre on INFO now
+  opens the genre list.
+- S. CUE (Smart Cue) in the top bar: when on, a hot cue you set or play
+  from becomes the cue point, as on the XDJ-AZ. Off at first.
+- UTILITY > VINYL START: in vinyl mode, PLAY speeds the deck up over
+  0.5, 1 or 2 seconds, like a turntable. PLAY again during it stops.
+- UTILITY > LOAD LOCK: UNLOCK lets a track load onto a deck that plays.
 
 ## v0.9.1
 
