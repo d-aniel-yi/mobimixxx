@@ -49,6 +49,18 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 - Nothing is written to the USB stick.
 - Tag List and history last for one session and are not saved to the stick.
 
+## After parity: 1.1
+
+Ideas for once the players are matched.
+
+1. **Software eject.** The sticks go into a hub, which has no eject button, so
+   the app needs one: per stick, refused while a track from it plays.
+2. **Smart caching and drive protection.** Guard against pulling the wrong
+   stick, or pulling one before it was ejected. Every track on a deck stays in
+   memory until the next track is played, so a pulled stick is not heard. Keep
+   the moments in which a stick is written as few and as short as possible, so
+   that pulling it mid action cannot spoil it.
+
 ## Publishing a version
 
 1. Raise `res/skins/mobimixxx/version.txt` and describe it in the changelog
