@@ -2253,7 +2253,9 @@ void RekordboxFeature::setUpBrowsing() {
                         m_deckLists.remove(group);
                     }
                 }
-                if (pNewTrack && group != kPreviewGroup) {
+                if (pNewTrack && group != kPreviewGroup &&
+                        !mixxx::StickCache::hasCopy(group, pNewTrack->getLocation())) {
+                    // A deck that reads a copy has read the whole file already
                     const QString location = pNewTrack->getLocation();
                     m_readAheadPool.start([this, location] { readAhead(location, m_stopping); });
                 }
