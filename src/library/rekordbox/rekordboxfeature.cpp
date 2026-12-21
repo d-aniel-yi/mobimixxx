@@ -14,6 +14,7 @@
 #include <QTextCodec>
 #include <QtDebug>
 #include <algorithm>
+#include <QFileInfo>
 #include <cstdint>
 
 #include "control/controlobject.h"
@@ -26,6 +27,8 @@
 #include "library/queryutil.h"
 #include "library/rekordbox/rekordboxconstants.h"
 #include "library/rekordbox/rekordboxcues.h"
+#include "library/rekordbox/rekordboxexport.h"
+#include "library/starrating.h"
 #include "library/rekordbox/rekordboxmysettings.h"
 #include "library/rekordbox/rekordboxphrases.h"
 #include "library/rekordbox/rekordboxpreview.h"
@@ -1630,6 +1633,11 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
     track->setTrackNumber(getFieldVariant(
             index, ColumnCache::COLUMN_PLAYLISTTRACKSTABLE_POSITION)
                                   .toString());
+    // The stars on the stick, as a player shows them
+    const QVariant ratingValue = getFieldVariant(index, ColumnCache::COLUMN_LIBRARYTABLE_RATING);
+    track->setRating(ratingValue.canConvert<StarRating>()
+                    ? ratingValue.value<StarRating>().starCount()
+                    : ratingValue.toInt());
 
     // The following code accounts for timing offsets required to
     // correctly align timing information (cue points, loops, beatgrids)
@@ -2485,6 +2493,8 @@ void RekordboxFeature::exit() {
             saveCues(pTrack);
         }
     }
+    saveTagLists();
+    saveHistory();
     if (m_pStickWriter->isIdle()) {
         emit m_pStickWriter->idle();
     }
@@ -2509,7 +2519,152 @@ void RekordboxFeature::openTrackInfo() {
                 if (pThis) {
                     pThis->informationJump(jump, value);
                 }
+            },
+            [pThis = QPointer<RekordboxFeature>(this)](const TrackPointer& pTrack, int rating) {
+                if (pThis) {
+                    pThis->rate(pTrack, rating);
+                }
             });
+}
+
+QString RekordboxFeature::stickOf(const QString& location) const {
+    if (const auto analysis = mixxx::rekordbox::analysisOf(location)) {
+        const int pioneer = analysis->datPath.indexOf(QStringLiteral("/PIONEER/"));
+        if (pioneer > 0) {
+            return analysis->datPath.left(pioneer);
+        }
+    }
+    if (!m_stickPath.isEmpty() && location.startsWith(m_stickPath + QLatin1Char('/'))) {
+        return m_stickPath;
+    }
+    return {};
+}
+
+void RekordboxFeature::rate(const TrackPointer& pTrack, int rating) {
+    const QString location = pTrack->getLocation();
+    pTrack->setRating(rating);
+    QSqlDatabase database = m_pTrackCollection->database();
+    QSqlQuery query(database);
+    query.prepare(QStringLiteral("UPDATE %1 SET rating=:rating WHERE location=:location")
+                    .arg(kRekordboxLibraryTable));
+    query.bindValue(":rating", rating);
+    query.bindValue(":location", location);
+    if (!query.exec()) {
+        LOG_FAILED_QUERY(query);
+    }
+    query.finish();
+    QSqlQuery idQuery(database);
+    idQuery.prepare(QStringLiteral("SELECT rb_id FROM %1 WHERE location=:location")
+                    .arg(kRekordboxLibraryTable));
+    idQuery.bindValue(":location", location);
+    quint32 trackId = 0;
+    if (idQuery.exec() && idQuery.next()) {
+        trackId = idQuery.value(0).toUInt();
+    }
+    idQuery.finish();
+    m_pRekordboxPlaylistModel->select();
+    const QString stick = stickOf(location);
+    if (stick.isEmpty() || trackId == 0 || !m_pStickWriter->enabled(StickWriter::Item::Rating)) {
+        return;
+    }
+    m_pStickWriter->request(StickWriter::Item::Rating,
+            stick,
+            tr("Rating of %1: %2 of 5 stars.").arg(pTrack->getTitle()).arg(rating),
+            [stick, trackId, rating](StickWriter* pWriter) {
+                const QString path = mixxx::rekordbox::exportPdbPath(stick);
+                QFile file(path);
+                if (!file.open(QIODevice::ReadOnly)) {
+                    return QStringLiteral("Cannot read export.pdb");
+                }
+                QByteArray pdb = file.readAll();
+                file.close();
+                if (const QString error = mixxx::rekordbox::setTrackRating(&pdb, trackId, rating);
+                        !error.isEmpty()) {
+                    return error;
+                }
+                return pWriter->replaceFile(stick, path, pdb);
+            });
+}
+
+void RekordboxFeature::loadTagList(const QString& stickPath) {
+    if (stickPath.isEmpty() || m_savedTagLists.contains(stickPath)) {
+        return;
+    }
+    const QStringList saved = mixxx::rekordbox::readTagList(stickPath);
+    m_savedTagLists.insert(stickPath, saved);
+    for (const auto& location : saved) {
+        if (!m_tagList.contains(location)) {
+            m_tagList.append(location);
+        }
+    }
+    m_tagCount.set(m_tagList.size());
+    m_pRekordboxPlaylistModel->setMarkedTracks(m_tagList, m_history);
+}
+
+void RekordboxFeature::saveTagLists() {
+    if (!m_pStickWriter->enabled(StickWriter::Item::TagList)) {
+        return;
+    }
+    for (auto it = m_savedTagLists.constBegin(); it != m_savedTagLists.constEnd(); ++it) {
+        const QString stick = it.key();
+        QStringList tracks;
+        for (const auto& location : std::as_const(m_tagList)) {
+            if (location.startsWith(stick + QLatin1Char('/'))) {
+                tracks.append(location);
+            }
+        }
+        if (tracks == it.value() || !QFileInfo::exists(stick)) {
+            continue;
+        }
+        m_pStickWriter->request(StickWriter::Item::TagList,
+                stick,
+                tr("TAG LIST: %n track(s).", "", static_cast<int>(tracks.size())),
+                [this, stick, tracks](StickWriter* pWriter) {
+                    const QString error = pWriter->replaceFile(stick,
+                            mixxx::rekordbox::tagListPath(stick),
+                            mixxx::rekordbox::tagListFile(stick, tracks));
+                    if (error.isEmpty()) {
+                        m_savedTagLists.insert(stick, tracks);
+                    }
+                    return error;
+                });
+    }
+}
+
+void RekordboxFeature::saveHistory() {
+    if (!m_pStickWriter->enabled(StickWriter::Item::History)) {
+        return;
+    }
+    // What was played, by stick, in order
+    QHash<QString, QStringList> played;
+    QStringList sticks;
+    for (const auto& location : std::as_const(m_history)) {
+        const QString stick = stickOf(location);
+        if (stick.isEmpty()) {
+            continue;
+        }
+        if (!sticks.contains(stick)) {
+            sticks.append(stick);
+        }
+        played[stick].append(location);
+    }
+    for (const auto& stick : std::as_const(sticks)) {
+        const QStringList tracks = played.value(stick);
+        if (!QFileInfo::exists(stick)) {
+            continue;
+        }
+        const QString path = mixxx::rekordbox::historyPath(stick, m_sessionStart);
+        m_pStickWriter->request(StickWriter::Item::History,
+                stick,
+                tr("HISTORY: %n track(s) played from this stick.",
+                        "",
+                        static_cast<int>(tracks.size())),
+                [stick, path, tracks](StickWriter* pWriter) {
+                    return pWriter->replaceFile(stick,
+                            path,
+                            mixxx::rekordbox::historyFile(stick, path, tracks));
+                });
+    }
 }
 
 void RekordboxFeature::informationJump(TrackInfoPanel::Jump jump, const QVariant& value) {
@@ -2755,6 +2910,16 @@ void RekordboxFeature::toggleTag() {
     }
     const QString location = m_pRekordboxPlaylistModel->getTrackLocation(index);
     if (m_tagList.removeAll(location) == 0) {
+        // Up to 100 tracks from each stick, as on a player
+        const QString stick = stickOf(location);
+        const auto onStick = std::count_if(m_tagList.cbegin(),
+                m_tagList.cend(),
+                [&stick](const QString& tagged) {
+                    return !stick.isEmpty() && tagged.startsWith(stick + QLatin1Char('/'));
+                });
+        if (onStick >= mixxx::rekordbox::kMaxTagListTracks) {
+            return;
+        }
         m_tagList.append(location);
     }
     m_tagCount.set(m_tagList.size());
@@ -2976,6 +3141,7 @@ void RekordboxFeature::activateChild(const QModelIndex& index) {
         qDebug() << "Activate Rekordbox Playlist: " << playlist;
         m_stickPlaylist = playlist;
         m_stickPath = playlist.section(kPLaylistPathDelimiter, 0, 0);
+        loadTagList(m_stickPath);
         // Not through showCategory(), as this is called for every step of the
         // knob and must not take the focus
         m_browseCategory.set(static_cast<int>(Category::Playlist));
@@ -3079,6 +3245,7 @@ void RekordboxFeature::onTracksFound() {
 
     m_stickPlaylist = devicePlaylist;
     m_stickPath = devicePlaylist;
+    loadTagList(m_stickPath);
     showBanks();
     m_browseCategory.set(static_cast<int>(Category::Playlist));
     setListOpen(true);

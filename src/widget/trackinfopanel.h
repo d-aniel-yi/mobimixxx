@@ -5,6 +5,8 @@
 #include <QVariant>
 #include <functional>
 
+#include "track/track_decl.h"
+
 /// mobimixxx: the INFO screen of a player. The details of the track on a
 /// deck; touching the artist, album, genre, BPM or key shows the tracks of the
 /// stick that share it.
@@ -19,10 +21,12 @@ class TrackInfoPanel : public QFrame {
         Key,
     };
     using JumpFunction = std::function<void(Jump, const QVariant&)>;
+    /// Called when the stars of a track are touched, with its new rating
+    using RateFunction = std::function<void(const TrackPointer&, int)>;
 
     /// Over the window of `pSkinWidget`, styled as it is, for deck `deck` from 1
-    static void open(QWidget* pSkinWidget, int deck, JumpFunction jump);
+    static void open(QWidget* pSkinWidget, int deck, JumpFunction jump, RateFunction rate);
 
   private:
-    TrackInfoPanel(QWidget* pSkinWidget, int deck, JumpFunction jump);
+    TrackInfoPanel(QWidget* pSkinWidget, int deck, JumpFunction jump, RateFunction rate);
 };

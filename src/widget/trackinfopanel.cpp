@@ -6,6 +6,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <cmath>
+#include <memory>
 
 #include "mixer/playerinfo.h"
 #include "moc_trackinfopanel.cpp"
@@ -24,12 +25,14 @@ QString orDash(const QString& text) {
 } // namespace
 
 // static
-void TrackInfoPanel::open(QWidget* pSkinWidget, int deck, JumpFunction jump) {
-    auto* pPanel = new TrackInfoPanel(pSkinWidget, deck, std::move(jump));
+void TrackInfoPanel::open(
+        QWidget* pSkinWidget, int deck, JumpFunction jump, RateFunction rate) {
+    auto* pPanel = new TrackInfoPanel(pSkinWidget, deck, std::move(jump), std::move(rate));
     pPanel->show();
 }
 
-TrackInfoPanel::TrackInfoPanel(QWidget* pSkinWidget, int deck, JumpFunction jump)
+TrackInfoPanel::TrackInfoPanel(
+        QWidget* pSkinWidget, int deck, JumpFunction jump, RateFunction rate)
         : QFrame(pSkinWidget, Qt::Popup) {
     QWidget* const pWindow = pSkinWidget->window();
     setAttribute(Qt::WA_DeleteOnClose);
@@ -55,9 +58,9 @@ TrackInfoPanel::TrackInfoPanel(QWidget* pSkinWidget, int deck, JumpFunction jump
                                              : QStringLiteral("TrackInfoDeck"));
         pButton->setFixedSize(112, 48);
         pButton->setFocusPolicy(Qt::NoFocus);
-        connect(pButton, &QPushButton::clicked, this, [this, pSkinWidget, other, jump] {
+        connect(pButton, &QPushButton::clicked, this, [this, pSkinWidget, other, jump, rate] {
             close();
-            open(pSkinWidget, other, jump);
+            open(pSkinWidget, other, jump, rate);
         });
         pBar->addWidget(pButton);
     }
@@ -131,9 +134,40 @@ TrackInfoPanel::TrackInfoPanel(QWidget* pSkinWidget, int deck, JumpFunction jump
             key != mixxx::track::io::key::INVALID ? QVariant(static_cast<int>(key))
                                                   : QVariant());
     add(tr("TIME"), pTrack->getDurationText(mixxx::Duration::Precision::SECONDS));
-    const int rating = pTrack->getRating();
-    add(tr("RATING"),
-            QString(rating, QChar(0x2605)) + QString(5 - rating, QChar(0x2606)));
+    {
+        // Touch a star to rate; the same star again clears the rating
+        constexpr int kStars = 5;
+        auto* pCaptionLabel = new QLabel(tr("RATING"), this);
+        pCaptionLabel->setObjectName(QStringLiteral("TrackInfoField"));
+        const int column = (row % 2) * 2;
+        pGrid->addWidget(pCaptionLabel, row / 2, column);
+        auto* pStars = new QHBoxLayout();
+        pStars->setSpacing(0);
+        auto buttons = std::make_shared<QList<QPushButton*>>();
+        const auto show = [buttons](int rating) {
+            for (int star = 0; star < buttons->size(); ++star) {
+                buttons->at(star)->setText(QChar(star < rating ? 0x2605 : 0x2606));
+            }
+        };
+        for (int star = 1; star <= kStars; ++star) {
+            auto* pButton = new QPushButton(this);
+            pButton->setObjectName(QStringLiteral("TrackInfoStar"));
+            pButton->setFixedSize(48, 48);
+            pButton->setFocusPolicy(Qt::NoFocus);
+            pButton->setEnabled(static_cast<bool>(rate));
+            connect(pButton, &QPushButton::clicked, this, [pTrack, rate, show, star] {
+                const int rating = pTrack->getRating() == star ? 0 : star;
+                show(rating);
+                rate(pTrack, rating);
+            });
+            buttons->append(pButton);
+            pStars->addWidget(pButton);
+        }
+        pStars->addStretch();
+        show(pTrack->getRating());
+        pGrid->addLayout(pStars, row / 2, column + 1);
+        ++row;
+    }
     add(tr("YEAR"), pTrack->getYear());
     add(tr("FILE"),
             QStringLiteral("%1  %2 kbps  %3 kHz")

@@ -47,13 +47,13 @@ class StickWriter : public QObject {
             const QString& what,
             std::function<QString(StickWriter*)> write);
 
-    /// For `write`: backs up, then replaces or creates `filePath` on `stickPath`.
-    /// Returns an error or nothing.
     /// Whether nothing waits to be asked or saved
     bool isIdle() const {
         return !m_asking && m_pending.isEmpty();
     }
 
+    /// For `write`: backs up, then replaces or creates `filePath` on `stickPath`.
+    /// Returns an error or nothing.
     QString replaceFile(const QString& stickPath,
             const QString& filePath,
             const QByteArray& content);

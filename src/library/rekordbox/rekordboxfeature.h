@@ -24,6 +24,8 @@
 
 #pragma once
 
+#include <QDateTime>
+#include <QHash>
 #include <QFuture>
 #include <QFutureWatcher>
 #include <QPointer>
@@ -164,8 +166,18 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     void saveMySettings();
     /// Asks to save the cues of a track that leaves a deck, if they changed
     void saveCues(const TrackPointer& pTrack);
-    /// EXIT: saves what is on the decks, then quits
+    /// EXIT: saves what is on the decks, the tag lists and the history, then quits
     void exit();
+    /// The stars of a track were touched on INFO
+    void rate(const TrackPointer& pTrack, int rating);
+    /// Asks to save the tag list of each stick whose list changed
+    void saveTagLists();
+    /// Asks to save what was played from each stick this session
+    void saveHistory();
+    /// Adds the tag list kept on `stickPath`, once per stick
+    void loadTagList(const QString& stickPath);
+    /// The stick a track of a stick is on, or nothing
+    QString stickOf(const QString& location) const;
     WPlaylistBank* playlistBank();
     /// The playlists in the banks, without the stick they are on
     QString bankEntry(int bank) const;
@@ -231,6 +243,9 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     QString m_stickPlaylist;
     QStringList m_tagList;
     QStringList m_history;
+    // The tag list of each stick as it is on the stick
+    QHash<QString, QStringList> m_savedTagLists;
+    const QDateTime m_sessionStart{QDateTime::currentDateTime()};
     mixxx::track::io::key::ChromaticKey m_masterKey;
     double m_masterBpm;
 
