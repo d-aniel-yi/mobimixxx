@@ -1,5 +1,24 @@
 # mobimixxx changes
 
+## v0.10.0
+
+Writing to the stick (first part):
+
+- Hot cues and memory cues you change are saved to the track's analysis
+  files when the track leaves the deck or when you press EXIT. Cues you
+  did not touch keep their colours and comments exactly.
+- UTILITY > SAVE MY SETTINGS writes the player settings (quantize, auto
+  cue level, beat jump, tempo range and so on) to the stick, the way
+  rekordbox reads them.
+- UTILITY > WRITE TO USB picks what may be written: CUES, HISTORY, MY
+  SETTINGS, RATING, TAG LIST. ASK FIRST (on by default) asks before
+  every save.
+- Before a file is changed for the first time, a copy goes to
+  PIONEER/mobimixxx/backup on the stick. The last 5 sessions are kept.
+- Note: sticks that only use the newer OneLibrary database will not
+  see these changes on Pioneer players yet; rekordbox-format files are
+  updated.
+
 ## v0.9.1
 
 - SHIFT and the browse knob zoom the waveforms the right way round:
