@@ -497,6 +497,7 @@ void CoreServices::createStandaloneControls() {
     add("quantize_beat", 3, true); // 1/8, 1/4, 1/2, 1 beat
     add("show_preview", 1, true);
     add("auto_cue", 1, true);
+    add("play_mode", 1, true); // 0 SINGLE, 1 CONTINUE
     // What may be written to the stick, and whether to ask first
     for (const char* item : {"write_cues", "write_history", "write_mysettings",
                  "write_rating", "write_taglist", "write_ask"}) {

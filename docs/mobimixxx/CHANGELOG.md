@@ -7,6 +7,9 @@
   plays), CALL moves between memory cues with the deck paused, DELETE
   removes the one the deck is at. They are saved to the stick with the
   other cues.
+- UTILITY > PLAY MODE: SINGLE stops at the end of a track; CONTINUE (the
+  players' default) loads and plays the next track of the list it came
+  from.
 
 ## v0.10.0
 

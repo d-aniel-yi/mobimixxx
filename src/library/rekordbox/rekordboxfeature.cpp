@@ -80,6 +80,8 @@ constexpr int kFirstMemoryCueIndex = 16;
 // mobimixxx: lists of this session, stored next to the playlists of the sticks
 constexpr int kTagListId = 1000001;
 constexpr int kHistoryId = 1000002;
+// The list of each deck for CONTINUE, from this id on
+constexpr int kContinueId = 1000010;
 constexpr int kCategoryId = 1000003;
 const QString kArtworkPathColumn = QStringLiteral("artwork_path");
 const QString kPreviewGroup = QStringLiteral("[PreviewDeck1]");
@@ -1835,6 +1837,8 @@ RekordboxFeature::RekordboxFeature(
             false);
     m_pRekordboxPlaylistModel = make_parented<RekordboxPlaylistModel>(
             this, pLibrary->trackCollectionManager(), m_trackSource);
+    m_pContinueModel = make_parented<RekordboxPlaylistModel>(
+            this, pLibrary->trackCollectionManager(), m_trackSource);
 
     setUpBrowsing();
 
@@ -1869,6 +1873,8 @@ RekordboxFeature::RekordboxFeature(
             &RekordboxFeature::onDevicesPolled);
     connect(&m_pollTimer, &QTimer::timeout, this, &RekordboxFeature::pollDevices);
     m_pollTimer.start(kDevicePollMillis);
+    connect(&m_endTimer, &QTimer::timeout, this, &RekordboxFeature::playNextTracks);
+    m_endTimer.start(100);
     // initialize the model
     m_pSidebarModel->setRootItem(TreeItem::newRoot(this));
 }
@@ -2171,6 +2177,21 @@ void RekordboxFeature::setUpBrowsing() {
                     const TrackPointer& pOldTrack) {
                 if (pOldTrack && group.startsWith(QStringLiteral("[Channel"))) {
                     saveCues(pOldTrack);
+                }
+                if (group.startsWith(QStringLiteral("[Channel"))) {
+                    // The list shown when a track is loaded is the one
+                    // CONTINUE follows; a track it loaded keeps that list
+                    const QString loaded = pNewTrack ? pNewTrack->getLocation() : QString();
+                    QStringList shown;
+                    for (int row = 0; row < m_pRekordboxPlaylistModel->rowCount(); ++row) {
+                        shown.append(m_pRekordboxPlaylistModel->getTrackLocation(
+                                m_pRekordboxPlaylistModel->index(row, 0)));
+                    }
+                    if (!loaded.isEmpty() && shown.contains(loaded)) {
+                        m_deckLists.insert(group, shown);
+                    } else if (!m_deckLists.value(group).contains(loaded)) {
+                        m_deckLists.remove(group);
+                    }
                 }
                 if (pNewTrack && group != kPreviewGroup) {
                     const QString location = pNewTrack->getLocation();
@@ -2584,6 +2605,54 @@ void RekordboxFeature::rate(const TrackPointer& pTrack, int rating) {
                 }
                 return pWriter->replaceFile(stick, path, pdb);
             });
+}
+
+void RekordboxFeature::playNextTracks() {
+    constexpr int kDecks = 4;
+    // A track ends when its deck stops at the very end
+    constexpr double kEnd = 0.999;
+    for (int deck = 1; deck <= kDecks; ++deck) {
+        const QString group = QStringLiteral("[Channel%1]").arg(deck);
+        const bool playing = ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0;
+        const bool wasPlaying = m_playingDecks.contains(group);
+        if (playing) {
+            m_playingDecks.insert(group);
+            continue;
+        }
+        m_playingDecks.remove(group);
+        if (!wasPlaying ||
+                ControlObject::get(ConfigKey(QStringLiteral("[mobimixxx]"),
+                        QStringLiteral("play_mode"))) <= 0 ||
+                ControlObject::get(ConfigKey(group, QStringLiteral("playposition"))) < kEnd) {
+            continue;
+        }
+        const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
+        const QStringList list = m_deckLists.value(group);
+        const int row = pTrack ? static_cast<int>(list.indexOf(pTrack->getLocation())) : -1;
+        if (row < 0 || row + 1 >= list.size()) {
+            continue;
+        }
+        // The list as it was, so that the track number is its place in it
+        const int playlistId = kContinueId + deck;
+        storeSessionList(playlistId, QStringLiteral("CONTINUE %1").arg(deck), list);
+        m_pContinueModel->setPlaylistById(playlistId);
+        m_pContinueModel->select();
+        for (int next = 0; next < m_pContinueModel->rowCount(); ++next) {
+            const QModelIndex index = m_pContinueModel->index(next, 0);
+            if (m_pContinueModel->getTrackLocation(index) != list.at(row + 1)) {
+                continue;
+            }
+            const TrackPointer pNext = m_pContinueModel->getTrack(index);
+            if (pNext) {
+#ifdef __STEM__
+                emit loadTrackToPlayer(pNext, group, mixxx::StemChannelSelection(), true);
+#else
+                emit loadTrackToPlayer(pNext, group, true);
+#endif
+            }
+            break;
+        }
+    }
 }
 
 void RekordboxFeature::loadTagList(const QString& stickPath) {

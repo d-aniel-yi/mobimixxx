@@ -178,6 +178,8 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     void loadTagList(const QString& stickPath);
     /// The stick a track of a stick is on, or nothing
     QString stickOf(const QString& location) const;
+    /// CONTINUE: a deck whose track ended plays the next one of its list
+    void playNextTracks();
     WPlaylistBank* playlistBank();
     /// The playlists in the banks, without the stick they are on
     QString bankEntry(int bank) const;
@@ -243,6 +245,12 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     QString m_stickPlaylist;
     QStringList m_tagList;
     QStringList m_history;
+    // CONTINUE: the list each deck's track was loaded from, and which decks
+    // were playing at the last look
+    QHash<QString, QStringList> m_deckLists;
+    QSet<QString> m_playingDecks;
+    QTimer m_endTimer;
+    parented_ptr<RekordboxPlaylistModel> m_pContinueModel;
     // The tag list of each stick as it is on the stick
     QHash<QString, QStringList> m_savedTagLists;
     const QDateTime m_sessionStart{QDateTime::currentDateTime()};
