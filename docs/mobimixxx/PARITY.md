@@ -27,7 +27,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | History | Close | Saved to the stick at EXIT as a playlist file rekordbox can import; players write it into export.pdb |
 | Playlist Bank | Same | Four banks under the playlists. Kept on this computer, not on the stick |
 | INFO for a track | Close | INFO in the top bar. Touch artist, album, genre, BPM or key to see those tracks. Touch the stars to rate; saved to the stick |
-| Search with an on-screen keyboard | Close | The keyboard of Windows |
+| Search with an on-screen keyboard | Same | Comes up when the search box is touched |
 | Streaming, cloud, Wi-Fi, Bluetooth | n/a | |
 
 ## Waveform screen

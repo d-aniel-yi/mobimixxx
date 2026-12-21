@@ -59,7 +59,10 @@ void TouchScroll::noteTouch(QEvent::Type type) {
 
 // static
 bool TouchScroll::touchedLately() {
-    return s_anyTouch || (s_sinceAnyTouch.isValid() && s_sinceAnyTouch.elapsed() < kDoubleTapMillis);
+    // Tests without a touch screen can make every click count as a touch
+    static const bool kTestTouch = qEnvironmentVariableIsSet("MOBIMIXXX_TEST_TOUCH");
+    return kTestTouch || s_anyTouch ||
+            (s_sinceAnyTouch.isValid() && s_sinceAnyTouch.elapsed() < kDoubleTapMillis);
 }
 
 bool TouchScroll::eventFilter(QObject* pObject, QEvent* pEvent) {

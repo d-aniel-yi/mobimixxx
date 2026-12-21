@@ -38,6 +38,8 @@ Player features:
   other cues.
 - UTILITY > PLAY MODE: SINGLE (the XDJ-AZ default) stops at the end of a
   track; CONTINUE loads and plays the next track of the list it came from.
+- Touching the search box brings up an on-screen keyboard, as on a
+  player (a mouse or a real keyboard works as before).
 - GENRE and YEAR categories in browse. Touching the genre on INFO now
   opens the genre list.
 - S. CUE (Smart Cue) in the top bar: when on, a hot cue you set or play

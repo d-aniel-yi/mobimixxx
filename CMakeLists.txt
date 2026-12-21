@@ -1866,6 +1866,7 @@ add_library(
   src/widget/wplaybutton.cpp
   src/widget/wpushbutton.cpp
   src/widget/touchscroll.cpp
+  src/widget/touchkeyboard.cpp
   src/widget/choicepanel.cpp
   src/widget/trackinfopanel.cpp
   src/widget/wplaylistbank.cpp

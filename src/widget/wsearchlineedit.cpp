@@ -12,6 +12,8 @@
 #include <QToolButton>
 
 #include "moc_wsearchlineedit.cpp"
+#include "widget/touchkeyboard.h"
+#include "widget/touchscroll.h"
 #include "preferences/configobject.h"
 #include "skin/legacy/skincontext.h"
 #include "util/assert.h"
@@ -112,6 +114,8 @@ WSearchLineEdit::WSearchLineEdit(QWidget* pParent, UserSettingsPointer pConfig)
     // keyPressEvent() for catching all keypress events sent to the line edit,
     // while eventFilter() catches those sent to the popup.
     view()->installEventFilter(this);
+    // mobimixxx: a finger on the search box brings up the on-screen keyboard
+    lineEdit()->installEventFilter(this);
 
     m_clearButton->setCursor(Qt::ArrowCursor);
     m_clearButton->setObjectName(QStringLiteral("SearchClearButton"));
@@ -328,6 +332,12 @@ QString WSearchLineEdit::getSearchText() const {
 }
 
 bool WSearchLineEdit::eventFilter(QObject* obj, QEvent* event) {
+    if (obj == lineEdit()) {
+        if (event->type() == QEvent::MouseButtonPress && TouchScroll::touchedLately()) {
+            TouchKeyboard::showFor(lineEdit());
+        }
+        return QComboBox::eventFilter(obj, event);
+    }
     if (event->type() == QEvent::KeyPress) {
         QKeyEvent* keyEvent = static_cast<QKeyEvent*>(event);
         const int key = keyEvent->key();
