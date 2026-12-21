@@ -63,7 +63,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | MY SETTINGS LOAD | Same | |
 | MY SETTINGS SAVE | Same | On UTILITY |
 | Tempo range, master tempo, quantize | Same | |
-| Vinyl speed adjust | Close | Brake time. No start time, and not for a touch of the platter |
+| Vinyl speed adjust | Close | VINYL START and VINYL BRAKE times on UTILITY. Not for a touch of the platter |
 | Quantize beat value | Same | 1/8 to 1. With SYNC on, jumps stay on the beat |
 | Beat jump beat value | Same | 1/2 to 64, 16 at first |
 | Hot cue auto load | Close | Always on |

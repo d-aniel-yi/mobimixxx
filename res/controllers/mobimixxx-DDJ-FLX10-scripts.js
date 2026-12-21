@@ -336,9 +336,35 @@ const endBrake = function(deck, stop) {
 const playPause = function(deck) {
     const group = grp(deck);
     const s = state[deck];
-    // Pressed again while it slows down: play on
-    if (endBrake(deck, false)) { return; }
+    // Pressed again while it slows down: play on. While it speeds up: stop.
+    if (s.brake) {
+        const starting = s.starting;
+        s.starting = false;
+        endBrake(deck, starting);
+        return;
+    }
     const steps = MobiFLX10.config.brakeSeconds;
+    const startSeconds = steps[clamp(Math.round(get("[mobimixxx]", "vinyl_start")), 0, steps.length - 1)];
+    if (!get(group, "play") && s.vinyl && startSeconds && !engine.isScratching(deck)) {
+        // Vinyl start: the deck speeds up to its tempo, as a turntable does
+        const to = get(group, "rate_ratio") * (get(group, "reverse") ? -1 : 1);
+        const begin = Date.now();
+        set(group, "scratch2", 0);
+        set(group, "scratch2_enable", 1);
+        set(group, "play", 1);
+        s.starting = true;
+        s.brake = engine.beginTimer(20, () => {
+            const done = (Date.now() - begin) / 1000 / startSeconds;
+            if (done >= 1 || !get(group, "play")) {
+                s.starting = false;
+                endBrake(deck, false);
+            } else {
+                set(group, "scratch2", to * done);
+            }
+        });
+        s.playLight();
+        return;
+    }
     const seconds = steps[clamp(Math.round(get("[mobimixxx]", "vinyl_brake")), 0, steps.length - 1)];
     if (!get(group, "play") || !s.vinyl || !seconds || engine.isScratching(deck)) {
         toggle(group, "play");

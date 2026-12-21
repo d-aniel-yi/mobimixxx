@@ -507,6 +507,7 @@ void CoreServices::createStandaloneControls() {
     add("auto_cue_level", 0, true); // Memory Cue, Hot Cue, -78 to -36 dB
     add("jog_bend", 1, true);
     add("vinyl_brake", 0, true);
+    add("vinyl_start", 0, true);
     add("my_settings_auto", 0, true);
     // LOAD LOCK: no loading onto a deck that plays. Kept in the setting the
     // library reads.

@@ -14,6 +14,8 @@
   opens the genre list.
 - S. CUE (Smart Cue) in the top bar: when on, a hot cue you set or play
   from becomes the cue point, as on the XDJ-AZ. Off at first.
+- UTILITY > VINYL START: in vinyl mode, PLAY speeds the deck up over
+  0.5, 1 or 2 seconds, like a turntable. PLAY again during it stops.
 - UTILITY > LOAD LOCK: UNLOCK lets a track load onto a deck that plays.
 
 ## v0.10.0
