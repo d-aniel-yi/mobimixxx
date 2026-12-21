@@ -39,6 +39,14 @@ jobs:
           BUILDENV_BASEPATH: C:\buildenv
           BUILDENV_RELEASE: "TRUE"
 
+      # The Windows libraries are a big download from downloads.mixxx.org,
+      # which is sometimes slow; keep them between builds
+      - name: Keep the build environment
+        uses: actions/cache@v4
+        with:
+          path: C:\buildenv
+          key: buildenv-${{ hashFiles('tools/windows_buildenv.bat') }}
+
       - name: Configure
         run: >-
           cmake -S . -B build
