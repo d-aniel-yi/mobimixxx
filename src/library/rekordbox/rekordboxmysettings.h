@@ -1,6 +1,9 @@
 #pragma once
 
+#include <QByteArray>
+#include <QList>
 #include <QString>
+#include <utility>
 #include <optional>
 
 /// mobimixxx: the player settings ("My Settings") that rekordbox saves on a
@@ -26,6 +29,11 @@ struct MySettings {
 /// Returns nothing if the stick has no readable settings. Files with a wrong
 /// checksum and values out of range are left out.
 std::optional<MySettings> readMySettings(const QString& devicePath);
+
+/// The files to write to save `settings` on the stick, with what is not set
+/// kept as it is in the files there, or as rekordbox would write it
+QList<std::pair<QString, QByteArray>> mySettingsFiles(
+        const QString& devicePath, const MySettings& settings);
 
 } // namespace rekordbox
 } // namespace mixxx

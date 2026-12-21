@@ -1749,6 +1749,9 @@ RekordboxFeature::RekordboxFeature(
                   QStringLiteral("[mobimixxx]"), QStringLiteral("late_reads"))),
           m_trackInfo(ConfigKey(
                   QStringLiteral("[mobimixxx]"), QStringLiteral("track_info"))),
+          m_saveMySettings(ConfigKey(
+                  QStringLiteral("[mobimixxx]"), QStringLiteral("save_my_settings"))),
+          m_pStickWriter(new StickWriter(pConfig, this)),
           m_fontSize(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("font_size")),
                   true,
                   false,
@@ -1870,6 +1873,7 @@ void RekordboxFeature::bindLibraryWidget(WLibrary* pLibraryWidget,
         KeyboardEventFilter* keyboard) {
     Q_UNUSED(keyboard);
     m_pLibraryWidget = pLibraryWidget;
+    m_pStickWriter->setSkinWidget(pLibraryWidget);
     parented_ptr<WLibraryTextBrowser> pEdit = make_parented<WLibraryTextBrowser>(pLibraryWidget);
     pEdit->setHtml(formatRootViewHtml());
     pEdit->setOpenLinks(false);
@@ -2106,6 +2110,11 @@ void RekordboxFeature::setUpBrowsing() {
             &ControlObject::valueChanged,
             this,
             &RekordboxFeature::openCategory);
+    connect(&m_saveMySettings, &ControlObject::valueChanged, this, [this](double value) {
+        if (value > 0) {
+            saveMySettings();
+        }
+    });
     connect(&m_trackInfo, &ControlObject::valueChanged, this, [this](double value) {
         if (value > 0) {
             openTrackInfo();
@@ -2341,6 +2350,40 @@ void RekordboxFeature::touchBank(int bank) {
         m_pConfig->setValue(bankKey(bank), m_stickPlaylist.mid(m_stickPath.size()));
         showBanks();
     }
+}
+
+void RekordboxFeature::saveMySettings() {
+    // As the players would start: from deck 1, and what all decks share
+    const QString deck = QStringLiteral("[Channel1]");
+    const auto get = [](const QString& group, const char* item) {
+        return ControlObject::get(ConfigKey(group, QString::fromLatin1(item)));
+    };
+    const QString mobimixxx = QStringLiteral("[mobimixxx]");
+    mixxx::rekordbox::MySettings settings;
+    settings.quantize = get(deck, "quantize") > 0;
+    settings.quantizeBeat = static_cast<int>(get(mobimixxx, "quantize_beat"));
+    settings.autoCue = get(mobimixxx, "auto_cue") > 0;
+    settings.autoCueLevel = static_cast<int>(get(mobimixxx, "auto_cue_level"));
+    settings.masterTempo = get(deck, "keylock") > 0;
+    settings.tempoRange = get(deck, "rateRange");
+    settings.beatJumpBeats = get(deck, "beatjump_size");
+    settings.timeRemain = get(QStringLiteral("[Controls]"), "ShowDurationRemaining") > 0;
+    settings.vinylMode = m_jogMode.get() > 0;
+    const QString stick = m_stickPath;
+    m_pStickWriter->request(StickWriter::Item::MySettings,
+            stick,
+            tr("MY SETTINGS: quantize, beat jump, master tempo, tempo range, time "
+               "and Auto Cue, for the players."),
+            [stick, settings](StickWriter* pWriter) {
+                for (const auto& [path, content] :
+                        mixxx::rekordbox::mySettingsFiles(stick, settings)) {
+                    if (const QString error = pWriter->replaceFile(stick, path, content);
+                            !error.isEmpty()) {
+                        return error;
+                    }
+                }
+                return QString();
+            });
 }
 
 void RekordboxFeature::openTrackInfo() {

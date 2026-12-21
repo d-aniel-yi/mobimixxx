@@ -44,6 +44,7 @@
 #include "library/treeitemmodel.h"
 #include "proto/keys.pb.h"
 #include "util/parented_ptr.h"
+#include "library/rekordbox/stickwriter.h"
 #include "widget/trackinfopanel.h"
 
 class TrackCollectionManager;
@@ -160,6 +161,7 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     /// Information Jump: the tracks of the stick that share this with a track
     void informationJump(TrackInfoPanel::Jump jump, const QVariant& value);
     void openTrackInfo();
+    void saveMySettings();
     WPlaylistBank* playlistBank();
     /// The playlists in the banks, without the stick they are on
     QString bankEntry(int bank) const;
@@ -200,6 +202,8 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     ControlObject m_browseListOpen;
     ControlObject m_lateReads;
     ControlPushButton m_trackInfo;
+    ControlPushButton m_saveMySettings;
+    StickWriter* m_pStickWriter;
     // Reads the files of loaded tracks ahead, see readAhead()
     QThreadPool m_readAheadPool;
     std::atomic<bool> m_stopping{false};

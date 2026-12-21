@@ -1521,6 +1521,7 @@ add_library(
   src/library/recording/dlgrecording.ui
   src/library/recording/recordingfeature.cpp
   src/library/rekordbox/rekordboxfeature.cpp
+  src/library/rekordbox/stickwriter.cpp
   src/library/rekordbox/rekordboxmysettings.cpp
   src/library/rekordbox/rekordboxphrases.cpp
   src/library/rekordbox/rekordboxpreview.cpp

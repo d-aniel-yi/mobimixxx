@@ -497,6 +497,11 @@ void CoreServices::createStandaloneControls() {
     add("quantize_beat", 3, true); // 1/8, 1/4, 1/2, 1 beat
     add("show_preview", 1, true);
     add("auto_cue", 1, true);
+    // What may be written to the stick, and whether to ask first
+    for (const char* item : {"write_cues", "write_history", "write_mysettings",
+                 "write_rating", "write_taglist", "write_ask"}) {
+        add(item, 1, true);
+    }
     add("auto_cue_level", 0, true); // Memory Cue, Hot Cue, -78 to -36 dB
     add("jog_bend", 1, true);
     add("vinyl_brake", 0, true);
