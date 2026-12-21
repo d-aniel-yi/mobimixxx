@@ -25,6 +25,8 @@
             <PushButton><ObjectName>BarButton</ObjectName><Size>44f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>M</Text></State><State><Number>1</Number><Text>M</Text></State><Connection><ConfigKey>[mobimixxx],font_size</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>BarButton</ObjectName><Size>44f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>L</Text></State><State><Number>1</Number><Text>L</Text></State><Connection><ConfigKey>[mobimixxx],font_size</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <WidgetGroup><Size>10f,0min</Size></WidgetGroup>
+            <PushButton><ObjectName>BarAction</ObjectName><Size>110f,44f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>&#9167; USB</Text></State><Connection><ConfigKey>[mobimixxx],eject_usb</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <WidgetGroup><Size>6f,0min</Size></WidgetGroup>
             <PushButton><ObjectName>BarAction</ObjectName><Size>130f,44f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>TAG TRACK</Text></State><Connection><ConfigKey>[mobimixxx],tag_track</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
           </Children>
         </WidgetGroup>

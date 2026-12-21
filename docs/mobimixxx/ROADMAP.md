@@ -63,8 +63,7 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 
 Ideas for once the players are matched.
 
-1. **Software eject.** The sticks go into a hub, which has no eject button, so
-   the app needs one: per stick, refused while a track from it plays.
+1. **Software eject.** Done in 0.11.0: ⏏ USB in the browse bar.
 2. **Smart caching and drive protection.** Guard against pulling the wrong
    stick, or pulling one before it was ejected. Every track on a deck stays in
    memory until the next track is played, so a pulled stick is not heard. Keep

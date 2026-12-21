@@ -54,6 +54,9 @@ class StickWriter : public QObject {
 
     /// For `write`: backs up, then replaces or creates `filePath` on `stickPath`.
     /// Returns an error or nothing.
+    /// A short notice at the bottom of the screen
+    void notify(const QString& text, bool error);
+
     QString replaceFile(const QString& stickPath,
             const QString& filePath,
             const QByteArray& content);
@@ -72,7 +75,6 @@ class StickWriter : public QObject {
 
     void showNext();
     void run(const Request& request);
-    void notify(const QString& text, bool error);
     QString backup(const QString& stickPath, const QString& filePath);
 
     const UserSettingsPointer m_pConfig;

@@ -1708,6 +1708,7 @@ add_library(
   src/track/trackrecord.cpp
   src/track/trackref.cpp
   src/util/autofilereloader.cpp
+  src/util/ejectdrive.cpp
   src/util/battery/battery.cpp
   src/util/cache.cpp
   src/util/clipboard.cpp

@@ -28,6 +28,8 @@
 #include "library/rekordbox/rekordboxconstants.h"
 #include "library/rekordbox/rekordboxcues.h"
 #include "library/rekordbox/rekordboxexport.h"
+#include "widget/choicepanel.h"
+#include "util/ejectdrive.h"
 #include "library/starrating.h"
 #include "library/rekordbox/rekordboxmysettings.h"
 #include "library/rekordbox/rekordboxphrases.h"
@@ -1792,6 +1794,7 @@ RekordboxFeature::RekordboxFeature(
           m_saveMySettings(ConfigKey(
                   QStringLiteral("[mobimixxx]"), QStringLiteral("save_my_settings"))),
           m_exit(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("exit"))),
+          m_ejectUsb(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("eject_usb"))),
           m_pStickWriter(new StickWriter(pConfig, this)),
           m_fontSize(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("font_size")),
                   true,
@@ -2169,6 +2172,23 @@ void RekordboxFeature::setUpBrowsing() {
         if (value > 0) {
             saveMySettings();
         }
+    });
+    connect(&m_ejectUsb, &ControlObject::valueChanged, this, [this](double value) {
+        if (value > 0) {
+            openEject();
+        }
+    });
+    connect(&m_ejectWatcher, &QFutureWatcher<QString>::finished, this, [this] {
+        const QString error = m_ejectWatcher.result();
+        const QString name = QDir(m_ejectingStick).dirName();
+        m_pStickWriter->notify(error.isEmpty()
+                        ? tr("%1 can be pulled out now").arg(name)
+                        : tr("%1 was not ejected: %2").arg(name, error),
+                !error.isEmpty());
+        m_ejectingStick.clear();
+        // Notice it is gone at once
+        m_quietPolls = kPollsWithStick;
+        pollDevices();
     });
     connect(&m_trackInfo, &ControlObject::valueChanged, this, [this](double value) {
         if (value > 0) {
@@ -2682,6 +2702,92 @@ void RekordboxFeature::playNextTracks() {
     }
 }
 
+void RekordboxFeature::openEject() {
+    if (!m_pLibraryWidget || !m_ejectingStick.isEmpty()) {
+        return;
+    }
+    const QStringList sticks = m_knownDevicePaths;
+    if (sticks.isEmpty()) {
+        m_pStickWriter->notify(tr("No USB stick to eject"), false);
+        return;
+    }
+    QList<ChoicePanel::Choice> choices;
+    for (const auto& stick : sticks) {
+        choices.append({QDir(stick).dirName(), stick == m_stickPath, false});
+    }
+    const QRect touched(m_pLibraryWidget->width() - 1, 0, 1, 1);
+    ChoicePanel::open(m_pLibraryWidget,
+            touched,
+            tr("EJECT USB"),
+            choices,
+            1,
+            [pThis = QPointer<RekordboxFeature>(this), sticks](int chosen) {
+                if (pThis && chosen >= 0 && chosen < sticks.size()) {
+                    pThis->ejectStick(sticks.at(chosen));
+                }
+            });
+}
+
+void RekordboxFeature::ejectStick(const QString& stickPath) {
+    constexpr int kDecks = 4;
+    const auto onStick = [&stickPath](const TrackPointer& pTrack) {
+        return pTrack && pTrack->getLocation().startsWith(stickPath + QLatin1Char('/'));
+    };
+    // A track that plays from it would stop
+    for (int deck = 1; deck <= kDecks; ++deck) {
+        const QString group = QStringLiteral("[Channel%1]").arg(deck);
+        if (onStick(PlayerInfo::instance().getTrackInfo(group)) &&
+                ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0) {
+            m_pStickWriter->notify(
+                    tr("Deck %1 plays from %2. Stop it first.")
+                            .arg(deck)
+                            .arg(QDir(stickPath).dirName()),
+                    true);
+            return;
+        }
+    }
+    m_ejectingStick = stickPath;
+    // What belongs on the stick first
+    for (int deck = 1; deck <= kDecks; ++deck) {
+        const TrackPointer pTrack =
+                PlayerInfo::instance().getTrackInfo(QStringLiteral("[Channel%1]").arg(deck));
+        if (onStick(pTrack)) {
+            saveCues(pTrack);
+        }
+    }
+    saveTagLists(stickPath);
+    saveHistory(stickPath);
+    const auto finish = [this, stickPath, onStick] {
+        // Nothing may read from it any more
+        stopPreview();
+        for (const QString& group : {QStringLiteral("[Channel1]"),
+                     QStringLiteral("[Channel2]"),
+                     QStringLiteral("[Channel3]"),
+                     QStringLiteral("[Channel4]"),
+                     kPreviewGroup}) {
+            if (onStick(PlayerInfo::instance().getTrackInfo(group))) {
+                ControlObject::set(ConfigKey(group, QStringLiteral("play")), 0);
+                ControlObject::set(ConfigKey(group, QStringLiteral("eject")), 1);
+                ControlObject::set(ConfigKey(group, QStringLiteral("eject")), 0);
+            }
+        }
+        // Give the decks a moment to let go of their files
+        constexpr int kLetGoMillis = 500;
+        QTimer::singleShot(kLetGoMillis, this, [this, stickPath] {
+            m_ejectWatcher.setFuture(QtConcurrent::run(mixxx::ejectDrive, stickPath));
+        });
+    };
+    if (m_pStickWriter->isIdle()) {
+        finish();
+        return;
+    }
+    auto pConnection = std::make_shared<QMetaObject::Connection>();
+    *pConnection = connect(m_pStickWriter, &StickWriter::idle, this, [pConnection, finish] {
+        QObject::disconnect(*pConnection);
+        finish();
+    });
+}
+
 void RekordboxFeature::loadTagList(const QString& stickPath) {
     if (stickPath.isEmpty() || m_savedTagLists.contains(stickPath)) {
         return;
@@ -2697,12 +2803,15 @@ void RekordboxFeature::loadTagList(const QString& stickPath) {
     m_pRekordboxPlaylistModel->setMarkedTracks(m_tagList, m_history);
 }
 
-void RekordboxFeature::saveTagLists() {
+void RekordboxFeature::saveTagLists(const QString& onlyStick) {
     if (!m_pStickWriter->enabled(StickWriter::Item::TagList)) {
         return;
     }
     for (auto it = m_savedTagLists.constBegin(); it != m_savedTagLists.constEnd(); ++it) {
         const QString stick = it.key();
+        if (!onlyStick.isEmpty() && stick != onlyStick) {
+            continue;
+        }
         QStringList tracks;
         for (const auto& location : std::as_const(m_tagList)) {
             if (location.startsWith(stick + QLatin1Char('/'))) {
@@ -2727,7 +2836,7 @@ void RekordboxFeature::saveTagLists() {
     }
 }
 
-void RekordboxFeature::saveHistory() {
+void RekordboxFeature::saveHistory(const QString& onlyStick) {
     if (!m_pStickWriter->enabled(StickWriter::Item::History)) {
         return;
     }
@@ -2745,6 +2854,9 @@ void RekordboxFeature::saveHistory() {
         played[stick].append(location);
     }
     for (const auto& stick : std::as_const(sticks)) {
+        if (!onlyStick.isEmpty() && stick != onlyStick) {
+            continue;
+        }
         const QStringList tracks = played.value(stick);
         if (!QFileInfo::exists(stick)) {
             continue;

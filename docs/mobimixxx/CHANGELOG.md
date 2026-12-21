@@ -1,5 +1,12 @@
 # mobimixxx changes
 
+## v0.11.0
+
+- ⏏ USB in the browse bar ejects a stick, as there is no eject button on a
+  hub: it saves what belongs on the stick (cues, tag list, history, with
+  the usual question), takes its tracks off the decks and makes it safe to
+  pull out. It is refused while a deck plays from that stick.
+
 ## v0.10.0
 
 Writing to the stick (first part):

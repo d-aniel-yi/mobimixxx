@@ -172,10 +172,17 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     void exit();
     /// The stars of a track were touched on INFO
     void rate(const TrackPointer& pTrack, int rating);
-    /// Asks to save the tag list of each stick whose list changed
-    void saveTagLists();
-    /// Asks to save what was played from each stick this session
-    void saveHistory();
+    /// Asks to save the tag list of each stick whose list changed, or of
+    /// `onlyStick`
+    void saveTagLists(const QString& onlyStick = QString());
+    /// Asks to save what was played from each stick this session, or from
+    /// `onlyStick`
+    void saveHistory(const QString& onlyStick = QString());
+    /// EJECT USB: the sticks to choose from
+    void openEject();
+    /// Saves what belongs on `stickPath`, takes its tracks off the decks and
+    /// makes it safe to pull out
+    void ejectStick(const QString& stickPath);
     /// Adds the tag list kept on `stickPath`, once per stick
     void loadTagList(const QString& stickPath);
     /// The stick a track of a stick is on, or nothing
@@ -224,7 +231,10 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     ControlPushButton m_trackInfo;
     ControlPushButton m_saveMySettings;
     ControlPushButton m_exit;
+    ControlPushButton m_ejectUsb;
     bool m_exiting{false};
+    QFutureWatcher<QString> m_ejectWatcher;
+    QString m_ejectingStick;
     StickWriter* m_pStickWriter;
     // Reads the files of loaded tracks ahead, see readAhead()
     QThreadPool m_readAheadPool;
