@@ -36,9 +36,13 @@
 #include "widget/wbasewidget.h"
 #include "widget/wbattery.h"
 #include "widget/wbeatspinbox.h"
+#include "widget/wbrowsecategories.h"
+#include "widget/wbrowselist.h"
 #include "widget/wcombobox.h"
 #include "widget/wcoverart.h"
 #include "widget/wcuebutton.h"
+#include "widget/wcuelist.h"
+#include "widget/wdeckinfo.h"
 #include "widget/wdisplay.h"
 #include "widget/weffectbuttonparametername.h"
 #include "widget/weffectchain.h"
@@ -51,6 +55,7 @@
 #include "widget/weffectparameterknobcomposed.h"
 #include "widget/weffectpushbutton.h"
 #include "widget/weffectselector.h"
+#include "widget/wfxinfo.h"
 #include "widget/whotcuebutton.h"
 #include "widget/wkey.h"
 #include "widget/wknob.h"
@@ -63,15 +68,11 @@
 #include "widget/wnumberpos.h"
 #include "widget/wnumberrate.h"
 #include "widget/woverview.h"
-#include "widget/wbrowsecategories.h"
-#include "widget/wbrowselist.h"
-#include "widget/wcuelist.h"
-#include "widget/wdeckinfo.h"
-#include "widget/wfxinfo.h"
 #include "widget/wphasemeter.h"
 #include "widget/wphrasebar.h"
 #include "widget/wpixmapstore.h"
 #include "widget/wplaybutton.h"
+#include "widget/wplaylistbank.h"
 #include "widget/wpushbutton.h"
 #include "widget/wraterange.h"
 #include "widget/wrecordingduration.h"
@@ -585,6 +586,8 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
         result = wrapWidget(parseBrowseList(node));
     } else if (nodeName == "BrowseCategories") {
         result = wrapWidget(parseBrowseCategories(node));
+    } else if (nodeName == "PlaylistBank") {
+        result = wrapWidget(parsePlaylistBank(node));
     } else if (nodeName == "CueList") {
         result = wrapWidget(parseCueList(node));
     } else if (nodeName == "PhraseBar") {
@@ -1344,6 +1347,12 @@ QWidget* LegacySkinParser::parseBrowseCategories(const QDomElement& node) {
     auto* pCategories = new WBrowseCategories(m_pParent);
     commonWidgetSetup(node, pCategories);
     return pCategories;
+}
+
+QWidget* LegacySkinParser::parsePlaylistBank(const QDomElement& node) {
+    auto* pBank = new WPlaylistBank(m_pParent);
+    commonWidgetSetup(node, pBank);
+    return pBank;
 }
 
 QWidget* LegacySkinParser::parseCueList(const QDomElement& node) {

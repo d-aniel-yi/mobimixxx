@@ -44,12 +44,14 @@
 #include "library/treeitemmodel.h"
 #include "proto/keys.pb.h"
 #include "util/parented_ptr.h"
+#include "widget/trackinfopanel.h"
 
 class TrackCollectionManager;
 class BaseExternalPlaylistModel;
 
 class ControlProxy;
 class WBrowseList;
+class WPlaylistBank;
 class WLibrary;
 
 class RekordboxPlaylistModel : public BaseExternalPlaylistModel {
@@ -155,6 +157,14 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     void startPreview(const QModelIndex& index, double fraction);
     void stopPreview();
     void applyFontSize();
+    /// Information Jump: the tracks of the stick that share this with a track
+    void informationJump(TrackInfoPanel::Jump jump, const QVariant& value);
+    void openTrackInfo();
+    WPlaylistBank* playlistBank();
+    /// The playlists in the banks, without the stick they are on
+    QString bankEntry(int bank) const;
+    void showBanks();
+    void touchBank(int bank);
     void setUpBrowsing();
     void showCategory();
     void toggleTag();
@@ -189,6 +199,7 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     ControlPushButton m_browseBack;
     ControlObject m_browseListOpen;
     ControlObject m_lateReads;
+    ControlPushButton m_trackInfo;
     // Reads the files of loaded tracks ahead, see readAhead()
     QThreadPool m_readAheadPool;
     std::atomic<bool> m_stopping{false};
@@ -196,6 +207,7 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     ControlObject m_fontSize;
     std::unique_ptr<ControlProxy> m_pFocusedWidget;
     QPointer<WBrowseList> m_pBrowseList;
+    QPointer<WPlaylistBank> m_pPlaylistBank;
     QTimer m_previewTimer;
     QString m_previewLocation;
     double m_previewFraction{0};

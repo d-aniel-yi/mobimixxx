@@ -39,7 +39,7 @@
               <WidgetGroup>
                 <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
                 <Connection><ConfigKey>[mobimixxx],browse_category</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
-                <Children><LibrarySidebar/></Children>
+                <Children><LibrarySidebar/><PlaylistBank><ObjectName>PlaylistBank</ObjectName><Size>0me,104f</Size></PlaylistBank></Children>
               </WidgetGroup>
               <WidgetGroup>
                 <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
