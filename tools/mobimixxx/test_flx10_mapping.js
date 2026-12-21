@@ -13,7 +13,9 @@ const lights = new Map();
 const used = new Set();
 let timers = [];
 const id = (group, key) => `${group},${key}`;
-const defaults = key => /hotcue_\d+_position/.test(key) ? -1 : (["rate_ratio", "jog_mode", "jog_bend"].includes(key) ? 1 : 0);
+// As the app starts: controls that are 1 at first
+const ONE_AT_FIRST = ["rate_ratio", "jog_mode", "jog_bend", "hotcue_color", "fader_curve"];
+const defaults = key => /hotcue_\d+_position/.test(key) ? -1 : (ONE_AT_FIRST.includes(key) ? 1 : 0);
 
 const engine = {
     getValue: (g, k) => { used.add(id(g, k)); return values.has(id(g, k)) ? values.get(id(g, k)) : defaults(k); },
@@ -213,6 +215,11 @@ test("loop lights blink while looping", () => {
 test("hot cue pads show the cue colour", () => {
     engine.setValue("[Channel1]", "hotcue_3_color", 0xFF0000);
     engine.setValue("[Channel1]", "hotcue_3_status", 1);
+    assert.strictEqual(lights.get((0x97 << 8) | 2), 41);
+    // HOT CUE COLOR off: green cues, as a player
+    engine.setValue("[mobimixxx]", "hotcue_color", 0);
+    assert.strictEqual(lights.get((0x97 << 8) | 2), 21);
+    engine.setValue("[mobimixxx]", "hotcue_color", 1);
     assert.strictEqual(lights.get((0x97 << 8) | 2), 41);
     assert.strictEqual(M.padColor(0x0000FF), 1);
     assert.strictEqual(M.padColor(0x00FF00), 21);
