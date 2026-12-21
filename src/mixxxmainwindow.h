@@ -9,6 +9,7 @@
 #include "soundio/sounddevicestatus.h"
 #include "track/track_decl.h"
 #include "util/parented_ptr.h"
+class ControlProxy;
 
 class ControlObject;
 class DlgDeveloperTools;
@@ -54,6 +55,8 @@ class MixxxMainWindow : public QMainWindow {
     void createMenuBar();
     void createTouchControls();
     void createWaveformControls();
+    /// mobimixxx: CROSSFADER CURVE on UTILITY
+    void applyCrossfaderCurve();
     void connectMenuBar();
     void setInhibitScreensaver(mixxx::preferences::ScreenSaver inhibit);
     mixxx::preferences::ScreenSaver getInhibitScreensaver();
@@ -167,4 +170,5 @@ class MixxxMainWindow : public QMainWindow {
     mixxx::preferences::ScreenSaver m_inhibitScreensaver;
 
     QSet<ControlObject*> m_skinCreatedControls;
+    parented_ptr<ControlProxy> m_pXfaderCurve;
 };

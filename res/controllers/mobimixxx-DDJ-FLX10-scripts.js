@@ -667,7 +667,13 @@ const setUpDeck = function(deck) {
     // Closed until the controller has said where the fader is. Mixxx starts with
     // an open one, which is loud if the real fader is down.
     set(group, "volume", 0);
-    bindFader(n, 0x13, group, "volume");
+    // CH FADER CURVE on UTILITY: 1 rises late, 2 evenly, 3 at once, as on a DJM
+    onFader(n, 0x13, value => {
+        const curve = Math.round(get("[mobimixxx]", "fader_curve"));
+        const shaped = curve === 0 ? value * value
+            : curve === 2 ? 1 - Math.pow(1 - value, 3) : value;
+        engine.setParameter(group, "volume", shaped);
+    });
     onPress(n, 0x54, () => toggle(group, "pfl"));
     onPress(n, 0x39, () => pulse(group, "tempo_tap"));
     watch(group, "pfl", value => light(n, [0x54, 0x39], value));

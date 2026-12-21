@@ -50,13 +50,16 @@ bool TestMidiController::poll() {
 
 void TestMidiController::handle(const QString& line) {
     const QStringList words = line.split(QChar(' '), Qt::SkipEmptyParts);
-    if (words.size() == 2 && words.at(0) == QStringLiteral("get")) {
-        const ConfigKey key = ConfigKey::parseCommaSeparated(words.at(1));
-        write(QStringLiteral("%1 %2").arg(words.at(1),
+    // Groups may hold a space, as in [Mixer Profile]
+    if (line.startsWith(QStringLiteral("get "))) {
+        const QString name = line.mid(4).trimmed();
+        const ConfigKey key = ConfigKey::parseCommaSeparated(name);
+        write(QStringLiteral("%1 %2").arg(name,
                 ControlObject::exists(key) ? QString::number(ControlObject::get(key), 'g', 12)
                                            : QStringLiteral("missing")));
-    } else if (words.size() == 3 && words.at(0) == QStringLiteral("set")) {
-        ControlObject::set(ConfigKey::parseCommaSeparated(words.at(1)), words.at(2).toDouble());
+    } else if (line.startsWith(QStringLiteral("set ")) && words.size() >= 3) {
+        const QString name = line.mid(4, line.lastIndexOf(QChar(' ')) - 4).trimmed();
+        ControlObject::set(ConfigKey::parseCommaSeparated(name), words.last().toDouble());
     } else if (words.size() == 3) {
         receivedShortMessage(static_cast<unsigned char>(words.at(0).toUInt(nullptr, 16)),
                 static_cast<unsigned char>(words.at(1).toUInt(nullptr, 16)),

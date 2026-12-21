@@ -51,7 +51,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | X-PAD | n/a | The FLX10 has none |
 | AUTO CUE | Same | A. CUE in the top bar |
 | MEMORY, DELETE, CALL | Same | Under the cue list (CUES). A playing loop is saved as a loop |
-| SINGLE or CONTINUE | Same | PLAY MODE on UTILITY, CONTINUE at first. The next track of the list the track was loaded from |
+| SINGLE or CONTINUE | Same | PLAY MODE on UTILITY, SINGLE at first as on the XDJ-AZ. The next track of the list the track was loaded from |
 | SMART CUE | Same | S. CUE in the top bar: a hot cue set or played from becomes the cue point |
 | ZOOM and GRID | Close | Zoom on the screen, grid on the FLX10 |
 | Stacked waveforms | Same | The two lanes of 2 DECK |
@@ -72,3 +72,6 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Load lock | Same | LOCK or UNLOCK on UTILITY |
 | Waveform and background colour | Close | No background colour |
 | Jog ring and jog display brightness | Missing | Not set from the app |
+| Crossfader and channel fader curves | Same | CURVE 1 to 3 on UTILITY |
+| Headphones stereo or mono split | Same | On UTILITY |
+| EQ or ISO, booth, mic, talkover settings | Missing | |

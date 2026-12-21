@@ -35,9 +35,8 @@ Player features:
   plays), CALL moves between memory cues with the deck paused, DELETE
   removes the one the deck is at. They are saved to the stick with the
   other cues.
-- UTILITY > PLAY MODE: SINGLE stops at the end of a track; CONTINUE (the
-  players' default) loads and plays the next track of the list it came
-  from.
+- UTILITY > PLAY MODE: SINGLE (the XDJ-AZ default) stops at the end of a
+  track; CONTINUE loads and plays the next track of the list it came from.
 - GENRE and YEAR categories in browse. Touching the genre on INFO now
   opens the genre list.
 - S. CUE (Smart Cue) in the top bar: when on, a hot cue you set or play
@@ -46,7 +45,9 @@ Player features:
   0.5, 1 or 2 seconds, like a turntable. PLAY again during it stops.
 - UTILITY > LOAD LOCK: UNLOCK lets a track load onto a deck that plays.
 - The whole-track waveform follows WAVEFORM (3 BAND, RGB or BLUE) too.
-- UTILITY rearranged so everything fits, SAVE MY SETTINGS among the
+- UTILITY > CROSSFADER and CH FADER CURVE 1 to 3, and PHONES STEREO or
+  MONO SPLIT, as on a DJM.
+- UTILITY now takes the whole screen, and is rearranged so everything fits, SAVE MY SETTINGS among the
   buttons at the bottom.
 
 ## v0.9.1

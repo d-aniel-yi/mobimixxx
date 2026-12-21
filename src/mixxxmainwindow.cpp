@@ -1,5 +1,7 @@
 #include "mixxxmainwindow.h"
 
+#include "control/controlproxy.h"
+#include "engine/enginexfader.h"
 #include "waveform/overviewtype.h"
 
 #include <QCheckBox>
@@ -314,6 +316,10 @@ void MixxxMainWindow::initialize() {
     WaveformWidgetFactory::instance()->setConfig(m_pCoreServices->getSettings());
     WaveformWidgetFactory::instance()->startVSync(m_pGuiTick, m_pVisualsManager, false);
     createWaveformControls();
+    applyCrossfaderCurve();
+    m_pXfaderCurve = make_parented<ControlProxy>(
+            QStringLiteral("[mobimixxx]"), QStringLiteral("xfader_curve"), this);
+    m_pXfaderCurve->connectValueChanged(this, [this](double) { applyCrossfaderCurve(); });
 
     connect(this,
             &MixxxMainWindow::skinLoaded,
@@ -845,6 +851,31 @@ void MixxxMainWindow::createTouchControls() {
     add(QStringLiteral("quit"), [this] {
         QTimer::singleShot(0, this, &MixxxMainWindow::close);
     });
+}
+
+void MixxxMainWindow::applyCrossfaderCurve() {
+    // CURVE 1 fades smoothly, CURVE 2 keeps both sides up in the middle and
+    // CURVE 3 cuts, as on a DJM
+    struct Curve {
+        double mode;
+        double transform;
+    };
+    static constexpr Curve kCurves[] = {
+            {MIXXX_XFADER_CONSTPWR, 1.0},
+            {MIXXX_XFADER_ADDITIVE, 3.0},
+            {MIXXX_XFADER_ADDITIVE, 1000.0},
+    };
+    const int choice = std::clamp(static_cast<int>(ControlObject::get(ConfigKey(
+                                          QStringLiteral("[mobimixxx]"),
+                                          QStringLiteral("xfader_curve")))),
+            0,
+            2);
+    const Curve& curve = kCurves[choice];
+    const QString group = QString::fromLatin1(EngineXfader::kXfaderConfigKey);
+    ControlObject::set(ConfigKey(group, QStringLiteral("xFaderMode")), curve.mode);
+    ControlObject::set(ConfigKey(group, QStringLiteral("xFaderCurve")), curve.transform);
+    ControlObject::set(ConfigKey(group, QStringLiteral("xFaderCalibration")),
+            EngineXfader::getPowerCalibration(curve.transform));
 }
 
 void MixxxMainWindow::createWaveformControls() {
