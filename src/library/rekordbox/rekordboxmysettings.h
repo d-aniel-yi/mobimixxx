@@ -13,6 +13,9 @@ struct MySettings {
     /// 0 to 3: 1/8, 1/4, 1/2, 1 beat
     std::optional<int> quantizeBeat;
     std::optional<bool> sync;
+    std::optional<bool> autoCue;
+    /// 0 Memory Cue, 2 to 9: -78 to -36 dB
+    std::optional<int> autoCueLevel;
     std::optional<bool> masterTempo;
     std::optional<bool> vinylMode;
     std::optional<bool> timeRemain;

@@ -1,5 +1,10 @@
 #include "engine/controls/cuecontrol.h"
 
+#include <QPointer>
+#include <QThreadPool>
+#include <algorithm>
+#include <cmath>
+
 #include "control/controlindicator.h"
 #include "control/controlobject.h"
 #include "control/controlpushbutton.h"
@@ -7,12 +12,55 @@
 #include "mixer/playermanager.h"
 #include "moc_cuecontrol.cpp"
 #include "preferences/colorpalettesettings.h"
+#include "sources/soundsourceproxy.h"
 #include "track/track.h"
 #include "util/color/predefinedcolorpalettes.h"
 #include "util/defs.h"
+#include "util/samplebuffer.h"
 #include "vinylcontrol/defs_vinylcontrol.h"
 
 namespace {
+
+// mobimixxx: where memory cues and loops of a stick start, after the hot cues
+constexpr int kFirstMemoryCueIndex = 16;
+// Auto Cue looks this far into a track for its first sound
+constexpr double kAutoCueSeconds = 60;
+
+/// The first frame at or above `threshold`, read from the file. Not in the
+/// engine thread.
+mixxx::audio::FramePos findFirstSound(const TrackPointer& pTrack, CSAMPLE threshold) {
+    mixxx::AudioSource::OpenParams params;
+    params.setChannelCount(mixxx::audio::ChannelCount::stereo());
+    const auto pSource = SoundSourceProxy(pTrack).openAudioSource(params);
+    if (!pSource) {
+        return {};
+    }
+    const SINT channels = pSource->getSignalInfo().getChannelCount();
+    const auto range = pSource->frameIndexRange();
+    const SINT end = std::min(range.end(),
+            range.start() +
+                    static_cast<SINT>(kAutoCueSeconds *
+                            pSource->getSignalInfo().getSampleRate()));
+    constexpr SINT kChunkFrames = 8192;
+    mixxx::SampleBuffer buffer(kChunkFrames * channels);
+    for (SINT start = range.start(); start < end; start += kChunkFrames) {
+        const auto chunk = mixxx::IndexRange::forward(start, std::min(kChunkFrames, end - start));
+        const auto read = pSource->readSampleFrames(mixxx::WritableSampleFrames(
+                chunk, mixxx::SampleBuffer::WritableSlice(buffer)));
+        const CSAMPLE* const samples = read.readableData();
+        const SINT count = read.readableLength();
+        for (SINT i = 0; i < count; ++i) {
+            if (std::abs(samples[i]) >= threshold) {
+                return mixxx::audio::FramePos(
+                        static_cast<double>(read.frameIndexRange().start() + i / channels));
+            }
+        }
+        if (read.frameIndexRange().empty()) {
+            break;
+        }
+    }
+    return {};
+}
 
 /// This is the position of a fresh loaded tack without any seek
 constexpr int kNoHotCueNumber = 0;
@@ -89,6 +137,10 @@ CueControl::CueControl(const QString& group,
           m_bypassCueSetByPlay(false),
           m_pCurrentSavedLoopControl(nullptr),
           m_trackMutex(QT_RECURSIVE_MUTEX_INIT),
+          m_autoCue(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("auto_cue")),
+                  ControlFlag::AllowMissingOrInvalid),
+          m_autoCueLevel(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("auto_cue_level")),
+                  ControlFlag::AllowMissingOrInvalid),
           m_hotcueGate(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("hotcue_gate")),
                   ControlFlag::AllowMissingOrInvalid) {
     createControls();
@@ -516,6 +568,7 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
         m_pOutroEndPosition->set(Cue::kNoPosition);
         m_pOutroEndEnabled->forceSet(0.0);
         m_n60dBSoundStartPosition.setValue(Cue::kNoPosition);
+        m_autoCuePosition.setValue(mixxx::audio::kInvalidFramePos);
         setHotcueFocusIndex(Cue::kNoHotCue);
         m_pLoadedTrack.reset();
         m_usedSeekOnLoadPosition.setValue(mixxx::audio::kStartFramePos);
@@ -554,6 +607,11 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
 
     // Update COs with cues from track.
     loadCuesFromTrack();
+
+    if (m_autoCue.valid()) {
+        autoCue(pNewTrack);
+        return;
+    }
 
     // Seek track according to SeekOnLoadMode.
     SeekOnLoadMode seekOnLoadMode = getSeekOnLoadPreference();
@@ -621,6 +679,69 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
         break;
     }
     seekOnLoad(mixxx::audio::kStartFramePos);
+}
+
+void CueControl::autoCue(const TrackPointer& pTrack) {
+    seekOnLoad(mixxx::audio::kStartFramePos);
+    if (!m_autoCue.toBool()) {
+        return;
+    }
+    // Memory Cue, Hot Cue, then -78 to -36 dB in steps of 6
+    const int level = std::clamp(static_cast<int>(m_autoCueLevel.get()), 0, 9);
+    if (level <= 1) {
+        // The saved cue or loop closest to the start
+        mixxx::audio::FramePos earliest;
+        for (int index = 0; index < m_hotcueControls.size(); ++index) {
+            const bool memory = index >= kFirstMemoryCueIndex;
+            const auto position = m_hotcueControls.at(index)->getPosition();
+            if (memory == (level == 0) && position.isValid() &&
+                    (!earliest.isValid() || position < earliest)) {
+                earliest = position;
+            }
+        }
+        if (earliest.isValid()) {
+            applyAutoCue(pTrack, earliest);
+            return;
+        }
+    }
+    // The first sound, without one: below -60 dB, as Mixxx's analysis
+    const double decibels = level >= 2 ? -78.0 + 6.0 * (level - 2) : -60.0;
+    const auto threshold = static_cast<CSAMPLE>(std::pow(10.0, decibels / 20));
+    QThreadPool::globalInstance()->start([pGuard = QPointer<CueControl>(this), pTrack, threshold] {
+        const auto position = findFirstSound(pTrack, threshold);
+        if (!position.isValid() || !pGuard) {
+            return;
+        }
+        QMetaObject::invokeMethod(
+                pGuard.data(),
+                [pGuard, pTrack, position] {
+                    if (pGuard) {
+                        pGuard->applyAutoCue(pTrack, position);
+                    }
+                },
+                Qt::QueuedConnection);
+    });
+}
+
+void CueControl::applyAutoCue(const TrackPointer& pTrack, mixxx::audio::FramePos position) {
+    {
+        const auto lock = lockMutex(&m_trackMutex);
+        if (m_pLoadedTrack != pTrack) {
+            return;
+        }
+    }
+    // Not when the track was moved meanwhile
+    mixxx::audio::FramePos current = getEngineBuffer()->queuedSeekPosition();
+    if (!current.isValid()) {
+        current = frameInfo().currentPosition;
+    }
+    if (current != m_usedSeekOnLoadPosition.getValue() || m_pPlay->toBool()) {
+        return;
+    }
+    m_autoCueMainCue.setValue(pTrack->getMainCuePosition());
+    m_autoCuePosition.setValue(position);
+    m_pCuePoint->set(position.toEngineSamplePos());
+    seekOnLoad(position);
 }
 
 void CueControl::seekOnLoad(mixxx::audio::FramePos seekOnLoadPosition) {
@@ -781,6 +902,16 @@ void CueControl::loadCuesFromTrack() {
     DEBUG_ASSERT(mainCuePosition.isValid());
     const auto quantizedMainCuePosition = quantizeCuePoint(mainCuePosition);
     m_pCuePoint->set(quantizedMainCuePosition.toEngineSamplePosMaybeInvalid());
+
+    // mobimixxx: the cue of Auto Cue stays until the main cue is changed
+    const auto autoCuePosition = m_autoCuePosition.getValue();
+    if (autoCuePosition.isValid()) {
+        if (mainCuePosition == m_autoCueMainCue.getValue()) {
+            m_pCuePoint->set(autoCuePosition.toEngineSamplePos());
+        } else {
+            m_autoCuePosition.setValue(mixxx::audio::kInvalidFramePos);
+        }
+    }
 }
 
 void CueControl::trackAnalyzed() {
@@ -791,6 +922,11 @@ void CueControl::trackAnalyzed() {
     }
     if (position != m_usedSeekOnLoadPosition.getValue()) {
         // the track is already manual cued, don't re-cue
+        return;
+    }
+
+    if (m_autoCue.valid()) {
+        // Auto Cue does not wait for the analysis
         return;
     }
 

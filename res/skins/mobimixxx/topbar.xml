@@ -5,44 +5,44 @@
     <Size>0me,48f</Size>
     <Children>
         <PushButton>
-          <ObjectName>TabButton</ObjectName><Size>140f,44f</Size><NumberStates>2</NumberStates>
+          <ObjectName>TabButton</ObjectName><Size>122f,44f</Size><NumberStates>2</NumberStates>
           <State><Number>0</Number><Text>WAVEFORM</Text></State><State><Number>1</Number><Text>WAVEFORM</Text></State>
           <Connection><ConfigKey>[Skin],show_maximized_library</ConfigKey><Transform><Not/></Transform><ButtonState>LeftButton</ButtonState></Connection>
         </PushButton>
         <PushButton>
-          <ObjectName>TabButton</ObjectName><Size>140f,44f</Size><NumberStates>2</NumberStates>
+          <ObjectName>TabButton</ObjectName><Size>122f,44f</Size><NumberStates>2</NumberStates>
           <State><Number>0</Number><Text>BROWSE</Text></State><State><Number>1</Number><Text>BROWSE</Text></State>
           <Connection><ConfigKey>[Skin],show_maximized_library</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
         </PushButton>
         <WidgetGroup><Size>0me,0min</Size></WidgetGroup>
         <PushButton>
-          <ObjectName>ViewButton</ObjectName><Size>104f,44f</Size><NumberStates>2</NumberStates>
+          <ObjectName>ViewButton</ObjectName><Size>94f,44f</Size><NumberStates>2</NumberStates>
           <State><Number>0</Number><Text>2 DECK</Text></State><State><Number>1</Number><Text>2 DECK</Text></State>
           <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection>
           <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>1</IsEqual><Not/></Transform><BindProperty>visible</BindProperty></Connection>
         </PushButton>
         <Label>
-          <ObjectName>ViewButtonOn</ObjectName><Text>2 DECK</Text><Size>104f,44f</Size><Alignment>center</Alignment>
+          <ObjectName>ViewButtonOn</ObjectName><Text>2 DECK</Text><Size>94f,44f</Size><Alignment>center</Alignment>
           <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
         </Label>
         <PushButton>
-          <ObjectName>ViewButton</ObjectName><Size>104f,44f</Size><NumberStates>2</NumberStates>
+          <ObjectName>ViewButton</ObjectName><Size>94f,44f</Size><NumberStates>2</NumberStates>
           <State><Number>0</Number><Text>2/4 DECK</Text></State><State><Number>1</Number><Text>2/4 DECK</Text></State>
           <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection>
           <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>2</IsEqual><Not/></Transform><BindProperty>visible</BindProperty></Connection>
         </PushButton>
         <Label>
-          <ObjectName>ViewButtonOn</ObjectName><Text>2/4 DECK</Text><Size>104f,44f</Size><Alignment>center</Alignment>
+          <ObjectName>ViewButtonOn</ObjectName><Text>2/4 DECK</Text><Size>94f,44f</Size><Alignment>center</Alignment>
           <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
         </Label>
         <PushButton>
-          <ObjectName>ViewButton</ObjectName><Size>104f,44f</Size><NumberStates>2</NumberStates>
+          <ObjectName>ViewButton</ObjectName><Size>94f,44f</Size><NumberStates>2</NumberStates>
           <State><Number>0</Number><Text>4 DECK</Text></State><State><Number>1</Number><Text>4 DECK</Text></State>
           <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection>
           <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>3</IsEqual><Not/></Transform><BindProperty>visible</BindProperty></Connection>
         </PushButton>
         <Label>
-          <ObjectName>ViewButtonOn</ObjectName><Text>4 DECK</Text><Size>104f,44f</Size><Alignment>center</Alignment>
+          <ObjectName>ViewButtonOn</ObjectName><Text>4 DECK</Text><Size>94f,44f</Size><Alignment>center</Alignment>
           <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
         </Label>
         <WidgetGroup><Size>0me,0min</Size></WidgetGroup>
@@ -63,6 +63,16 @@
           <Connection><ConfigKey>[Channel2],waveform_zoom_up</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
           <Connection><ConfigKey>[Channel3],waveform_zoom_up</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
           <Connection><ConfigKey>[Channel4],waveform_zoom_up</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
+        </PushButton>
+        <PushButton>
+          <ObjectName>ToolButton</ObjectName><Size>64f,44f</Size><NumberStates>1</NumberStates>
+          <State><Number>0</Number><Text>INFO</Text></State>
+          <Connection><ConfigKey>[mobimixxx],track_info</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
+        </PushButton>
+        <PushButton>
+          <ObjectName>ToolButton</ObjectName><Size>84f,44f</Size><NumberStates>2</NumberStates>
+          <State><Number>0</Number><Text>A. CUE</Text></State><State><Number>1</Number><Text>A. CUE</Text></State>
+          <Connection><ConfigKey>[mobimixxx],auto_cue</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
         </PushButton>
         <PushButton>
           <ObjectName>RecButton</ObjectName><Size>64f,44f</Size><NumberStates>2</NumberStates>

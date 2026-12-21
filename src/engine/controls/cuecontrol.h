@@ -310,6 +310,16 @@ class CueControl : public EngineControl {
     bool m_bypassCueSetByPlay;
     ControlValueAtomic<mixxx::audio::FramePos> m_usedSeekOnLoadPosition;
 
+    // mobimixxx: Auto Cue of a player, see autoCue()
+    void autoCue(const TrackPointer& pTrack);
+    void applyAutoCue(const TrackPointer& pTrack, mixxx::audio::FramePos position);
+    PollingControlProxy m_autoCue;
+    PollingControlProxy m_autoCueLevel;
+    // Where the cue is, and the main cue of the track then, which the cue
+    // goes back to once it is changed
+    ControlValueAtomic<mixxx::audio::FramePos> m_autoCuePosition;
+    ControlValueAtomic<mixxx::audio::FramePos> m_autoCueMainCue;
+
     QList<HotcueControl*> m_hotcueControls;
 
     ControlObject* m_pTrackSamples;
