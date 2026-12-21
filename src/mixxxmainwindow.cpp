@@ -2,6 +2,10 @@
 
 #include "control/controlproxy.h"
 #include "engine/enginexfader.h"
+#include "effects/backends/effectsbackendmanager.h"
+#include "effects/chains/equalizereffectchain.h"
+#include "effects/effectslot.h"
+#include "effects/effectsmanager.h"
 #include "waveform/overviewtype.h"
 
 #include <QCheckBox>
@@ -320,6 +324,19 @@ void MixxxMainWindow::initialize() {
     m_pXfaderCurve = make_parented<ControlProxy>(
             QStringLiteral("[mobimixxx]"), QStringLiteral("xfader_curve"), this);
     m_pXfaderCurve->connectValueChanged(this, [this](double) { applyCrossfaderCurve(); });
+    // EQ or ISO, as found on the decks
+    {
+        const auto pChain = m_pCoreServices->getEffectsManager()->getEqualizerEffectChain(
+                QStringLiteral("[Channel1]"));
+        const auto pSlot = pChain ? pChain->getEffectSlot(0) : EffectSlotPointer();
+        const bool eq = pSlot && pSlot->getManifest() &&
+                pSlot->getManifest()->id() == QStringLiteral("org.mixxx.effects.threebandbiquadeq");
+        ControlObject::set(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("eq_mode")),
+                eq ? 0 : 1);
+    }
+    m_pEqMode = make_parented<ControlProxy>(
+            QStringLiteral("[mobimixxx]"), QStringLiteral("eq_mode"), this);
+    m_pEqMode->connectValueChanged(this, &MixxxMainWindow::applyEqMode);
     // WAVEFORM DIVISIONS: the whole track with a time scale, or its phrases
     m_pDivisions = make_parented<ControlProxy>(
             QStringLiteral("[mobimixxx]"), QStringLiteral("waveform_divisions"), this);
@@ -891,6 +908,38 @@ void MixxxMainWindow::applyCrossfaderCurve() {
     ControlObject::set(ConfigKey(group, QStringLiteral("xFaderCurve")), curve.transform);
     ControlObject::set(ConfigKey(group, QStringLiteral("xFaderCalibration")),
             EngineXfader::getPowerCalibration(curve.transform));
+}
+
+void MixxxMainWindow::applyEqMode(double mode) {
+    // EQ: +12 to -26 dB with kill switches, as a DJM in EQ mode. ISO: bands
+    // that cut out completely.
+    const QString id = mode > 0 ? QStringLiteral("org.mixxx.effects.bessel4lvmixeq")
+                                : QStringLiteral("org.mixxx.effects.threebandbiquadeq");
+    const auto pEffectsManager = m_pCoreServices->getEffectsManager();
+    const auto pManifest = pEffectsManager->getBackendManager()->getManifest(
+            id, EffectBackendType::BuiltIn);
+    if (!pManifest) {
+        return;
+    }
+    constexpr int kDecks = 4;
+    for (int deck = 1; deck <= kDecks; ++deck) {
+        const QString group = QStringLiteral("[Channel%1]").arg(deck);
+        const auto pChain = pEffectsManager->getEqualizerEffectChain(group);
+        const auto pSlot = pChain ? pChain->getEffectSlot(0) : EffectSlotPointer();
+        if (!pSlot || (pSlot->getManifest() && pSlot->getManifest()->id() == id)) {
+            continue;
+        }
+        // The knobs stay where they are
+        const QString slotGroup = QStringLiteral("[EqualizerRack1_%1_Effect1]").arg(group);
+        double knobs[3];
+        for (int i = 0; i < 3; ++i) {
+            knobs[i] = ControlObject::get(ConfigKey(slotGroup, QStringLiteral("parameter%1").arg(i + 1)));
+        }
+        pSlot->loadEffectWithDefaults(pManifest);
+        for (int i = 0; i < 3; ++i) {
+            ControlObject::set(ConfigKey(slotGroup, QStringLiteral("parameter%1").arg(i + 1)), knobs[i]);
+        }
+    }
 }
 
 void MixxxMainWindow::createWaveformControls() {

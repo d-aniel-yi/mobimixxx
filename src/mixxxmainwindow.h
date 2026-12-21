@@ -57,6 +57,8 @@ class MixxxMainWindow : public QMainWindow {
     void createWaveformControls();
     /// mobimixxx: CROSSFADER CURVE on UTILITY
     void applyCrossfaderCurve();
+    /// mobimixxx: EQ or ISO on UTILITY
+    void applyEqMode(double mode);
     void connectMenuBar();
     void setInhibitScreensaver(mixxx::preferences::ScreenSaver inhibit);
     mixxx::preferences::ScreenSaver getInhibitScreensaver();
@@ -172,4 +174,5 @@ class MixxxMainWindow : public QMainWindow {
     QSet<ControlObject*> m_skinCreatedControls;
     parented_ptr<ControlProxy> m_pXfaderCurve;
     parented_ptr<ControlProxy> m_pDivisions;
+    parented_ptr<ControlProxy> m_pEqMode;
 };

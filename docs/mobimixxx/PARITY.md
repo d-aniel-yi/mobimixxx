@@ -75,4 +75,5 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Jog ring and jog display brightness | Missing | Not set from the app |
 | Crossfader and channel fader curves | Same | CURVE 1 to 3 on UTILITY |
 | Headphones stereo or mono split | Same | On UTILITY |
-| EQ or ISO, booth, mic, talkover settings | Missing | |
+| EQ or ISO | Same | On UTILITY |
+| Booth, mic and talkover settings | Missing | |

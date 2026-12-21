@@ -50,8 +50,9 @@ Player features:
   before) or green for cues and orange for loops (off), as on a player.
 - UTILITY > DIVISIONS: the whole-track waveform shows its phrases (as at
   first) or a time scale every 30 seconds, as on the XDJ-AZ.
-- UTILITY > CROSSFADER and CH FADER CURVE 1 to 3, and PHONES STEREO or
-  MONO SPLIT, as on a DJM.
+- UTILITY > CROSSFADER and CH FADER CURVE 1 to 3, PHONES STEREO or MONO
+  SPLIT, and EQ or ISO (EQ: +12 to -26 dB with kills, as a DJM in EQ mode;
+  ISO, as before, cuts deeper), as on a DJM.
 - UTILITY now takes the whole screen, and is rearranged so everything fits, SAVE MY SETTINGS among the
   buttons at the bottom.
 
