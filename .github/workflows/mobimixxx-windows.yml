@@ -41,8 +41,9 @@ jobs:
 
       # The Windows libraries are a big download from downloads.mixxx.org,
       # which is sometimes slow; keep them between builds
-      - name: Keep the build environment
-        uses: actions/cache@v4
+      - name: Restore the build environment
+        id: buildenv
+        uses: actions/cache/restore@v4
         with:
           path: |
             C:\buildenv
@@ -75,6 +76,16 @@ jobs:
           -DQTKEYCHAIN=ON
           -DWAVPACK=ON
 
+
+      # Saved as soon as it is there, even if the build then fails
+      - name: Save the build environment
+        if: steps.buildenv.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            C:\buildenv
+            !C:\buildenv\*.zip
+          key: buildenv-${{ hashFiles('tools/windows_buildenv.bat') }}
       - name: Build
         run: cmake --build build --config RelWithDebInfo
 
