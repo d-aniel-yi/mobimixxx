@@ -33,7 +33,9 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 | Beat FX panel, level meter, prompt for My Settings | Works with a virtual FLX10 |
 | Utility page, My Settings | Works with a generated stick |
 | Enigma Jet, Stretch, Mobius and Roll effects | Measured, not yet listened to |
-| OneLibrary | Waiting for a decision about the key |
+| Writing cues, ratings, tag list, history, My Settings to the stick | Works with a generated stick, with backups and a question first |
+| History written into export.pdb as players do | Waiting for a sample from a real player |
+| OneLibrary (read and write) | Waiting for a decision about the key |
 | Waveforms on the jog dials | Experiment, on its own branch |
 | Four stem decks on the Surface | Not tested yet |
 
@@ -46,8 +48,11 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 - MIX POINT LINK works as Master Tempo, and MIX POINT SELECT shifts the key.
   Mix Point Link itself is a rekordbox feature.
 - Stems must be made beforehand. There is no live separation.
-- Nothing is written to the USB stick.
-- Tag List and history last for one session and are not saved to the stick.
+- Cues, ratings and MY SETTINGS are written to the rekordbox files of the
+  stick, not to its OneLibrary database, so players that read OneLibrary do
+  not see them yet.
+- The tag list is kept on the stick in a file of mobimixxx's own, and the
+  history is saved as a playlist file rather than into export.pdb.
 
 ## Known issues
 
