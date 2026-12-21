@@ -1,5 +1,13 @@
 # mobimixxx changes
 
+## v0.10.1
+
+- MEMORY, DELETE and CALL ◀ ▶ under each deck's cue list (CUES), as on a
+  player: MEMORY saves a memory cue where the deck is (or the loop that
+  plays), CALL moves between memory cues with the deck paused, DELETE
+  removes the one the deck is at. They are saved to the stick with the
+  other cues.
+
 ## v0.10.0
 
 Writing to the stick (first part):

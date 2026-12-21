@@ -50,6 +50,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | BEAT FX: tempo, name, beats, time | Same | |
 | X-PAD | n/a | The FLX10 has none |
 | AUTO CUE | Same | A. CUE in the top bar |
+| MEMORY, DELETE, CALL | Same | Under the cue list (CUES). A playing loop is saved as a loop |
 | SINGLE or CONTINUE, SMART CUE | Missing | |
 | ZOOM and GRID | Close | Zoom on the screen, grid on the FLX10 |
 | Stacked waveforms | Same | The two lanes of 2 DECK |

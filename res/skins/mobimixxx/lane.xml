@@ -81,6 +81,15 @@
         <Connection><ConfigKey>[mobimixxx],cue_list</ConfigKey><BindProperty>visible</BindProperty></Connection>
         <Children>
           <CueList><ObjectName>CueList</ObjectName><Size>0me,0me</Size><Group>[Channel<Variable name="n"/>]</Group></CueList>
+          <WidgetGroup>
+            <ObjectName>CueTools</ObjectName><Layout>horizontal</Layout><Size>0me,34f</Size>
+            <Children>
+              <PushButton><ObjectName>CueTool</ObjectName><Size>0me,0me</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>MEMORY</Text></State><Connection><ConfigKey>[Channel<Variable name="n"/>],memory_cue_set</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+              <PushButton><ObjectName>CueTool</ObjectName><Size>0me,0me</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>DELETE</Text></State><Connection><ConfigKey>[Channel<Variable name="n"/>],memory_cue_delete</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+              <PushButton><ObjectName>CueTool</ObjectName><Size>0me,0me</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>&#9664; CALL</Text></State><Connection><ConfigKey>[Channel<Variable name="n"/>],memory_cue_prev</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+              <PushButton><ObjectName>CueTool</ObjectName><Size>0me,0me</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>CALL &#9654;</Text></State><Connection><ConfigKey>[Channel<Variable name="n"/>],memory_cue_next</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            </Children>
+          </WidgetGroup>
         </Children>
       </WidgetGroup>
     </Children>

@@ -93,6 +93,9 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #ListCount { font-size: 15px; font-weight: bold; color: #ff9d1f; }
 #CueBox { background-color: #000000; padding: 2px; }
 #CueList { font-size: 13px; font-weight: bold; }
+#CueTools { qproperty-layoutSpacing: 2; }
+#CueTool { font-size: 12px; font-weight: bold; color: #e0e0e0; background-color: #242424; border: none; border-radius: 3px; margin-top: 2px; }
+#CueTool:pressed { background-color: #d7182a; color: #ffffff; }
 
 /* Beat FX panel */
 #FxPanel { background-color: #101010; border-left: 1px solid #2e2e2e; padding: 6px; qproperty-layoutSpacing: 4; }

@@ -244,6 +244,10 @@ class CueControl : public EngineControl {
     void setHotcueIndicesSortedByPositionCompress(double v);
 
     void cueSet(double v);
+    // mobimixxx: the MEMORY, DELETE and CALL buttons of a player
+    void memoryCueSet(double value);
+    void memoryCueDelete(double value);
+    void memoryCueCall(int direction);
     void cueClear(double v);
     void cueGoto(double v);
     void cueGotoAndPlay(double v);
@@ -375,6 +379,10 @@ class CueControl : public EngineControl {
     parented_ptr<ControlProxy> m_pPassthrough;
 
     std::unique_ptr<ControlPushButton> m_pSortHotcuesByPos;
+    std::unique_ptr<ControlPushButton> m_pMemoryCueSet;
+    std::unique_ptr<ControlPushButton> m_pMemoryCueDelete;
+    std::unique_ptr<ControlPushButton> m_pMemoryCuePrev;
+    std::unique_ptr<ControlPushButton> m_pMemoryCueNext;
     std::unique_ptr<ControlPushButton> m_pSortHotcuesByPosCompress;
 
     QAtomicPointer<HotcueControl> m_pCurrentSavedLoopControl;

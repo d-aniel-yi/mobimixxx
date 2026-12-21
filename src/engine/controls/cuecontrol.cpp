@@ -187,6 +187,40 @@ CueControl::CueControl(const QString& group,
             this,
             &CueControl::setHotcueIndicesSortedByPositionCompress,
             Qt::DirectConnection);
+
+    m_pMemoryCueSet = std::make_unique<ControlPushButton>(ConfigKey(group, "memory_cue_set"));
+    connect(m_pMemoryCueSet.get(),
+            &ControlObject::valueChanged,
+            this,
+            &CueControl::memoryCueSet,
+            Qt::DirectConnection);
+    m_pMemoryCueDelete =
+            std::make_unique<ControlPushButton>(ConfigKey(group, "memory_cue_delete"));
+    connect(m_pMemoryCueDelete.get(),
+            &ControlObject::valueChanged,
+            this,
+            &CueControl::memoryCueDelete,
+            Qt::DirectConnection);
+    m_pMemoryCuePrev = std::make_unique<ControlPushButton>(ConfigKey(group, "memory_cue_prev"));
+    connect(m_pMemoryCuePrev.get(),
+            &ControlObject::valueChanged,
+            this,
+            [this](double value) {
+                if (value > 0) {
+                    memoryCueCall(-1);
+                }
+            },
+            Qt::DirectConnection);
+    m_pMemoryCueNext = std::make_unique<ControlPushButton>(ConfigKey(group, "memory_cue_next"));
+    connect(m_pMemoryCueNext.get(),
+            &ControlObject::valueChanged,
+            this,
+            [this](double value) {
+                if (value > 0) {
+                    memoryCueCall(1);
+                }
+            },
+            Qt::DirectConnection);
 }
 
 CueControl::~CueControl() {
@@ -1505,6 +1539,132 @@ void CueControl::cueSet(double value) {
     if (pLoadedTrack) {
         pLoadedTrack->setMainCuePosition(position);
     }
+}
+
+namespace {
+
+constexpr int kLastMemoryCueIndex = kMaxNumberOfHotcues - 1;
+// Cues closer than this are the same place
+constexpr double kSameCueSeconds = 0.02;
+
+bool isMemoryCue(const CuePointer& pCue) {
+    const int index = pCue->getHotCue();
+    return index >= kFirstMemoryCueIndex && index <= kLastMemoryCueIndex &&
+            pCue->getPosition().isValid();
+}
+
+} // namespace
+
+void CueControl::memoryCueSet(double value) {
+    if (value <= 0) {
+        return;
+    }
+    auto lock = lockMutex(&m_trackMutex);
+    const TrackPointer pTrack = m_pLoadedTrack;
+    if (!pTrack || !pTrack->getSampleRate().isValid()) {
+        return;
+    }
+    const double sameFrames = kSameCueSeconds * pTrack->getSampleRate();
+    // A loop that plays is saved as a loop, as on a player
+    mixxx::audio::FramePos start = getQuantizedCurrentPosition();
+    mixxx::audio::FramePos end;
+    auto type = mixxx::CueType::HotCue;
+    if (m_pLoopEnabled->toBool()) {
+        const auto loopStart =
+                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                        m_pLoopStartPosition->get());
+        const auto loopEnd =
+                mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                        m_pLoopEndPosition->get());
+        if (loopStart.isValid() && loopEnd.isValid() && loopEnd > loopStart) {
+            start = loopStart;
+            end = loopEnd;
+            type = mixxx::CueType::Loop;
+        }
+    }
+    if (!start.isValid()) {
+        return;
+    }
+    QSet<int> used;
+    const auto cues = pTrack->getCuePoints();
+    for (const auto& pCue : cues) {
+        if (!isMemoryCue(pCue)) {
+            continue;
+        }
+        used.insert(pCue->getHotCue());
+        if (std::abs(pCue->getPosition().value() - start.value()) < sameFrames &&
+                (pCue->getType() == mixxx::CueType::Loop) == (type == mixxx::CueType::Loop)) {
+            return;
+        }
+    }
+    for (int index = kFirstMemoryCueIndex; index <= kLastMemoryCueIndex; ++index) {
+        if (!used.contains(index)) {
+            lock.unlock();
+            pTrack->createAndAddCue(type,
+                    index,
+                    start,
+                    end,
+                    mixxx::PredefinedColorPalettes::kDefaultCueColor);
+            return;
+        }
+    }
+}
+
+void CueControl::memoryCueDelete(double value) {
+    if (value <= 0) {
+        return;
+    }
+    auto lock = lockMutex(&m_trackMutex);
+    const TrackPointer pTrack = m_pLoadedTrack;
+    if (!pTrack || !pTrack->getSampleRate().isValid()) {
+        return;
+    }
+    // The memory cue the deck is at
+    const double here = frameInfo().currentPosition.value();
+    const double sameFrames = kSameCueSeconds * pTrack->getSampleRate();
+    const auto cues = pTrack->getCuePoints();
+    for (const auto& pCue : cues) {
+        if (isMemoryCue(pCue) && std::abs(pCue->getPosition().value() - here) < sameFrames) {
+            lock.unlock();
+            pTrack->removeCue(pCue);
+            return;
+        }
+    }
+}
+
+void CueControl::memoryCueCall(int direction) {
+    auto lock = lockMutex(&m_trackMutex);
+    const TrackPointer pTrack = m_pLoadedTrack;
+    // CALL works with the deck paused, as on a player
+    if (!pTrack || !pTrack->getSampleRate().isValid() || m_pPlay->toBool()) {
+        return;
+    }
+    const double here = frameInfo().currentPosition.value();
+    const double sameFrames = kSameCueSeconds * pTrack->getSampleRate();
+    CuePointer pBest;
+    const auto cues = pTrack->getCuePoints();
+    for (const auto& pCue : cues) {
+        if (!isMemoryCue(pCue)) {
+            continue;
+        }
+        const double position = pCue->getPosition().value();
+        const bool ahead = direction > 0 ? position > here + sameFrames
+                                         : position < here - sameFrames;
+        if (ahead &&
+                (!pBest ||
+                        (direction > 0 ? position < pBest->getPosition().value()
+                                       : position > pBest->getPosition().value()))) {
+            pBest = pCue;
+        }
+    }
+    if (!pBest) {
+        return;
+    }
+    const auto position = pBest->getPosition();
+    lock.unlock();
+    seekExact(position);
+    // The cue that was called becomes the cue point
+    pTrack->setMainCuePosition(position);
 }
 
 void CueControl::cueClear(double value) {
