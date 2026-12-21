@@ -24,9 +24,10 @@ Writing to the stick (first part):
   every save.
 - Before a file is changed for the first time, a copy goes to
   PIONEER/mobimixxx/backup on the stick. The last 5 sessions are kept.
-- Note: sticks that only use the newer OneLibrary database will not
-  see these changes on Pioneer players yet; rekordbox-format files are
-  updated.
+- Note: players that read the newer OneLibrary database (such as the
+  XDJ-AZ) will not see these changes yet; the rekordbox-format files are
+  updated. When a stick has OneLibrary, the first question of the session
+  says so.
 
 Player features:
 

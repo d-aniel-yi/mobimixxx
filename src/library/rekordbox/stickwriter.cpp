@@ -1,5 +1,7 @@
 #include "library/rekordbox/stickwriter.h"
 
+#include "control/controlobject.h"
+
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -111,8 +113,19 @@ void StickWriter::setSkinWidget(QWidget* pSkinWidget) {
     m_pSkinWidget = pSkinWidget;
 }
 
+namespace {
+
+/// A switch on UTILITY. Its control, as the configuration file only learns of
+/// a change when the app closes.
+bool switchedOn(const QString& item) {
+    const ConfigKey key(kGroup, item);
+    return !ControlObject::exists(key) || ControlObject::get(key) > 0;
+}
+
+} // namespace
+
 bool StickWriter::enabled(Item item) const {
-    return m_pConfig->getValue(ConfigKey(kGroup, QString::fromLatin1(itemKey(item))), 1) > 0;
+    return switchedOn(QString::fromLatin1(itemKey(item)));
 }
 
 void StickWriter::request(Item item,
@@ -135,14 +148,25 @@ void StickWriter::showNext() {
         return;
     }
     const Request request = m_pending.takeFirst();
-    const bool ask = m_pConfig->getValue(ConfigKey(kGroup, QStringLiteral("write_ask")), 1) > 0;
+    const bool ask = switchedOn(QStringLiteral("write_ask"));
     if (!ask || !m_pSkinWidget) {
         run(request);
         showNext();
         return;
     }
     m_asking = true;
-    auto* pPanel = new SavePanel(m_pSkinWidget, request.what, [this, request](bool save) {
+    QString what = request.what;
+    // Once a session for each stick: newer players read OneLibrary, which
+    // cannot be written here
+    if (!m_warnedOneLibrary.contains(request.stickPath) &&
+            QFileInfo::exists(request.stickPath +
+                    QStringLiteral("/PIONEER/rekordbox/exportLibrary.db"))) {
+        m_warnedOneLibrary.insert(request.stickPath);
+        what += QStringLiteral("\n\n") +
+                tr("This stick also has a OneLibrary database. Players that read "
+                   "it, such as the XDJ-AZ, will not see this change.");
+    }
+    auto* pPanel = new SavePanel(m_pSkinWidget, what, [this, request](bool save) {
         // After the panel has gone
         QTimer::singleShot(0, this, [this, request, save] {
             m_asking = false;

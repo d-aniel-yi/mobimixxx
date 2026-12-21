@@ -82,4 +82,5 @@ class StickWriter : public QObject {
     // Session folder on each stick, and the files already copied there
     QString m_session;
     QSet<QString> m_backedUp;
+    QSet<QString> m_warnedOneLibrary;
 };
