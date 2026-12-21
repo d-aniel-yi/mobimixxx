@@ -2282,6 +2282,7 @@ RekordboxFeature::Category RekordboxFeature::category() const {
 bool RekordboxFeature::hasList(Category category) {
     return category == Category::Playlist || category == Category::Artist ||
             category == Category::Album || category == Category::Key ||
+            category == Category::Genre || category == Category::Year ||
             category == Category::Bpm;
 }
 
@@ -2742,23 +2743,13 @@ void RekordboxFeature::informationJump(TrackInfoPanel::Jump jump, const QVariant
     }
     ControlObject::set(ConfigKey(QStringLiteral("[Skin]"), QStringLiteral("show_maximized_library")),
             1);
-    if (jump == TrackInfoPanel::Jump::Genre) {
-        // No list of genres, as on a player: the tracks right away
-        m_browseCategory.set(static_cast<int>(Category::Track));
-        setListOpen(false);
-        storeCategoryTracks(QStringLiteral("genre IS :value"),
-                value,
-                QStringLiteral("title COLLATE NOCASE"));
-        m_pRekordboxPlaylistModel->setPlaylist(kCategoryName);
-        emit showTrackModel(m_pRekordboxPlaylistModel, false);
-        ControlObject::set(ConfigKey(QStringLiteral("[Library]"), QStringLiteral("focused_widget")),
-                static_cast<double>(FocusWidget::TracksTable));
-        return;
-    }
     Category category = Category::Artist;
     switch (jump) {
     case TrackInfoPanel::Jump::Album:
         category = Category::Album;
+        break;
+    case TrackInfoPanel::Jump::Genre:
+        category = Category::Genre;
         break;
     case TrackInfoPanel::Jump::Bpm:
         category = Category::Bpm;
@@ -2820,6 +2811,12 @@ void RekordboxFeature::fillList() {
         break;
     case Category::Key:
         sql = QStringLiteral("SELECT key, key_id FROM %1 WHERE %2 GROUP BY key_id ORDER BY key_id");
+        break;
+    case Category::Genre:
+        sql = QStringLiteral("SELECT DISTINCT genre, genre FROM %1 WHERE %2 ORDER BY genre COLLATE NOCASE");
+        break;
+    case Category::Year:
+        sql = QStringLiteral("SELECT DISTINCT year, year FROM %1 WHERE %2 ORDER BY year DESC");
         break;
     default:
         // Whole beats a minute, as on a player
@@ -2887,6 +2884,10 @@ void RekordboxFeature::showListEntry() {
         storeCategoryTracks(QStringLiteral("key_id IS :value"), value, QStringLiteral("bpm"));
     } else if (category() == Category::Bpm) {
         storeCategoryTracks(QStringLiteral("CAST(bpm AS INTEGER)=:value"), value, byTitle);
+    } else if (category() == Category::Genre) {
+        storeCategoryTracks(QStringLiteral("genre IS :value"), value, byTitle);
+    } else if (category() == Category::Year) {
+        storeCategoryTracks(QStringLiteral("year IS :value"), value, byTitle);
     }
     m_pRekordboxPlaylistModel->setPlaylist(kCategoryName);
     emit showTrackModel(m_pRekordboxPlaylistModel, false);

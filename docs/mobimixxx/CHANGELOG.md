@@ -10,6 +10,8 @@
 - UTILITY > PLAY MODE: SINGLE stops at the end of a track; CONTINUE (the
   players' default) loads and plays the next track of the list it came
   from.
+- GENRE and YEAR categories in browse. Touching the genre on INFO now
+  opens the genre list.
 
 ## v0.10.0
 

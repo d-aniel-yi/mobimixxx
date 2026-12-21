@@ -12,7 +12,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 
 | On the player | Here | |
 | --- | --- | --- |
-| Categories on the left | Close | Playlist, Matching, Artist, Album, Track, Key, BPM, History, Tag List. Not the ones chosen in rekordbox, and no Year or Genre |
+| Categories on the left | Close | Playlist, Matching, Genre, Artist, Album, Track, Year, Key, BPM, History, Tag List. Not chosen from rekordbox |
 | List, then its tracks | Same | The list makes room once a track is chosen |
 | Preview waveform and artwork | Same | From the stick, in 3 band, colour or blue |
 | Show or hide PREVIEW | Same | |

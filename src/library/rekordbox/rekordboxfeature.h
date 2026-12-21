@@ -144,6 +144,8 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
         Bpm,
         History,
         TagList,
+        Genre,
+        Year,
     };
     Category category() const;
     static bool hasList(Category category);
