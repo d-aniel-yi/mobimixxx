@@ -235,6 +235,8 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     bool m_exiting{false};
     QFutureWatcher<QString> m_ejectWatcher;
     QString m_ejectingStick;
+    // Tracks of each stick's history saved already this session
+    QHash<QString, int> m_savedHistoryCount;
     // Ejected with EJECT USB, so not pulled out by mistake
     QSet<QString> m_ejectedSticks;
     StickWriter* m_pStickWriter;

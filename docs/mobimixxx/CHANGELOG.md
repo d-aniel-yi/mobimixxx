@@ -1,5 +1,18 @@
 # mobimixxx changes
 
+## v0.12.0
+
+- HISTORY is now written into the stick's export.pdb the way a player does
+  it: at EXIT (or ⏏ USB) the session becomes the next "HISTORY nnn"
+  playlist, which rekordbox imports when the stick is plugged in. Matched
+  against an export.pdb from a real player. Only the history pages, new
+  free pages and the header change; a stick without history tables (or
+  without room) gets the playlist file as before. Saved twice in one
+  session (⏏ USB, then EXIT), the second one holds only the tracks since.
+- The OneLibrary key (from pyrekordbox) is in the source, ready for
+  reading and writing OneLibrary.
+- A README for the project.
+
 ## v0.11.0
 
 - ⏏ USB in the browse bar ejects a stick, as there is no eject button on a

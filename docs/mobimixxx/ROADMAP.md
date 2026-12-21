@@ -34,8 +34,8 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 | Utility page, My Settings | Works with a generated stick |
 | Enigma Jet, Stretch, Mobius and Roll effects | Measured, not yet listened to |
 | Writing cues, ratings, tag list, history, My Settings to the stick | Works with a generated stick, with backups and a question first |
-| History written into export.pdb as players do | Waiting for a sample from a real player |
-| OneLibrary (read and write) | Waiting for a decision about the key |
+| History written into export.pdb as players do | Done in 0.12.0 |
+| OneLibrary (read and write) | Key added in 0.12.0; needs SQLCipher in the build next |
 | Waveforms on the jog dials | Experiment, on its own branch |
 | Four stem decks on the Surface | Not tested yet |
 
@@ -51,8 +51,7 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 - Cues, ratings and MY SETTINGS are written to the rekordbox files of the
   stick, not to its OneLibrary database, so players that read OneLibrary do
   not see them yet.
-- The tag list is kept on the stick in a file of mobimixxx's own, and the
-  history is saved as a playlist file rather than into export.pdb.
+- The tag list is kept on the stick in a file of mobimixxx's own.
 
 ## Known issues
 

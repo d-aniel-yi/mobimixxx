@@ -2895,20 +2895,59 @@ void RekordboxFeature::saveHistory(const QString& onlyStick) {
         if (!onlyStick.isEmpty() && stick != onlyStick) {
             continue;
         }
-        const QStringList tracks = played.value(stick);
-        if (!QFileInfo::exists(stick)) {
+        // Saved once already this session (EJECT, then EXIT): only what came after
+        const QStringList tracks = played.value(stick).mid(m_savedHistoryCount.value(stick));
+        if (tracks.isEmpty() || !QFileInfo::exists(stick)) {
             continue;
         }
+        // The ids of the tracks in the stick's export.pdb
+        QList<quint32> trackIds;
+        {
+            QSqlQuery query(m_pTrackCollection->database());
+            query.prepare(QStringLiteral("SELECT rb_id FROM %1 WHERE location=:location")
+                            .arg(kRekordboxLibraryTable));
+            for (const auto& location : tracks) {
+                query.bindValue(":location", location);
+                if (query.exec() && query.next() && query.value(0).toUInt() > 0) {
+                    trackIds.append(query.value(0).toUInt());
+                }
+            }
+            query.finish();
+        }
+        const int count = static_cast<int>(played.value(stick).size());
         const QString path = mixxx::rekordbox::historyPath(stick, m_sessionStart);
         m_pStickWriter->request(StickWriter::Item::History,
                 stick,
                 tr("HISTORY: %n track(s) played from this stick.",
                         "",
                         static_cast<int>(tracks.size())),
-                [stick, path, tracks](StickWriter* pWriter) {
-                    return pWriter->replaceFile(stick,
+                [this, stick, path, tracks, trackIds, count](StickWriter* pWriter) {
+                    // As a player writes it: a HISTORY playlist in export.pdb,
+                    // which rekordbox imports
+                    const QString pdbPath = mixxx::rekordbox::exportPdbPath(stick);
+                    QFile file(pdbPath);
+                    QString error;
+                    if (trackIds.size() == tracks.size() && file.open(QIODevice::ReadOnly)) {
+                        QByteArray pdb = file.readAll();
+                        file.close();
+                        QString name;
+                        error = mixxx::rekordbox::addHistoryPlaylist(&pdb, trackIds, &name);
+                        if (error.isEmpty()) {
+                            error = pWriter->replaceFile(stick, pdbPath, pdb);
+                            if (error.isEmpty()) {
+                                m_savedHistoryCount.insert(stick, count);
+                                return error;
+                            }
+                        }
+                    }
+                    // Else a playlist file next to it
+                    error = pWriter->replaceFile(stick,
                             path,
                             mixxx::rekordbox::historyFile(stick, path, tracks));
+                    if (error.isEmpty()) {
+                        m_savedHistoryCount.insert(stick, count);
+                    }
+                    return error;
                 });
     }
 }

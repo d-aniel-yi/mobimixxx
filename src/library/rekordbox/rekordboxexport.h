@@ -32,6 +32,13 @@ QStringList readTagList(const QString& stickPath);
 /// The tag list file for `locations` (full paths on the stick)
 QByteArray tagListFile(const QString& stickPath, const QStringList& locations);
 
+/// Adds a history playlist of `trackIds` (in the order played) to the
+/// export.pdb in `pPdb`, as a player does: the next "HISTORY nnn" in the
+/// history playlists and its entries, which rekordbox imports. Only rows and
+/// free pages are added; nothing else in the file changes. Returns an error
+/// or nothing; on an error `pPdb` is left as it was.
+QString addHistoryPlaylist(QByteArray* pPdb, const QList<quint32>& trackIds, QString* pName);
+
 /// Where the history of a session that started at `start` goes
 QString historyPath(const QString& stickPath, const QDateTime& start);
 /// A playlist (M3U8, paths relative to the file) of `locations`
