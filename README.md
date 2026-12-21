@@ -1,130 +1,403 @@
-<p align="center"><img src="docs/mobimixxx/logo/mobimixxx-tile.png" width="260" alt="mobimixxx: a cat behind two decks and a mixer"></p>
+<!-- mobimixxx README. Mixxx's own README is in docs/mobimixxx/MIXXX-README.md -->
+
+```text
+                           @@@@@                                    @@@@@
+                          @@@@@@@@                                @@@@@@@
+                          @@@+=%@@@@                            @@@@@=+@@@
+                          @@@.  =@@@@@                        @@@@@*. :@@@
+                          @@@    :%@@@@@                    @@@@@%:    @@@
+                          @@%     .%@@@@@    @@@@@@@@@@    @@@@@%.     @@@
+                          @@%    =#-@@@@@@@@@@@@@@@@@@@@@@@@@@@%=#=    @@@
+                          @@@   --:@@@@@@@@@@@@@@@@@@@@@@@@@@@@%%:-   .@@@
+                           @@:   -@@@@@@@@@@@@@@@=+@@@@@@@@@@@@@@@+   -@@
+                           @@* :*@@@@@@@@@@@@@@@%  @@@@@@@@@@@@@@@@%- *@@
+                           @@@*@@@@@@@@@@@@@@@@@=  =@@@@@@@@@@@@@@@@@*@@@
+                            @@@@@@@@@@@@@@@@@@@@.  .@@@@@@@@@@@@@@@@@@@@
+                           @@@@@@@@@@@#++*@@@@@#    #@@@@@#++#@@@@@@@@@@@
+                           @@@@@@@@@= +@%:.#@@@=    +@@@+ -@%= =@@@@@@@@@
+                          @@@@@@@@@* .@@@%  @@@:    :@@@  #@@@. #@@@@@@@@@
+                          @@@@@@@@@%  #@@# .@@%      %@@: +@@#  %@@@@@@@@@
+                 @@@      @@@@@@@@@@%: =- -@@@:      :@@%- :=.=%@@@@@@@@@@      @@@
+                 @@@@@@@@@#*##%@@@@@@@%##@@@*..-++++: -%@@@%@@@@@@@@@@%#**@@@@@@@@@
+                          @%%#*+==+++###@@*:  =%@@@@@:  :*@@%#*+*++*+*##%@
+                 @@@@@@@@@@##########*+=:       =@@=       -+*###########@@@@@@@@@@
+                           @@@@@@@@@@@%%:        **        -%%@@@@@@@@@@@
+                          @@%+++++++**#%#=      .##.      -+*##*#######%@@@
+                  @@@@@@@@@@@@@@@@@#####@-   -++#+=#*-.   :#+=--+#@@@@@@@@@@@@@@@@
+                  @@         @%####@@@@@+.   ++:    :+=   :+@@@@%#++*#@          @
+                        @@@@@@@@@@@@@#=                      =#@@@@@@@@@@@@@
+                   @@@@@@@    @@@@%=.                          :+%@@@@    @@@@@@@
+                   @@@       @@@@@.                               %@@@@        @@
+                            @@@@@#                                *@@@@
+    @@@@@@@@@@@@@@@@@@@@@@@@@@%@@%.-%@@@@@@@@@@@@@@@@@@@@@@@@@@%-.%@@@@@@@@@@@@@@@@@@@@@@@@%%@@
+    @@@%@@@@@@@*++===++#@@@@@**+%@*@@@@%@@@@@@@@@@##@@@@@@@@@@@@@#@@%%@@@@@@#++===++#@@@@@#**#@@
+    @@@*%@@@%+=###%%%##*=+%@@@+*@@@@@@= +@@#******-:****#@@@@@@@@@@@##@@@%+=*##%%%###=+%@@@++@@@
+    @@@*%@@**%%#%%%@%%#%@%+#@#*+%@@@@@@@@@@@@@@@@@%%@@@@@@@@@@@@@@@@#%@@#+%@%#%%@%%%#@%**@%++%@@
+    @@@*%@#*@%%@@%*+#%@@%@@+%%+*@@@@@@@@%@@@@@%@@@@@@%@@@@@%@@@@@@@%++%%+@@%@@%#+*%@@%%@*#@++@@@
+    @@%**%=@@%@@:     -@@#@@=@@@@@@@@@@#**%@@@#%@@@@%#@@@@%*@@@@@@@@##@=@@#@@-     :@@%@@=@@@@@@
+    @@%**##@%@@%  +@= .@@@%@*%@@@@@@@@@#**%@@@#%@@@@%#@@@@%*@@@@@@@@##%*@%@@@  =@+  %@@%@##@@@@@
+    @@@*%@=@%%@@: .:. =@@#@@=@@@@@@@@@@@*%@@@@#%@@@#++*@@@%*@@@@@@@@##@-@@#@@= .:. -@@%%@=@@@@@@
+    @@@*%@*#@%%@@%*+#%@@%@@*#@@@@@@@@@@@*%@@@*++#@@@##%@@@#*%@@@@@@@##@#*@@%@@%#+*%@@%%@#*@@@@@@
+    @@@*%@@**@%#%%%@%%%#@%+#@@@@@@@@@@@@*%@@@%##%@@@%#@@@%+=+@@@@@@@##@@#+%@#%%%@%%%#%@**@@@@@@@
+    @@@%@@@@#=+#%%%%%%%#++%@@@@@@@@@@@@@#@@@@@%%@@@@%%@@@@@#@@@@@@@@%%@@@%++#%%%%%%%#+=#@@@@@@@@
+    @@@@@@@@@@%*+=-+==+*%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%*+==+-=+*%@@@@@@@@@@
+    @@@@++@++@++@++%++@++@++@++@@@@@@@@*-=@@@#-=%@@%=-#@@@=-*@@@@@@@@++@++@++@++%++@*+@*+%*+%@@@
+    @@@%+++++++++++++++++++++++%@@@@@@@=.:%@@*.:#@@#..*@@%:.=@@@@@@@%+++++++++++++++++++++++%@@@
+    @@@+@@@@@@@@@@@@@@@@@@@@@@%*@@@@@@@@%@@@@@%%@@@@%%@@@@@%@@@@@@@@*@@@@@@@@@@@@@@@@@@@@@@@+@@@
+    @@@+@@@@@@@@@@@@@@@@@@@@@@@*@@@@@@@:  #@@=  *@@*  =@@#  -@@@@@@@*@@@@@@@@@@@@@@@@@@@@@@@+@@@
+    @@@+@@@@@@@@@@@@@@@@@@@@@@@*@@@@@@@%+*@@@%**@@@@**%@@@*+%@@@@@@@*@@@@@@@@@@@@@@@@@@@@@@@+@@@
+    @@@+@@@@@@@@@@@@@@@@@@@@@@@*@@@@@@@=.:%@@+..#@@#..*@@%:.=@@@@@@@*@@@@@@@@@@@@@@@@@@@@@@@+@@@
+    @@@+%%%%%%%%%%%%%%%%%%%%%%#*@@@@@@@=.:%@@*.:#@@#..*@@%:.=@@@@@@@*#%%%%%%%%%%%%%%%%%%%%%%+@@@
+    @@@@#######################@@@ @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ @@@#######################@@@@
+     @@@@@@@@@@@@@@@@@@@@@@@@@@@@   @@@@@@@@@@@@@@@@@@@@@@@@@@@@   @@@@@@@@@@@@@@@@@@@@@@@@@@@@
+```
 
 # mobimixxx
 
-A standalone DJ player for Windows 10 and 11. Plug in a USB stick from
-rekordbox and play with a DDJ-FLX10. It is a fork of [Mixxx](https://mixxx.org).
+**A standalone DJ player for Windows, built on [Mixxx](https://mixxx.org).**
+Plug in a USB stick exported from rekordbox, and a DJ controller plus a
+Windows tablet behave like an XDJ-AZ, or two CDJ-3000s and a DJM-900: the
+same screens, the same buttons, the same habits. No laptop library, no
+setup before the set.
 
-[Download the latest version](https://github.com/d-aniel-yi/mobimixxx/releases/latest) ·
-[Changes](docs/mobimixxx/CHANGELOG.md) · [Roadmap](docs/mobimixxx/ROADMAP.md)
+[**Download the latest version**](https://github.com/d-aniel-yi/mobimixxx/releases/latest) ·
+[Changes](docs/mobimixxx/CHANGELOG.md) ·
+[Roadmap](docs/mobimixxx/ROADMAP.md) ·
+[Parity table](docs/mobimixxx/PARITY.md)
 
-Everything below is the README of Mixxx.
+Made by **DJ Grill** · [djgrill.house](https://djgrill.house) ·
+Instagram [@officialdjgrill](https://www.instagram.com/officialdjgrill)
 
-# Mixxx
+---
 
-[![GitHub latest tag](https://img.shields.io/github/tag/mixxxdj/mixxx.svg)](https://mixxx.org/download)
-[![Packaging status](https://repology.org/badge/tiny-repos/mixxx.svg)](https://repology.org/metapackage/mixxx/versions)
-[![Build status](https://github.com/mixxxdj/mixxx/actions/workflows/build.yml/badge.svg)](https://github.com/mixxxdj/mixxx/actions/workflows/build.yml)
-[![Coverage status](https://coveralls.io/repos/github/mixxxdj/mixxx/badge.svg)](https://coveralls.io/github/mixxxdj/mixxx)
-[![Zulip chat](https://img.shields.io/badge/zulip-join_chat-brightgreen.svg)](https://mixxx.zulipchat.com)
-[![Donate](https://img.shields.io/opencollective/all/mixxx?label=Donate)](https://mixxx.org/donate)
+## Contents
 
-[Mixxx] is Free DJ software that gives you everything you need to perform live
-DJ mixes. Mixxx works on GNU/Linux, Windows, and macOS.
+- [The goal](#the-goal)
+- [The hardware it was built on](#the-hardware-it-was-built-on)
+- [Getting started](#getting-started)
+- [How close to the players it is](#how-close-to-the-players-it-is)
+- [What mobimixxx adds to Mixxx](#what-mobimixxx-adds-to-mixxx)
+- [Writing to the stick](#writing-to-the-stick)
+- [Known limits](#known-limits)
+- [Credits and references](#credits-and-references)
+- [For developers and agents](#for-developers-and-agents)
+- [License](#license)
 
-## Quick Start
+## The goal
 
-To get started with Mixxx:
+Club gear works one way: a USB stick from rekordbox goes into the player, the
+browse screen opens by itself, and everything (cues, loops, waveforms, beat
+grids, phrases, MY SETTINGS) is already there. mobimixxx brings that workflow
+to a Windows machine and a DJ controller, so that practising at home feels
+exactly like playing on an XDJ-AZ, or on CDJ-3000s with a DJM-900, and the
+stick goes from home to the club and back without a thought:
 
-1. For live use, [download the latest stable version][download-stable].
-2. For experimentation and testing, [download a development release][download-testing].
-3. To live on the bleeding edge, clone the repo: `git clone https://github.com/mixxxdj/mixxx.git`
+- **Windows first.** Windows 10 and 11, on an old tablet as much as a new PC.
+- **Stick first.** No local library: the stick opens by itself and is the
+  library, as on a player. What you change while playing (cues, ratings,
+  tag list, history, MY SETTINGS) is written back to the stick for rekordbox
+  and the players.
+- **Player first.** The screens follow the XDJ-AZ and CDJ-3000 layouts, made
+  for touch, and the controller works like the player's own buttons.
+- **Full parity** with those players, in screens and functions, is the
+  measure of done. See [how close it is](#how-close-to-the-players-it-is).
 
-## Bug tracker
+## The hardware it was built on
 
-The Mixxx team uses [Github Issues][issues] to manage Mixxx development.
+mobimixxx was built for, and tested with:
 
-Have a bug or feature request? [File a bug on Github][fileabug].
+| | |
+| --- | --- |
+| Controller | **Pioneer DJ DDJ-FLX10**: four decks, all button and pad lights, jog displays, Beat FX, Sound Color FX, stems |
+| Computer | **Microsoft Surface Pro (2017)**: Intel Core i7-7660U, 8 GB of RAM, touch screen, Windows 10 |
+| Music | USB sticks exported from rekordbox, through a USB hub |
 
-Want to get involved in Mixxx development? Assign yourself a bug from the [easy
-bug list][easybugs] and get started!
-Read [CONTRIBUTING](CONTRIBUTING.md) for more information.
+It runs on any 64-bit Windows 10 or 11 PC. Other controllers work through
+Mixxx's controller mappings, but only the FLX10 mapping has the player
+behaviour. The 2017 Surface is the floor it is tuned for: modest CPU, 8 GB
+of memory, and a touch screen instead of a mouse.
 
-## Building Mixxx
+## Getting started
 
-First, open a terminal (on Windows, use "**x64 Native Tools Command Prompt for
-[VS 2022][visualstudio2022]**"), download the mixxx
-source code and navigate to it:
+1. Download the zip of the [latest release](https://github.com/d-aniel-yi/mobimixxx/releases/latest)
+   and unzip it anywhere.
+2. Plug in the DDJ-FLX10 (with Pioneer's FLX10 driver installed) and start
+   `mixxx.exe`.
+3. Plug in a rekordbox USB stick. It opens in BROWSE by itself; if it holds
+   MY SETTINGS, you are asked whether to load them.
+4. Later versions: UTILITY > CHECK FOR UPDATE.
 
-    $ git clone https://github.com/mixxxdj/mixxx.git
-    $ cd mixxx
+Settings live in UTILITY, the way a player keeps them. The deck, browse and
+mixer behave as described in the XDJ-AZ manual; [PARITY.md](docs/mobimixxx/PARITY.md)
+lists what differs.
 
-Download the required dependencies and set up the build environment by running the
-corresponding command for your operating system:
+## How close to the players it is
 
-| Platform | Command | Requirements |
-| -- | ------- | ------------ |
-| Windows | `tools\windows_buildenv.bat` | ~2.5 GB download, ~9 GB disk space |
-| macOS | `source tools/macos_buildenv.sh setup` | ~1.5 GB download, ~3 GB disk space |
-| Debian/Ubuntu | `tools/debian_buildenv.sh setup` | ~200 MB download, ~1 GB disk space |
-| Fedora | `tools/rpm_buildenv.sh setup` | ~200 MB download, ~1 GB disk space |
-| Flatpak | `tools/flatpak_buildenv.sh setup` | ~2.6 GB download, ~5 GB disk space |
-| Other Linux distros | See the [wiki article](https://github.com/mixxxdj/mixxx/wiki/Compiling%20on%20Linux) | |
+[PARITY.md](docs/mobimixxx/PARITY.md) goes through every screen and function
+of the XDJ-AZ and CDJ-3000 manuals. As of 0.12:
 
-To build Mixxx, run
+| | Rows |
+| --- | --- |
+| **Same**: there and works the same way | 46 |
+| **Close**: there, with a noted difference | 6 |
+| **Missing** | 2 |
+| **Does not apply** (streaming, X-PAD) | 2 |
 
-    $ mkdir build
-    $ cd build
-    $ cmake ..
-    $ cmake --build .
+So 52 of the 54 rows that apply are there, and 46 work exactly as on the
+players. Writing back to the stick works for rekordbox-format sticks; the
+last big piece is OneLibrary (see [Known limits](#known-limits)).
 
-There should now be a `mixxx` executable in the current directory that you can
-run. Alternatively, can generate a package using `cpack`.
+The **Close** rows: browse categories are fixed rather than chosen in
+rekordbox; the track list shows all columns instead of one chosen column;
+INFO lives in the top bar; ZOOM is on screen and GRID on the FLX10; vinyl
+speed adjust has start and brake times but not touch/release; no screen
+background colour. **Missing**: jog display brightness from the app, and
+booth/mic output settings.
 
-For building and installing Mixxx as a Flatpak, check the documentation in [packaging/flatpak/README.md](packaging/flatpak/README.md).
+## What mobimixxx adds to Mixxx
 
-Detailed build instructions for each target OS can be found [on the wiki](https://github.com/mixxxdj/mixxx/wiki#compile-mixxx-from-source-code)
+Everything below is new in mobimixxx; the rest is Mixxx 2.6.
 
-## Documentation
+### The screens (skin `mobimixxx`)
 
-For help using Mixxx, there are a variety of options:
+- **WAVEFORM and BROWSE** screens laid out after the XDJ-AZ, in 2 DECK,
+  2/4 DECK and 4 DECK views, built for a touch screen: swipe to scroll and
+  glide, tap and double tap, hold.
+- Deck cards with track number, remain/elapsed time, tempo and range,
+  Master Tempo, BPM, key, quantize; the whole-track waveform with cues,
+  memory cues and **phrases**, or a 30-second time scale.
+- **BLUE, RGB and 3 BAND** waveforms (big and whole-track), playhead at
+  the centre or left, zoom.
+- Touch popups: KEY SHIFT, BEAT JUMP, QUANTIZE beat value.
+- Calibrated level meter (a loud track reaches red at trim 11 o'clock), a
+  peak limiter on the main output, original graphics throughout.
+- **UTILITY** takes the whole screen, as on a player (all settings below).
 
-- [Mixxx manual][manual]
-- [Mixxx wiki][wiki]
-- [Hardware Compatibility]
-- [Creating Skins]
+### Browse and the library
 
-## Translation
+- **The stick is the library**: plugging in a rekordbox stick opens it,
+  with its playlists, tracks, cues, loops, beat grids, waveforms, phrases,
+  colours and ratings. Pulling it out closes it.
+- Categories **PLAYLIST, MATCHING, GENRE, ARTIST, ALBUM, TRACK, YEAR, KEY,
+  BPM, HISTORY, TAG LIST**; ONLY MATCHING by key or BPM; a **preview**
+  column; text sizes S, M, L.
+- **PLAYLIST BANK** (four slots and a bin), **TAG LIST** (one per stick,
+  up to 100 tracks), **HISTORY**, **INFO** with Information Jump.
+- An **on-screen keyboard** for searching.
 
-Help to spread Mixxx with translations into more languages, as well as to update and ensure the accuracy of existing translations.
+### The decks
 
-- [Help translate content]
-- [Mixxx i18n wiki]
-- [Mixxx localization forum]
-- [Mixxx glossary]
+- **AUTO CUE** to the first sound, with every AUTO CUE LEVEL of the
+  players (memory cue, hot cue, -36 to -78 dB).
+- **Hot cues and memory cues** as on a player: MEMORY, DELETE and CALL;
+  hot cue AUTO LOAD and COLOR; **SMART CUE**.
+- **QUANTIZE** beat value (1/8 to 1 beat), BEAT JUMP lengths, KEY SHIFT.
+- **PLAY MODE** SINGLE or CONTINUE, **LOAD LOCK**, **VINYL START** and
+  **VINYL BRAKE** times, jog bend modes.
+- **Stems**: pre-made stem files on the stick are played as stems; the
+  originals stay untouched.
 
-## Community
+### The mixer
 
-Mixxx is a vibrant community of hackers, DJs and artists. To keep track of
-development and community news:
+- CROSSFADER and CH FADER **curves** 1 to 3, **EQ or ISO**, **TALKOVER**
+  level, headphones **MONO SPLIT**, as on a DJM.
+- Beat FX and Sound Color FX on the FLX10, with every effect checked by
+  recording the output.
 
-- Chat with us on [Zulip][zulip].
-- Follow us on [Mastodon], [Bluesky] and [Facebook].
-- Subscribe to the [Mixxx Blog][blog].
-- Post on the [Mixxx forums][discourse].
+### The DDJ-FLX10
+
+A new mapping (`res/controllers/mobimixxx-DDJ-FLX10.*`): four decks, every
+button and pad light, jog display information, Beat FX with channel select,
+Sound Color FX, stems, Master Tempo on a held KEY SYNC, and the player
+behaviours above. Tested by `tools/mobimixxx/test_flx10_mapping.js`
+(1,497 inputs, 1,342 outputs) and a 75-check run inside the app.
+
+### Safety on stage
+
+- **Decks play from a copy.** A track loaded on a deck is copied to the
+  computer first, and the deck plays the copy until it loads the next one.
+  Pulling a stick out, even the wrong one, is not heard.
+- **⏏ USB** ejects a stick from the app (hubs have no eject button): what
+  belongs on it is saved first, and it is safe to pull.
+- An **emergency loop** keeps a deck going if it reads a file that
+  disappears (files over 120 MB are not copied).
+- **Updates** from inside the app, from this repository's releases.
+- **Windows tuning**: high priority and no power throttling while playing,
+  counters for sound dropouts and late reads on UTILITY.
+
+## Writing to the stick
+
+What you change while playing goes back to the stick, the way a player
+writes it, so rekordbox and the players see it:
+
+| What | Where it goes |
+| --- | --- |
+| Hot cues and memory cues | The track's ANLZ files (DAT and EXT), when it leaves a deck, at EXIT or at ⏏ USB |
+| Ratings | The track's row in `export.pdb` (one byte) |
+| History | A new `HISTORY nnn` playlist in `export.pdb`, at EXIT or ⏏ USB, which rekordbox imports |
+| MY SETTINGS | `MYSETTING.DAT` and `MYSETTING2.DAT` |
+| Tag list | `PIONEER/mobimixxx/taglist.m3u8` (mobimixxx's own) |
+
+UTILITY > WRITE TO USB chooses which of these happen. ASK FIRST (on at first)
+asks before every save. Before a file is changed the first time in a session,
+a copy goes to `PIONEER/mobimixxx/backup/<date time>/` (five sessions kept).
+Files are replaced whole and atomically, and only inside the stick's own
+folders. Cues and rows you did not touch keep their original bytes.
+
+## Known limits
+
+- **OneLibrary.** Newer players such as the XDJ-AZ read the stick's
+  OneLibrary database (`exportLibrary.db`). mobimixxx reads and writes the
+  rekordbox-format files; OneLibrary needs SQLCipher in the build, which is
+  next on the [roadmap](docs/mobimixxx/ROADMAP.md) (the key is in
+  `src/library/rekordbox/onelibrarykey.h`). Until then a stick that has
+  OneLibrary says so the first time you save, and those players will not
+  see the changes.
+- Switching Beat FX can, rarely, skip the effect for one audio buffer
+  (a few milliseconds), from Mixxx's effect engine.
+- Only the FLX10 has the player behaviour; other controllers work as in
+  Mixxx.
+- Windows only for releases. It builds on Linux (used for testing) and
+  should build on macOS, untested.
+
+## Credits and references
+
+**[Mixxx](https://mixxx.org)** ([source](https://github.com/mixxxdj/mixxx)).
+mobimixxx is Mixxx 2.6 underneath: the audio engine, decoders, effects,
+controller system, beat and key analysis, and the rekordbox reader are all
+theirs. Thank you to the Mixxx team and everyone who has contributed to it;
+none of this would exist without twenty years of their work. Mixxx's own
+README is kept in [docs/mobimixxx/MIXXX-README.md](docs/mobimixxx/MIXXX-README.md).
+
+Projects we learned from and drew on:
+
+| Project | What it gave us |
+| --- | --- |
+| [BiteDJ](https://github.com/TeamDeckshark/bitedj) by Team Deckshark | The idea of a USB-stick-first, touch-driven standalone player built on Mixxx (BiteDJ targets embedded Linux; mobimixxx does the same for Windows) |
+| [xdj-az-mods](https://github.com/Kyle-Hosman/xdj-az-mods) and [xdj-az-emu](https://github.com/Kyle-Hosman/xdj-az-emu) by Kyle Hosman | Full-size screenshots and measurements of the XDJ-AZ screens, used to lay out the skin. Nothing was copied: the drawings and code here are our own |
+| [pyrekordbox](https://github.com/dylanljones/pyrekordbox) by Dylan Jones (MIT) | The layout and defaults of MY SETTINGS, the OneLibrary key, and a second reader to check our ANLZ writes against |
+| [Crate Digger](https://github.com/Deep-Symmetry/crate-digger) by Deep Symmetry | The documented `export.pdb` and ANLZ formats, and the Kaitai Struct specs Mixxx's rekordbox reader is built from |
+| AlphaTheta / Pioneer DJ manuals | The XDJ-AZ and CDJ-3000 manuals, for how each screen and setting behaves (the XDJ-AZ manual covers its DJM-style mixer settings too) |
+
+An `export.pdb` from the creator's own stick, written by a player, was used
+to match how players write history.
+
+mobimixxx is not affiliated with or endorsed by AlphaTheta, Pioneer DJ or
+rekordbox. Their names are used only to describe compatibility; no logos or
+graphics of theirs are used, and no player firmware is used or changed.
+
+### Creator
+
+**DJ Grill**: [djgrill.house](https://djgrill.house) ·
+[@officialdjgrill on Instagram](https://www.instagram.com/officialdjgrill).
+
+## For developers and agents
+
+Everything needed to pick this up and keep going.
+
+### Branches and history
+
+- `mobimixxx` is the working branch; `2.6` is Mixxx as forked.
+  `git diff b90225a79f mobimixxx` shows everything mobimixxx changed.
+- **One feature per commit**, so any one can be reviewed or reverted.
+- Every tested build gets a branch `builds/v<version>-<name>`; pushing one
+  publishes the GitHub release that the in-app updater finds
+  (`/releases/latest`).
+- Each change also updates [CHANGELOG.md](docs/mobimixxx/CHANGELOG.md),
+  and where it applies [ROADMAP.md](docs/mobimixxx/ROADMAP.md) and
+  [PARITY.md](docs/mobimixxx/PARITY.md). The version is in
+  `res/skins/mobimixxx/version.txt`.
+
+### Conventions
+
+- Upstream files change as little as possible. New files are mobimixxx's
+  own; changes inside upstream files carry a `mobimixxx:` comment.
+- mobimixxx controls live in the group `[mobimixxx]`, made in
+  `src/coreservices.cpp` with `add(name, default, persist)`.
+- The skin is a legacy XML skin with one style sheet
+  (`res/skins/mobimixxx/style.qss`). Popups made in C++ are parented to a
+  skin widget so the style sheet reaches them.
+- Graphics are original. No Pioneer, AlphaTheta or rekordbox logos.
+
+### Where things are
+
+| Area | Files |
+| --- | --- |
+| Skin | `res/skins/mobimixxx/` (`skin.xml`, `topbar.xml`, `library.xml`, `deck.xml`, `card.xml`, `lane.xml`, `utility.xml`, `style.qss`) |
+| Stick: browse, import, categories, bank, tag list, history, INFO, CONTINUE, eject | `src/library/rekordbox/rekordboxfeature.cpp` |
+| Stick: writing | `stickwriter.*` (backups, questions, atomic replace), `rekordboxcues.*` (ANLZ cue lists), `rekordboxexport.*` (export.pdb ratings and history, tag list), `rekordboxmysettings.*` |
+| OneLibrary key | `src/library/rekordbox/onelibrarykey.h` |
+| Deck copies and eject | `src/util/stickcache.*`, `src/util/ejectdrive.*`, hook in `src/engine/cachingreader/cachingreaderworker.cpp` |
+| Auto cue, memory cues, Smart Cue | `src/engine/controls/cuecontrol.cpp` |
+| Quantize beat value | `src/engine/controls/quantizebeats.h` |
+| Widgets | `src/widget/` `wdeckinfo`, `wplaylistbank`, `wbrowsecategories`, `trackinfopanel`, `choicepanel`, `touchscroll`, `touchkeyboard` |
+| Waveform, mixer and EQ settings | `src/mixxxmainwindow.cpp` |
+| Updater | `src/util/playerupdater.cpp` |
+| FLX10 | `res/controllers/mobimixxx-DDJ-FLX10.midi.xml`, `mobimixxx-DDJ-FLX10-scripts.js` |
+| Formats | `lib/rekordbox-metadata/` (Kaitai specs for export.pdb and ANLZ) |
+
+### Building
+
+Linux, for development and tests (Ubuntu with Qt 6 and Mixxx's
+dependencies):
+
+```sh
+cmake -S . -B ../build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+ninja -C ../build mixxx
+```
+
+Windows builds run in GitHub Actions
+(`.github/workflows/mobimixxx-windows.yml`) on every push to `mobimixxx`:
+the mapping and updater tests, then Mixxx's Windows build environment
+(cached between runs), then the build. `mobimixxx-release.yml` turns a
+passed build into a release when a `builds/**` branch is pushed.
+
+MSVC is stricter than GCC here; watch for Windows macros (`small`, `near`,
+`far`, `min`, `max`) used as names, and for `std::array` iterators taken
+as pointers.
+
+### Testing
+
+| Tool | What it checks |
+| --- | --- |
+| `node tools/mobimixxx/test_flx10_mapping.js` | Every FLX10 input and light, without the app (grep the output for FAIL) |
+| `tools/mobimixxx/test_flx10_in_app.py <fifo dir>` | 75 checks in the running app through a virtual FLX10 |
+| `tools/mobimixxx/test_fx_sound.py` | Records the output and checks every effect makes sound |
+| `tools/mobimixxx/test_update.ps1` | The updater, on Windows |
+
+Switches for test runs (environment variables): `MOBIMIXXX_TEST_MIDI` and
+`MOBIMIXXX_TEST_MIDI_NAME` (a virtual controller over named pipes, which
+also takes `get <group>,<key>` and `set <group>,<key> <value>`),
+`MOBIMIXXX_TEST_TOUCH` (mouse clicks count as touches),
+`MOBIMIXXX_TEST_EJECT` (eject hides a folder instead of a drive),
+`MOBIMIXXX_UPDATE_URL` (another release feed).
+
+Testing against real files: a generated stick is enough for most things,
+but stick writing is checked against real rekordbox and player files, read
+back with an independent reader (pyrekordbox, or a small Python parser of
+the page layout).
+
+### Things worth knowing
+
+- A persisted control is written to the configuration file only when the
+  app closes; read the live control, not the config.
+- Some Mixxx preference controls are read-only to others
+  (`[Waveform],WaveformOverviewType`, `draw_overview_minute_markers`): use
+  `forceSet` and also write the configuration.
+- `ControlObject::valueChanged` does not fire for the owner's own `set()`.
+- rekordbox cue times in ms are frames ÷ sample rate × 1000 plus a timing
+  offset (MP3 decoders differ). Hot cues are indices 0 to 15, memory cues 16
+  and up; the first memory cue is the main cue.
+- `export.pdb`: tables are chains of pages, an index page first, then data
+  pages; the last data page points at the table's spare page. Rows are
+  added at the end of the heap; deleted rows stay, marked absent. See
+  `rekordboxexport.cpp` for history and ratings.
+- MY SETTINGS: 104-byte header, 40 data bytes (each value 0x80 + choice),
+  CRC16-XMODEM of the data.
+- Never write outside the stick's own folders, always replace whole files
+  atomically, back up first and ask unless the user turned that off.
 
 ## License
 
-Mixxx is released under the GPLv2. See the LICENSE file for a full copy of the
-license.
-
-[mixxx]: https://mixxx.org
-[download-stable]: https://mixxx.org/download/#stable
-[download-testing]: https://mixxx.org/download/#testing
-[issues]: https://github.com/mixxxdj/mixxx/issues
-[fileabug]: https://github.com/mixxxdj/mixxx/issues/new/choose
-[mastodon]: https://floss.social/@mixxx
-[Bluesky]: https://bsky.app/profile/mixxx.bsky.social
-[facebook]: https://www.facebook.com/pages/Mixxx-DJ-Software/21723485212
-[blog]: https://mixxx.org/news/
-[manual]: https://manual.mixxx.org/
-[wiki]: https://github.com/mixxxdj/mixxx/wiki
-[visualstudio2022]: https://docs.microsoft.com/visualstudio/install/install-visual-studio?view=vs-2022
-[easybugs]: https://github.com/mixxxdj/mixxx/issues?q=is%3Aopen+is%3Aissue+label%3Aeasy
-[creating skins]: https://mixxx.org/wiki/doku.php/Creating-Skins
-[help translate content]: https://explore.transifex.com/mixxx-dj-software/
-[Mixxx i18n wiki]: https://github.com/mixxxdj/mixxx/wiki/Internationalization
-[Mixxx localization forum]: https://mixxx.discourse.group/c/translation/13
-[hardware compatibility]: https://manual.mixxx.org/2.3/en/hardware/manuals.html
-[zulip]: https://mixxx.zulipchat.com/
-[discourse]: https://mixxx.discourse.group/
+GPL-2.0-or-later, as Mixxx: see [LICENSE](LICENSE). The OneLibrary key comes
+from pyrekordbox (MIT).
