@@ -151,15 +151,15 @@ QList<std::pair<QString, QByteArray>> mySettingsFiles(
     onOffTo(&data, kMasterTempo, settings.masterTempo);
     if (settings.tempoRange) {
         constexpr std::array<double, 4> kRanges = {0.06, 0.10, 0.16, 1.0};
-        const auto* pClosest = std::min_element(kRanges.begin(), kRanges.end(),
+        const auto pClosest = std::min_element(kRanges.begin(), kRanges.end(),
                 [&](double a, double b) {
                     return std::abs(a - *settings.tempoRange) < std::abs(b - *settings.tempoRange);
                 });
-        put(&data, kTempoRange, static_cast<int>(pClosest - kRanges.begin()));
+        put(&data, kTempoRange, static_cast<int>(std::distance(kRanges.begin(), pClosest)));
     }
     if (settings.beatJumpBeats) {
         constexpr std::array<double, 8> kBeats = {0.5, 1, 2, 4, 8, 16, 32, 64};
-        const auto* pFound = std::find(kBeats.begin(), kBeats.end(), *settings.beatJumpBeats);
+        const auto pFound = std::find(kBeats.begin(), kBeats.end(), *settings.beatJumpBeats);
         if (pFound != kBeats.end()) {
             put(&data2, kBeatJump, static_cast<int>(pFound - kBeats.begin()));
         }
