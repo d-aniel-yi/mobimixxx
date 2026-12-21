@@ -500,6 +500,7 @@ void CoreServices::createStandaloneControls() {
     add("play_mode", 0, true); // 0 SINGLE, 1 CONTINUE
     add("xfader_curve", 0, true); // CURVE 1 to 3, as on a DJM
     add("fader_curve", 1, true);
+    add("waveform_divisions", 1, true); // 0 time scale, 1 phrases
     add("smart_cue", 0, true);
     // What may be written to the stick, and whether to ask first
     for (const char* item : {"write_cues", "write_history", "write_mysettings",

@@ -835,7 +835,9 @@ void WOverview::drawMinuteMarkers(QPainter* pPainter) {
     const double trackSeconds = samplePositionToSeconds(getTrackSamples());
 
     QLineF line;
-    pPainter->setPen(QPen(m_axesColor, m_scaleFactor));
+    // mobimixxx: the skin hides the axes, but the time scale still shows
+    const QColor markerColor = m_axesColor.alpha() > 0 ? m_axesColor : QColor(255, 255, 255, 200);
+    pPainter->setPen(QPen(markerColor, m_scaleFactor));
     pPainter->setOpacity(1.0);
 
     const double overviewHeight = m_orientation == Qt::Horizontal ? height() : width();
@@ -843,8 +845,10 @@ void WOverview::drawMinuteMarkers(QPainter* pPainter) {
     const double lowerMarkerYPos = overviewHeight * 0.92;
     double currentMarkerXPos;
     const int iWidth = m_orientation == Qt::Horizontal ? width() : height();
-    for (double currentMarkerSeconds = 60; currentMarkerSeconds < trackSeconds;
-            currentMarkerSeconds += 60) {
+    // mobimixxx: every 30 seconds, as the time scale of a player
+    constexpr double kMarkerSeconds = 30;
+    for (double currentMarkerSeconds = kMarkerSeconds; currentMarkerSeconds < trackSeconds;
+            currentMarkerSeconds += kMarkerSeconds) {
         currentMarkerXPos = currentMarkerSeconds / trackSeconds * iWidth;
 
         if (m_orientation == Qt::Horizontal) {

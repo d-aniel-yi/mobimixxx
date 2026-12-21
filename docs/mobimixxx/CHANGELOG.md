@@ -46,6 +46,8 @@ Player features:
   0.5, 1 or 2 seconds, like a turntable. PLAY again during it stops.
 - UTILITY > LOAD LOCK: UNLOCK lets a track load onto a deck that plays.
 - The whole-track waveform follows WAVEFORM (3 BAND, RGB or BLUE) too.
+- UTILITY > DIVISIONS: the whole-track waveform shows its phrases (as at
+  first) or a time scale every 30 seconds, as on the XDJ-AZ.
 - UTILITY > CROSSFADER and CH FADER CURVE 1 to 3, and PHONES STEREO or
   MONO SPLIT, as on a DJM.
 - UTILITY now takes the whole screen, and is rearranged so everything fits, SAVE MY SETTINGS among the

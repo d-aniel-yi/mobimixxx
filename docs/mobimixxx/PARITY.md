@@ -45,7 +45,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | HOT CUE strip with times | Same | Touch plays a cue |
 | Title, track number, time, tempo, range, BPM | Same | Touch time, range, MT, BPM and QUANTIZE to change them |
 | MASTER in orange, SYNC | Same | |
-| Whole track with cues and phrases | Same | |
+| Whole track with cues and phrases | Same | Or a 30 second time scale (DIVISIONS on UTILITY) |
 | Phase meter | Same | |
 | BEAT FX: tempo, name, beats, time | Same | |
 | X-PAD | n/a | The FLX10 has none |

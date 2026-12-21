@@ -320,6 +320,21 @@ void MixxxMainWindow::initialize() {
     m_pXfaderCurve = make_parented<ControlProxy>(
             QStringLiteral("[mobimixxx]"), QStringLiteral("xfader_curve"), this);
     m_pXfaderCurve->connectValueChanged(this, [this](double) { applyCrossfaderCurve(); });
+    // WAVEFORM DIVISIONS: the whole track with a time scale, or its phrases
+    m_pDivisions = make_parented<ControlProxy>(
+            QStringLiteral("[mobimixxx]"), QStringLiteral("waveform_divisions"), this);
+    const auto applyDivisions = [pConfig = m_pCoreServices->getSettings()](double value) {
+        // Kept by the waveform preferences, read-only to others
+        const ConfigKey key(QStringLiteral("[Waveform]"),
+                QStringLiteral("draw_overview_minute_markers"));
+        const double markers = value > 0 ? 0 : 1;
+        pConfig->setValue(key, markers > 0);
+        if (ControlObject* pControl = ControlObject::getControl(key, ControlFlag::NoAssertIfMissing)) {
+            pControl->forceSet(markers);
+        }
+    };
+    applyDivisions(m_pDivisions->get());
+    m_pDivisions->connectValueChanged(this, applyDivisions);
 
     connect(this,
             &MixxxMainWindow::skinLoaded,
