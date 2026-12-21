@@ -1,5 +1,7 @@
 #include "mixxxmainwindow.h"
 
+#include "waveform/overviewtype.h"
+
 #include <QCheckBox>
 #include <QCloseEvent>
 #include <QDebug>
@@ -866,11 +868,30 @@ void MixxxMainWindow::createWaveformControls() {
             WaveformWidgetType::Simple, // blue
     };
     const auto* const pType = std::find(std::begin(kTypes), std::end(kTypes), pFactory->getConfigType());
+    const double colorChoice =
+            pType == std::end(kTypes) ? 0 : static_cast<double>(pType - std::begin(kTypes));
+    // The whole track too: 3 band, RGB, or shades of the skin's blue. Its
+    // control is read-only, kept by the waveform preferences.
+    const auto setOverview = [pConfig = m_pCoreServices->getSettings()](int choice) {
+        static constexpr mixxx::OverviewType kOverviews[] = {
+                mixxx::OverviewType::Filtered,
+                mixxx::OverviewType::RGB,
+                mixxx::OverviewType::HSV,
+        };
+        const ConfigKey key(QStringLiteral("[Waveform]"), QStringLiteral("WaveformOverviewType"));
+        const int overview = static_cast<int>(kOverviews[choice]);
+        pConfig->setValue(key, overview);
+        if (ControlObject* pControl = ControlObject::getControl(key, ControlFlag::NoAssertIfMissing)) {
+            pControl->forceSet(overview);
+        }
+    };
+    setOverview(static_cast<int>(colorChoice));
     add("waveform_color",
-            pType == std::end(kTypes) ? 0 : static_cast<double>(pType - std::begin(kTypes)),
-            [pFactory](double value) {
-                const auto type = kTypes[std::clamp(static_cast<int>(value), 0, 2)];
-                pFactory->setWidgetTypeFromHandle(pFactory->findHandleIndexFromType(type));
+            colorChoice,
+            [pFactory, setOverview](double value) {
+                const int choice = std::clamp(static_cast<int>(value), 0, 2);
+                pFactory->setWidgetTypeFromHandle(pFactory->findHandleIndexFromType(kTypes[choice]));
+                setOverview(choice);
             });
     constexpr double kLeft = 0.2;
     add("playhead_left", pFactory->getPlayMarkerPosition() < 0.35, [pFactory](double value) {

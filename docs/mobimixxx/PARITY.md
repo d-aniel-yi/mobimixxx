@@ -41,7 +41,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Beats ahead under the waveform | Same | Also at 8 |
 | Beats to the next cue | Same | |
 | Playhead left or in the centre | Same | On UTILITY |
-| BLUE, RGB and 3 BAND waveforms | Close | The big waveforms. The whole track stays in 3 band |
+| BLUE, RGB and 3 BAND waveforms | Same | The big waveforms and the whole track |
 | HOT CUE strip with times | Same | Touch plays a cue |
 | Title, track number, time, tempo, range, BPM | Same | Touch time, range, MT, BPM and QUANTIZE to change them |
 | MASTER in orange, SYNC | Same | |
@@ -71,4 +71,4 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Auto cue level | Same | Memory Cue, Hot Cue, -78 to -36 dB |
 | Load lock | Same | LOCK or UNLOCK on UTILITY |
 | Waveform and background colour | Close | No background colour |
-| Jog ring and jog display brightness | Missing | |
+| Jog ring and jog display brightness | n/a | Set on the FLX10 itself |

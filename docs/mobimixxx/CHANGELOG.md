@@ -45,6 +45,9 @@ Player features:
 - UTILITY > VINYL START: in vinyl mode, PLAY speeds the deck up over
   0.5, 1 or 2 seconds, like a turntable. PLAY again during it stops.
 - UTILITY > LOAD LOCK: UNLOCK lets a track load onto a deck that plays.
+- The whole-track waveform follows WAVEFORM (3 BAND, RGB or BLUE) too.
+- UTILITY rearranged so everything fits, SAVE MY SETTINGS among the
+  buttons at the bottom.
 
 ## v0.9.1
 
