@@ -23,10 +23,10 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Second column of your choice | Close | All columns at once, scroll sideways |
 | Three text sizes | Same | |
 | Matching keys green | Same | |
-| Tag List | Close | Forgotten when the app closes |
-| History | Close | Of this session only |
+| Tag List | Same | One per stick, up to 100 tracks, kept on the stick |
+| History | Close | Saved to the stick at EXIT as a playlist file rekordbox can import; players write it into export.pdb |
 | Playlist Bank | Same | Four banks under the playlists. Kept on this computer, not on the stick |
-| INFO for a track | Close | INFO in the top bar. Touch artist, album, genre, BPM or key to see those tracks. No EDIT RATING, as the stick is not written to |
+| INFO for a track | Close | INFO in the top bar. Touch artist, album, genre, BPM or key to see those tracks. Touch the stars to rate; saved to the stick |
 | Search with an on-screen keyboard | Close | The keyboard of Windows |
 | Streaming, cloud, Wi-Fi, Bluetooth | n/a | |
 
@@ -59,12 +59,13 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | On the player | Here | |
 | --- | --- | --- |
 | MY SETTINGS LOAD | Same | |
-| MY SETTINGS SAVE | n/a | Nothing is written to the stick |
+| MY SETTINGS SAVE | Same | On UTILITY |
 | Tempo range, master tempo, quantize | Same | |
 | Vinyl speed adjust | Close | Brake time. No start time, and not for a touch of the platter |
 | Quantize beat value | Same | 1/8 to 1. With SYNC on, jumps stay on the beat |
 | Beat jump beat value | Same | 1/2 to 64, 16 at first |
 | Hot cue auto load | Close | Always on |
+| Cues saved to the stick | Same | Hot cues and memory cues, when a track leaves a deck or at EXIT |
 | Auto cue level | Same | Memory Cue, Hot Cue, -78 to -36 dB |
 | Load lock | Close | Always on |
 | Waveform and background colour | Close | No background colour |

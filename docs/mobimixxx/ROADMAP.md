@@ -49,6 +49,11 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 - Nothing is written to the USB stick.
 - Tag List and history last for one session and are not saved to the stick.
 
+## Known issues
+
+- Switching Beat FX can, once in a while, skip the effect for one audio
+  buffer (a few milliseconds) while the new effect gets ready. No crash.
+
 ## After parity: 1.1
 
 Ideas for once the players are matched.
