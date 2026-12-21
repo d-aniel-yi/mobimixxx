@@ -180,11 +180,11 @@ QByteArray listTag(const QList<SavedCue>& cues,
 } // namespace
 
 bool SavedCue::sameAs(const SavedCue& other) const {
-    const auto near = [](quint32 a, quint32 b) {
+    const auto within = [](quint32 a, quint32 b) {
         return (a > b ? a - b : b - a) <= 1;
     };
-    return hotCue == other.hotCue && loop == other.loop && near(timeMillis, other.timeMillis) &&
-            (!loop || near(loopMillis, other.loopMillis));
+    return hotCue == other.hotCue && loop == other.loop && within(timeMillis, other.timeMillis) &&
+            (!loop || within(loopMillis, other.loopMillis));
 }
 
 void rememberAnalysis(const QString& location, const Analysis& analysis) {
