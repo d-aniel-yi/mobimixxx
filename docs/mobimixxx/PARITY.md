@@ -67,6 +67,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Quantize beat value | Same | 1/8 to 1. With SYNC on, jumps stay on the beat |
 | Beat jump beat value | Same | 1/2 to 64, 16 at first |
 | Hot cue auto load | Close | Always on |
+| Hot cue colour | Same | COLOR in the HOT CUE row of UTILITY |
 | Cues saved to the stick | Same | Hot cues and memory cues, when a track leaves a deck or at EXIT |
 | Auto cue level | Same | Memory Cue, Hot Cue, -78 to -36 dB |
 | Load lock | Same | LOCK or UNLOCK on UTILITY |

@@ -865,7 +865,12 @@ const setUpPads = function(deck) {
         if (status > 0) {
             const isLoop = get(group, `hotcue_${number}_type`) === 4;
             const running = isLoop && status === 2 && looping(deck);
-            value = running && !MobiFLX10.blinkOn ? 0 : padColor(get(group, `hotcue_${number}_color`));
+            // HOT CUE COLOR on UTILITY: each cue's own colour, or green cues
+            // and orange loops, as a player does with it off
+            const own = get("[mobimixxx]", "hotcue_color") > 0;
+            const color = own ? padColor(get(group, `hotcue_${number}_color`))
+                : (isLoop ? COLORS.orange : COLORS.green);
+            value = running && !MobiFLX10.blinkOn ? 0 : color;
         }
         setLight(MODE.HOT_CUE, page, (number - 1) % 8, value);
         setLight(MODE.KEYBOARD, page, (number - 1) % 8, value);
@@ -874,6 +879,7 @@ const setUpPads = function(deck) {
         watch(group, `hotcue_${number}_status`, () => s.padLights(MODE.HOT_CUE));
         watch(group, `hotcue_${number}_color`, () => s.padLights(MODE.HOT_CUE));
     }
+    watch("[mobimixxx]", "hotcue_color", () => s.padLights(MODE.HOT_CUE));
 
     s.padLights = only => {
         const ready = loaded(deck);
