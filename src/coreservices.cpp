@@ -503,6 +503,7 @@ void CoreServices::createStandaloneControls() {
     add("waveform_divisions", 1, true); // 0 time scale, 1 phrases
     add("hotcue_color", 1, true); // pads in the cues' own colours
     add("eq_mode", 1, false); // 0 EQ, 1 ISO; set from the decks' EQs at start
+    add("talkover", 2, true); // OFF, -24, -18, -12, -6 dB, as on a DJM
     add("smart_cue", 0, true);
     // What may be written to the stick, and whether to ask first
     for (const char* item : {"write_cues", "write_history", "write_mysettings",

@@ -1,5 +1,7 @@
 #include "mixxxmainwindow.h"
 
+#include <cmath>
+
 #include "control/controlproxy.h"
 #include "engine/enginexfader.h"
 #include "effects/backends/effectsbackendmanager.h"
@@ -324,6 +326,22 @@ void MixxxMainWindow::initialize() {
     m_pXfaderCurve = make_parented<ControlProxy>(
             QStringLiteral("[mobimixxx]"), QStringLiteral("xfader_curve"), this);
     m_pXfaderCurve->connectValueChanged(this, [this](double) { applyCrossfaderCurve(); });
+    // TALKOVER: how far the music goes down while the mic is used
+    m_pTalkover = make_parented<ControlProxy>(
+            QStringLiteral("[mobimixxx]"), QStringLiteral("talkover"), this);
+    const auto applyTalkover = [](double value) {
+        static constexpr double kLevels[] = {0, -24, -18, -12, -6};
+        const int choice = std::clamp(static_cast<int>(value), 0, 4);
+        // Modes of EngineTalkoverDucking: OFF 0, AUTO 1
+        ControlObject::set(ConfigKey(QStringLiteral("[Master]"), QStringLiteral("talkoverDucking")),
+                choice == 0 ? 0 : 1);
+        if (choice > 0) {
+            ControlObject::set(ConfigKey(QStringLiteral("[Master]"), QStringLiteral("duckStrength")),
+                    1 - std::pow(10, kLevels[choice] / 20));
+        }
+    };
+    applyTalkover(m_pTalkover->get());
+    m_pTalkover->connectValueChanged(this, applyTalkover);
     // EQ or ISO, as found on the decks
     {
         const auto pChain = m_pCoreServices->getEffectsManager()->getEqualizerEffectChain(

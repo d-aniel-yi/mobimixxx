@@ -53,6 +53,8 @@ Player features:
 - UTILITY > CROSSFADER and CH FADER CURVE 1 to 3, PHONES STEREO or MONO
   SPLIT, and EQ or ISO (EQ: +12 to -26 dB with kills, as a DJM in EQ mode;
   ISO, as before, cuts deeper), as on a DJM.
+- UTILITY > TALKOVER: OFF or how far the music goes down while the mic
+  is on, -24 to -6 dB as on a DJM (-18 dB at first).
 - UTILITY now takes the whole screen, and is rearranged so everything fits, SAVE MY SETTINGS among the
   buttons at the bottom.
 

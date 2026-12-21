@@ -76,4 +76,5 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Crossfader and channel fader curves | Same | CURVE 1 to 3 on UTILITY |
 | Headphones stereo or mono split | Same | On UTILITY |
 | EQ or ISO | Same | On UTILITY |
-| Booth, mic and talkover settings | Missing | |
+| Talkover level | Same | On UTILITY |
+| Booth and mic output settings | Missing | Booth level on the FLX10 |
