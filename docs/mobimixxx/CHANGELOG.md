@@ -1,5 +1,10 @@
 # mobimixxx changes
 
+## v0.9.1
+
+- SHIFT and the browse knob zoom the waveforms the right way round:
+  counter-clockwise out, clockwise in.
+
 ## v0.9.0
 
 - AUTO CUE: A. CUE in the top bar. A loaded track waits at the memory cue or

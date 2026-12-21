@@ -900,8 +900,9 @@ const setUpPads = function(deck) {
 const setUpBrowser = function() {
     const signed = value => value > 64 ? value - 128 : value;
     onTurn(GLOBAL, 0x40, value => set("[Library]", "MoveVertical", signed(value)));
+    // Clockwise zooms in, as on a player. In Mixxx a higher zoom shows more.
     onTurn(GLOBAL, 0x64, value => DECKS.forEach(deck =>
-        pulse(grp(deck), signed(value) > 0 ? "waveform_zoom_up" : "waveform_zoom_down")));
+        pulse(grp(deck), signed(value) > 0 ? "waveform_zoom_down" : "waveform_zoom_up")));
     onPress(GLOBAL, 0x65, () => pulse("[mobimixxx]", "browse_back"));
     onPress(GLOBAL, 0x66, () => pulse("[Library]", "sort_focused_column"));
     // Holding VIEW adds the track to the tag list, or removes it
