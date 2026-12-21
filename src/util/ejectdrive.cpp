@@ -1,5 +1,6 @@
 #include "util/ejectdrive.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QObject>
 #include <QProcess>
@@ -89,6 +90,14 @@ QString run(const QString& program, const QStringList& arguments) {
 } // namespace
 
 QString ejectDrive(const QString& mountPath) {
+    // Never the drive of the system or of this app
+    const QString root = QStorageInfo(mountPath).rootPath();
+    if (root.isEmpty() || root == QStorageInfo::root().rootPath() ||
+            root == QStorageInfo(QCoreApplication::applicationDirPath()).rootPath()) {
+        if (!qEnvironmentVariableIsSet("MOBIMIXXX_TEST_EJECT")) {
+            return QObject::tr("this drive is not a USB stick");
+        }
+    }
     if (qEnvironmentVariableIsSet("MOBIMIXXX_TEST_EJECT")) {
         QDir parent(mountPath);
         const QString name = parent.dirName();
