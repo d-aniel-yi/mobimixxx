@@ -1,5 +1,17 @@
 # mobimixxx changes
 
+## v0.9.0
+
+- AUTO CUE: A. CUE in the top bar. A loaded track waits at the memory cue or
+  hot cue closest to its start, or at its first sound, as set in AUTO CUE
+  LEVEL on UTILITY. Without one of those cues, at its first sound. Also read
+  from MY SETTINGS.
+- INFO in the top bar shows the details of the track on a deck. Touch the
+  artist, album, genre, BPM or key to see the tracks of the stick that share it.
+- PLAYLIST BANK: four places under the playlists. Choose a playlist, then touch
+  an empty bank to keep it there; touch the bank to open it. The bin, then a
+  bank, empties it.
+
 ## v0.8.0
 
 - Touch KEY beside a waveform to shift the key. Every step shows the key it

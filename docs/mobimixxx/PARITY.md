@@ -25,8 +25,8 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Matching keys green | Same | |
 | Tag List | Close | Forgotten when the app closes |
 | History | Close | Of this session only |
-| Playlist Bank | Missing | |
-| INFO for a track | Missing | |
+| Playlist Bank | Same | Four banks under the playlists. Kept on this computer, not on the stick |
+| INFO for a track | Close | INFO in the top bar. Touch artist, album, genre, BPM or key to see those tracks. No EDIT RATING, as the stick is not written to |
 | Search with an on-screen keyboard | Close | The keyboard of Windows |
 | Streaming, cloud, Wi-Fi, Bluetooth | n/a | |
 
@@ -49,7 +49,8 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Phase meter | Same | |
 | BEAT FX: tempo, name, beats, time | Same | |
 | X-PAD | n/a | The FLX10 has none |
-| SINGLE or CONTINUE, AUTO CUE, SMART CUE | Missing | |
+| AUTO CUE | Same | A. CUE in the top bar |
+| SINGLE or CONTINUE, SMART CUE | Missing | |
 | ZOOM and GRID | Close | Zoom on the screen, grid on the FLX10 |
 | Stacked waveforms | Same | The two lanes of 2 DECK |
 
@@ -64,7 +65,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Quantize beat value | Same | 1/8 to 1. With SYNC on, jumps stay on the beat |
 | Beat jump beat value | Same | 1/2 to 64, 16 at first |
 | Hot cue auto load | Close | Always on |
-| Auto cue level | Missing | |
+| Auto cue level | Same | Memory Cue, Hot Cue, -78 to -36 dB |
 | Load lock | Close | Always on |
 | Waveform and background colour | Close | No background colour |
 | Jog ring and jog display brightness | Missing | |
