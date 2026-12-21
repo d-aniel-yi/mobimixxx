@@ -71,4 +71,4 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Auto cue level | Same | Memory Cue, Hot Cue, -78 to -36 dB |
 | Load lock | Same | LOCK or UNLOCK on UTILITY |
 | Waveform and background colour | Close | No background colour |
-| Jog ring and jog display brightness | n/a | Set on the FLX10 itself |
+| Jog ring and jog display brightness | Missing | Not set from the app |
