@@ -142,6 +142,8 @@ CueControl::CueControl(const QString& group,
           m_autoCueLevel(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("auto_cue_level")),
                   ControlFlag::AllowMissingOrInvalid),
           m_hotcueGate(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("hotcue_gate")),
+                  ControlFlag::AllowMissingOrInvalid),
+          m_smartCue(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("smart_cue")),
                   ControlFlag::AllowMissingOrInvalid) {
     createControls();
     connectControls();
@@ -1158,6 +1160,9 @@ void CueControl::hotcueSet(HotcueControl* pControl, double value, HotcueSetMode 
             cueStartPosition,
             cueEndPosition,
             color);
+    if (m_smartCue.toBool()) {
+        m_pLoadedTrack->setMainCuePosition(cueStartPosition);
+    }
 
     // Note: createAndAddCue() emits cuesUpdated() connected to loadCuesFromTrack()
     // updating pControl with the created Cue.
@@ -1345,6 +1350,11 @@ void CueControl::hotcueActivate(HotcueControl* pControl, double value, HotcueSet
                 hotcueGotoAndLoop(pControl, value);
             } else {
                 hotcueGotoAndPlay(pControl, value);
+            }
+            // mobimixxx: with Smart Cue, playing from a hot cue makes it the
+            // cue point, as on a player
+            if (m_smartCue.toBool() && !m_hotcueGate.toBool() && m_pLoadedTrack) {
+                m_pLoadedTrack->setMainCuePosition(pCue->getPosition());
             }
         } else {
             // pressed a not existing cue

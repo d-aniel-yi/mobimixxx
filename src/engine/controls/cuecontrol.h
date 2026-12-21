@@ -393,6 +393,8 @@ class CueControl : public EngineControl {
     // Must be locked when using the m_pLoadedTrack and it's properties
     QT_RECURSIVE_MUTEX m_trackMutex;
     PollingControlProxy m_hotcueGate;
+    // mobimixxx: Smart Cue, a hot cue set or played from becomes the cue point
+    PollingControlProxy m_smartCue;
     TrackPointer m_pLoadedTrack; // is written from an engine worker thread
 
     friend class HotcueControlTest;

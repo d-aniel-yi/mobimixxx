@@ -498,6 +498,7 @@ void CoreServices::createStandaloneControls() {
     add("show_preview", 1, true);
     add("auto_cue", 1, true);
     add("play_mode", 1, true); // 0 SINGLE, 1 CONTINUE
+    add("smart_cue", 0, true);
     // What may be written to the stick, and whether to ask first
     for (const char* item : {"write_cues", "write_history", "write_mysettings",
                  "write_rating", "write_taglist", "write_ask"}) {

@@ -12,6 +12,8 @@
   from.
 - GENRE and YEAR categories in browse. Touching the genre on INFO now
   opens the genre list.
+- S. CUE (Smart Cue) in the top bar: when on, a hot cue you set or play
+  from becomes the cue point, as on the XDJ-AZ. Off at first.
 
 ## v0.10.0
 

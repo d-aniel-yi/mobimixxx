@@ -52,7 +52,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | AUTO CUE | Same | A. CUE in the top bar |
 | MEMORY, DELETE, CALL | Same | Under the cue list (CUES). A playing loop is saved as a loop |
 | SINGLE or CONTINUE | Same | PLAY MODE on UTILITY, CONTINUE at first. The next track of the list the track was loaded from |
-| SMART CUE | Missing | |
+| SMART CUE | Same | S. CUE in the top bar: a hot cue set or played from becomes the cue point |
 | ZOOM and GRID | Close | Zoom on the screen, grid on the FLX10 |
 | Stacked waveforms | Same | The two lanes of 2 DECK |
 
