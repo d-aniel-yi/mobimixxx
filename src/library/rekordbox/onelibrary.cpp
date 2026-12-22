@@ -8,8 +8,13 @@
 
 #include "library/rekordbox/onelibrarykey.h"
 
-// SQLCipher's SQLite, under its own names
+// SQLCipher's SQLite, under its own names. It is a static library here: Mixxx's
+// SQLite package may define SQLITE_API as a DLL import for the whole build.
 #include "sqlcipher_names.h"
+#ifdef SQLITE_API
+#undef SQLITE_API
+#endif
+#define SQLITE_API
 #include "sqlite3.h"
 
 namespace mixxx::rekordbox {
