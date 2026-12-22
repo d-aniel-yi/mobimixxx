@@ -36,6 +36,9 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 | Writing cues, ratings, tag list, history, My Settings to the stick | Works with a generated stick, with backups and a question first |
 | History written into export.pdb as players do | Done in 0.12.0 |
 | OneLibrary (read and write) | 0.13.0: read, ratings written. History and cue rows in it wait for a sample written by a OneLibrary player |
+| Browse styles (full, CDJ-3000/XDJ-AZ, classic), menu and column from rekordbox | 0.14.0: works with a generated stick and the creator's export.pdb and OneLibrary |
+| Vinyl speed adjust on touch and release | 0.14.0: works with a virtual FLX10; needs a feel test on the FLX10 |
+| Browse categories FOLDER, DATE ADDED, LABEL and the rarer ones | Not yet |
 | Waveforms on the jog dials | Experiment, on its own branch |
 | Four stem decks on the Surface | Not tested yet |
 

@@ -12,7 +12,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 
 | On the player | Here | |
 | --- | --- | --- |
-| Categories on the left | Close | Playlist, Matching, Genre, Artist, Album, Track, Year, Key, BPM, History, Tag List. Not chosen from rekordbox |
+| Categories on the left | Close | As set up in rekordbox (Preferences > Device), read from export.pdb or OneLibrary, in its order, with CATEGORIES set to AS SET IN REKORDBOX; or all of them. Playlist, Matching, Search, Genre, Artist, Album, Track, Year, Key, BPM, Rating, History, Tag List. Not yet: Folder, Date Added, Label, Remixer, Original Artist, Color, Time, Bitrate, File Name, Comments, DJ Play Count, Hot Cue Bank. MENU LIST (BACK) gives the list older players show instead of buttons |
 | List, then its tracks | Same | The list makes room once a track is chosen |
 | Preview waveform and artwork | Same | From the stick, in 3 band, colour or blue |
 | Show or hide PREVIEW | Same | |
@@ -20,13 +20,13 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | BACK | Same | On the FLX10 and on the screen |
 | Pressing the knob opens a list or loads a track | Same | |
 | Touch a title to sort | Same | |
-| Second column of your choice | Close | All columns at once, scroll sideways |
+| Second column of your choice | Same | TRACK COLUMNS TITLE + 1: the column chosen in rekordbox, or one set on UTILITY (BPM, key, artist, rating, time, genre, album, comment). ALL shows every column. A column the stick's tracks have no value for here (label, colour, date added) shows BPM |
 | Three text sizes | Same | |
 | Matching keys green | Same | |
 | Tag List | Same | One per stick, up to 100 tracks, kept on the stick |
 | History | Same | Written into export.pdb at EXIT or ⏏ USB, as a player does |
 | Playlist Bank | Same | Four banks under the playlists. Kept on this computer, not on the stick |
-| INFO for a track | Close | INFO in the top bar. Touch artist, album, genre, BPM or key to see those tracks. Touch the stars to rate; saved to the stick |
+| INFO for a track | Same | INFO in the browse bar and the top bar shows the track chosen in the list (INFO SHOWS CHOSEN TRACK), or a deck's. Touch artist, album, genre, BPM or key to see those tracks. Touch the stars to rate; saved to the stick |
 | Search with an on-screen keyboard | Same | Comes up when the search box is touched |
 | Streaming, cloud, Wi-Fi, Bluetooth | n/a | |
 
@@ -63,7 +63,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | MY SETTINGS LOAD | Same | |
 | MY SETTINGS SAVE | Same | On UTILITY |
 | Tempo range, master tempo, quantize | Same | |
-| Vinyl speed adjust | Close | VINYL START and VINYL BRAKE times on UTILITY. Not for a touch of the platter |
+| Vinyl speed adjust | Same | VINYL SPEED ADJ: TOUCH, RELEASE or TOUCH & RELEASE. A touch slows the deck over the VINYL BRAKE time, letting go speeds it up over the VINYL START time |
 | Quantize beat value | Same | 1/8 to 1. With SYNC on, jumps stay on the beat |
 | Beat jump beat value | Same | 1/2 to 64, 16 at first |
 | Hot cue auto load | Same | AUTO LOAD in the HOT CUE row of UTILITY |
@@ -71,7 +71,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Cues saved to the stick | Same | Hot cues and memory cues, when a track leaves a deck or at EXIT |
 | Auto cue level | Same | Memory Cue, Hot Cue, -78 to -36 dB |
 | Load lock | Same | LOCK or UNLOCK on UTILITY |
-| Waveform and background colour | Close | No background colour |
+| Waveform and background colour | Close | BACKGROUND: black, grey, navy or brown for the screen around the waveforms; the waveforms themselves stay on black |
 | Jog ring and jog display brightness | Missing | Not set from the app |
 | Crossfader and channel fader curves | Same | CURVE 1 to 3 on UTILITY |
 | Headphones stereo or mono split | Same | On UTILITY |

@@ -136,25 +136,24 @@ lists what differs.
 ## How close to the players it is
 
 [PARITY.md](docs/mobimixxx/PARITY.md) goes through every screen and function
-of the XDJ-AZ and CDJ-3000 manuals. As of 0.13:
+of the XDJ-AZ and CDJ-3000 manuals. As of 0.14:
 
 | | Rows |
 | --- | --- |
-| **Same**: there and works the same way | 46 |
-| **Close**: there, with a noted difference | 6 |
+| **Same**: there and works the same way | 49 |
+| **Close**: there, with a noted difference | 3 |
 | **Missing** | 2 |
 | **Does not apply** (streaming, X-PAD) | 2 |
 
-So 52 of the 54 rows that apply are there, and 46 work exactly as on the
+So 52 of the 54 rows that apply are there, and 49 work exactly as on the
 players. Writing back to the stick works for export.pdb and OneLibrary
 sticks (see [Known limits](#known-limits) for what is not written yet).
 
-The **Close** rows: browse categories are fixed rather than chosen in
-rekordbox; the track list shows all columns instead of one chosen column;
-INFO lives in the top bar; ZOOM is on screen and GRID on the FLX10; vinyl
-speed adjust has start and brake times but not touch/release; no screen
-background colour. **Missing**: jog display brightness from the app, and
-booth/mic output settings.
+The **Close** rows: the categories set up in rekordbox are followed, but a
+few of them (FOLDER, DATE ADDED, LABEL and other rarely used ones) are not
+offered yet; ZOOM is on screen and GRID on the FLX10; the background colour
+is behind the waveforms, not under them. **Missing**: jog display
+brightness from the app, and booth/mic output settings.
 
 ## What mobimixxx adds to Mixxx
 
@@ -173,7 +172,9 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
 - Touch popups: KEY SHIFT, BEAT JUMP, QUANTIZE beat value.
 - Calibrated level meter (a loud track reaches red at trim 11 o'clock), a
   peak limiter on the main output, original graphics throughout.
-- **UTILITY** takes the whole screen, as on a player (all settings below).
+- **UTILITY** takes the whole screen, as on a player (all settings below),
+  in two pages: PLAYER AND MIXER, and BROWSE AND SCREEN.
+- **BACKGROUND** colour: black, grey, navy or brown.
 
 ### Browse and the library
 
@@ -182,11 +183,27 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   colours and ratings. Pulling it out closes it. Both rekordbox formats are
   read: `export.pdb`, and the newer **OneLibrary** database
   (`exportLibrary.db`), which is encrypted and opened with SQLCipher.
-- Categories **PLAYLIST, MATCHING, GENRE, ARTIST, ALBUM, TRACK, YEAR, KEY,
-  BPM, HISTORY, TAG LIST**; ONLY MATCHING by key or BPM; a **preview**
-  column; text sizes S, M, L.
+- Categories **PLAYLIST, MATCHING, SEARCH, GENRE, ARTIST, ALBUM, TRACK,
+  YEAR, KEY, BPM, RATING, HISTORY, TAG LIST**, or only those set up in
+  rekordbox (Preferences > Device), in its order; ONLY MATCHING by key or
+  BPM; a **preview** column; text sizes S, M, L.
+- **BROWSE styles**, for using it like a newer or an older player, or for
+  practising on a limited one (UTILITY > BROWSE AND SCREEN):
+
+  | | FULL | PLAYER (CDJ-3000, XDJ-AZ) | CLASSIC (CDJ-2000NXS2, XDJ-1000, XDJ-RR, XDJ-RX...) |
+  | --- | --- | --- | --- |
+  | Categories | all | as set in rekordbox | as set in rekordbox |
+  | Menu | buttons at the side | buttons at the side | a list; BACK goes up to it |
+  | Track columns | all | title and one more | title and one more |
+  | Preview column | on | on | off |
+  | Touching the lists | on | on | off: only the browse knob moves |
+
+  Each setting can also be changed on its own; BROWSE then shows none of
+  the three. The one more column is the one chosen in rekordbox, or BPM,
+  KEY, ARTIST, RATING, TIME, GENRE, ALBUM or COMMENT.
 - **PLAYLIST BANK** (four slots and a bin), **TAG LIST** (one per stick,
-  up to 100 tracks), **HISTORY**, **INFO** with Information Jump.
+  up to 100 tracks), **HISTORY**, **INFO** with Information Jump, for the
+  track chosen in the list or the one on a deck.
 - An **on-screen keyboard** for searching.
 
 ### The decks
@@ -197,7 +214,9 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   hot cue AUTO LOAD and COLOR; **SMART CUE**.
 - **QUANTIZE** beat value (1/8 to 1 beat), BEAT JUMP lengths, KEY SHIFT.
 - **PLAY MODE** SINGLE or CONTINUE, **LOAD LOCK**, **VINYL START** and
-  **VINYL BRAKE** times, jog bend modes.
+  **VINYL BRAKE** times, **VINYL SPEED ADJ** (a touch of the platter slows
+  the deck down over the brake time, letting go speeds it up over the start
+  time), jog bend modes.
 - **Stems**: pre-made stem files on the stick are played as stems; the
   originals stay untouched.
 
@@ -416,6 +435,18 @@ the page layout).
   whole file goes back to the stick through `StickWriter`.
 - SQLCipher's SQLite is renamed (`mobi_cipher_*`); include
   `sqlcipher_names.h` before `sqlite3.h`, never `sqlite3.h` alone.
+- The browse menu a stick was set up with is in `export.pdb` tables 16
+  (menu items: id, kind 0x80 GENRE, 0x81 ARTIST...), 17 (categories: menu
+  item, category, ?, flag, position; position 0 is not shown) and 18 (sort
+  orders: menu item, sort id, flags, position; flags 2 marks the column
+  shown beside the title). OneLibrary has the same in `menuItem`,
+  `category` and `sort` (`isSelectedAsSubColumn`). See `readStickMenu()`.
+- The browse settings are controls in `[mobimixxx]` (`browse_style`,
+  `browse_categories`, `browse_menu`, `browse_columns`, `sub_column`,
+  `browse_touch`, `info_source`, `background`); `browse_style` sets the
+  others, and is set to 3 when they match none of the styles
+  (`coreservices.cpp`). RekordboxFeature publishes the categories it offers
+  in `menu_count` and `menu_0`... for WBrowseCategories.
 - Never write outside the stick's own folders, always replace whole files
   atomically, back up first and ask unless the user turned that off.
 

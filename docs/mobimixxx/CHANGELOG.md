@@ -1,5 +1,26 @@
 # mobimixxx changes
 
+## v0.14.0
+
+- UTILITY has two pages: PLAYER AND MIXER, and BROWSE AND SCREEN.
+- BROWSE: FULL, PLAYER (as a CDJ-3000 or XDJ-AZ) or CLASSIC (as a
+  CDJ-2000NXS2, XDJ-1000, XDJ-RR or XDJ-RX), each a set of the settings
+  below, which can also be changed on their own:
+  - CATEGORIES: all, or those set up in rekordbox (Preferences > Device),
+    in its order, read from export.pdb or OneLibrary. New categories:
+    RATING and SEARCH.
+  - MENU: buttons at the side, or a list of the categories that BACK goes
+    up to, as on older players.
+  - TRACK COLUMNS: all, or the title and one more: the column chosen in
+    rekordbox, or one set here.
+  - TOUCH LISTS: off makes the browse lists ignore touches, so only the
+    browse knob moves through them.
+- INFO is also in the browse bar, and shows the track chosen in the list
+  (or a deck's, with INFO SHOWS DECK TRACK).
+- VINYL SPEED ADJ: a touch of the platter slows the deck down over the
+  VINYL BRAKE time, letting go speeds it up over the VINYL START time.
+- BACKGROUND: black, grey, navy or brown.
+
 ## v0.13.0
 
 - OneLibrary: mobimixxx now opens the stick's OneLibrary database
