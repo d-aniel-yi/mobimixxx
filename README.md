@@ -124,8 +124,9 @@ of memory, and a touch screen instead of a mouse.
    and unzip it anywhere.
 2. Plug in the DDJ-FLX10 (with Pioneer's FLX10 driver installed) and start
    `mixxx.exe`.
-3. Plug in a rekordbox USB stick. It opens in BROWSE by itself; if it holds
-   MY SETTINGS, you are asked whether to load them.
+3. Plug in a rekordbox USB stick (export.pdb, OneLibrary, or both). It
+   opens in BROWSE by itself; if it holds MY SETTINGS, you are asked
+   whether to load them.
 4. Later versions: UTILITY > CHECK FOR UPDATE.
 
 Settings live in UTILITY, the way a player keeps them. The deck, browse and
@@ -178,7 +179,9 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
 
 - **The stick is the library**: plugging in a rekordbox stick opens it,
   with its playlists, tracks, cues, loops, beat grids, waveforms, phrases,
-  colours and ratings. Pulling it out closes it.
+  colours and ratings. Pulling it out closes it. Both rekordbox formats are
+  read: `export.pdb`, and the newer **OneLibrary** database
+  (`exportLibrary.db`), which is encrypted and opened with SQLCipher.
 - Categories **PLAYLIST, MATCHING, GENRE, ARTIST, ALBUM, TRACK, YEAR, KEY,
   BPM, HISTORY, TAG LIST**; ONLY MATCHING by key or BPM; a **preview**
   column; text sizes S, M, L.
@@ -279,8 +282,9 @@ Projects we learned from and drew on:
 | [Crate Digger](https://github.com/Deep-Symmetry/crate-digger) by Deep Symmetry | The documented `export.pdb` and ANLZ formats, and the Kaitai Struct specs Mixxx's rekordbox reader is built from |
 | AlphaTheta / Pioneer DJ manuals | The XDJ-AZ and CDJ-3000 manuals, for how each screen and setting behaves (the XDJ-AZ manual covers its DJM-style mixer settings too) |
 
-An `export.pdb` from the creator's own stick, written by a player, was used
-to match how players write history.
+The creator's own stick was used to check the formats against real files:
+its `export.pdb`, written by a player, for how players write history, and
+its `exportLibrary.db`, exported by rekordbox, for OneLibrary.
 
 mobimixxx is not affiliated with or endorsed by AlphaTheta, Pioneer DJ or
 rekordbox. Their names are used only to describe compatibility; no logos or
@@ -346,15 +350,21 @@ cmake -S . -B ../build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 ninja -C ../build mixxx
 ```
 
+On Linux, SQLCipher uses OpenSSL (`libssl-dev`). To regenerate the SQLCipher
+amalgamation (only when updating it), Tcl is needed too; see
+[lib/sqlcipher/README.md](lib/sqlcipher/README.md).
+
 Windows builds run in GitHub Actions
 (`.github/workflows/mobimixxx-windows.yml`) on every push to `mobimixxx`:
 the mapping and updater tests, then Mixxx's Windows build environment
-(cached between runs), then the build. `mobimixxx-release.yml` turns a
+(cached between runs), then the build, then a check of SQLCipher with
+Windows' own crypto on a test database. `mobimixxx-release.yml` turns a
 passed build into a release when a `builds/**` branch is pushed.
 
 MSVC is stricter than GCC here; watch for Windows macros (`small`, `near`,
-`far`, `min`, `max`) used as names, and for `std::array` iterators taken
-as pointers.
+`far`, `min`, `max`) used as names, for `std::array` iterators taken as
+pointers, and for the `SQLITE_API` DLL import that Mixxx's SQLite package
+defines for the whole build (undefined before SQLCipher's `sqlite3.h`).
 
 ### Testing
 
@@ -395,6 +405,17 @@ the page layout).
   `rekordboxexport.cpp` for history and ratings.
 - MY SETTINGS: 104-byte header, 40 data bytes (each value 0x80 + choice),
   CRC16-XMODEM of the data.
+- OneLibrary (`exportLibrary.db`) is SQLCipher 4 with its default settings;
+  the key in `onelibrarykey.h` is the passphrase. Its `content_id` is the
+  same as the track id in `export.pdb`. rekordbox leaves its `cue` and
+  `history` tables empty (cues are in the ANLZ files), so mobimixxx writes
+  only `content.rating` there.
+- The OneLibrary database is in WAL mode: open it read-only with
+  `immutable=1` (as `OneLibrary` does), or SQLite makes `-shm` and `-wal`
+  files on the stick. Changes are made in a copy on the computer, and the
+  whole file goes back to the stick through `StickWriter`.
+- SQLCipher's SQLite is renamed (`mobi_cipher_*`); include
+  `sqlcipher_names.h` before `sqlite3.h`, never `sqlite3.h` alone.
 - Never write outside the stick's own folders, always replace whole files
   atomically, back up first and ask unless the user turned that off.
 
