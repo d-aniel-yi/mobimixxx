@@ -1524,6 +1524,7 @@ add_library(
   src/library/rekordbox/stickwriter.cpp
   src/library/rekordbox/rekordboxcues.cpp
   src/library/rekordbox/rekordboxexport.cpp
+  src/library/rekordbox/onelibrary.cpp
   src/library/rekordbox/rekordboxmysettings.cpp
   src/library/rekordbox/rekordboxphrases.cpp
   src/library/rekordbox/rekordboxpreview.cpp
@@ -3629,6 +3630,55 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "MSVC")
   target_compile_options(rekordbox_metadata PRIVATE /w44063)
 endif()
+
+# mobimixxx: SQLCipher, for the OneLibrary database of a stick. Its SQLite is
+# renamed (lib/sqlcipher/sqlcipher_names.h), so it does not clash with the
+# SQLite of Mixxx and Qt.
+add_library(
+  mobimixxx_sqlcipher
+  STATIC
+  EXCLUDE_FROM_ALL
+  lib/sqlcipher/mobimixxx_sqlcipher.c
+)
+target_include_directories(mobimixxx_sqlcipher SYSTEM PUBLIC lib/sqlcipher)
+target_compile_definitions(
+  mobimixxx_sqlcipher
+  PRIVATE
+    SQLITE_HAS_CODEC
+    SQLITE_TEMP_STORE=2
+    SQLITE_THREADSAFE=1
+    SQLITE_OMIT_LOAD_EXTENSION
+    SQLITE_OMIT_DEPRECATED
+)
+if(WIN32)
+  target_compile_definitions(mobimixxx_sqlcipher PRIVATE SQLCIPHER_CRYPTO_MOBIMIXXX)
+  target_link_libraries(mobimixxx_sqlcipher PRIVATE bcrypt)
+elseif(APPLE)
+  target_compile_definitions(mobimixxx_sqlcipher PRIVATE SQLCIPHER_CRYPTO_CC)
+  target_link_libraries(mobimixxx_sqlcipher PRIVATE "-framework Security" "-framework CoreFoundation")
+else()
+  find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+  target_compile_definitions(mobimixxx_sqlcipher PRIVATE SQLCIPHER_CRYPTO_OPENSSL)
+  target_link_libraries(mobimixxx_sqlcipher PRIVATE OpenSSL::Crypto)
+endif()
+if(MSVC)
+  target_compile_options(mobimixxx_sqlcipher PRIVATE /w)
+else()
+  target_compile_options(mobimixxx_sqlcipher PRIVATE -w)
+endif()
+target_link_libraries(mixxx-lib PRIVATE mobimixxx_sqlcipher)
+# Checks SQLCipher and its crypto where it runs (in CI on Windows)
+add_executable(
+  mobimixxx-onelibrary-check
+  EXCLUDE_FROM_ALL
+  tools/mobimixxx/onelibrary_check.cpp
+  src/library/rekordbox/onelibrary.cpp
+)
+target_include_directories(mobimixxx-onelibrary-check PRIVATE src)
+target_link_libraries(
+  mobimixxx-onelibrary-check
+  PRIVATE Qt${QT_VERSION_MAJOR}::Core mobimixxx_sqlcipher
+)
 
 # Kaitai for reading Rekordbox libraries
 add_library(Kaitai STATIC EXCLUDE_FROM_ALL lib/kaitai/kaitai/kaitaistream.cpp)

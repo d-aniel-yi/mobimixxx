@@ -89,6 +89,18 @@ jobs:
       - name: Build
         run: cmake --build build --config RelWithDebInfo
 
+      # SQLCipher with Windows' own crypto (BCrypt), on the OneLibrary test
+      # database encrypted on Linux with OpenSSL
+      - name: Test OneLibrary
+        shell: pwsh
+        run: |
+          cmake --build build --config RelWithDebInfo --target mobimixxx-onelibrary-check
+          $exe = Get-ChildItem build -Recurse -Filter "mobimixxx-onelibrary-check.exe" | Select-Object -First 1
+          $qt = Split-Path (Get-ChildItem C:\buildenv -Recurse -Filter "Qt6Core.dll" | Select-Object -First 1).FullName
+          $env:PATH = "$qt;$env:PATH"
+          & $exe.FullName tools/mobimixxx/fixtures/onelibrary-test.db
+          if ($LASTEXITCODE -ne 0) { throw "OneLibrary check failed" }
+
       - name: Install to folder
         run: |
           cmake --install build --config RelWithDebInfo

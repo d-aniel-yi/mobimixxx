@@ -1,0 +1,194 @@
+#include "library/rekordbox/onelibrary.h"
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QTemporaryDir>
+#include <QUrl>
+
+#include "library/rekordbox/onelibrarykey.h"
+
+// SQLCipher's SQLite, under its own names
+#include "sqlcipher_names.h"
+#include "sqlite3.h"
+
+namespace mixxx::rekordbox {
+
+namespace {
+
+const QStringList kOneLibraryPaths = {
+        QStringLiteral("PIONEER/rekordbox/exportLibrary.db"),
+        QStringLiteral(".PIONEER/rekordbox/exportLibrary.db"),
+};
+
+/// Binds `arguments` to `pStatement`, from 1
+void bind(sqlite3_stmt* pStatement, const QVariantList& arguments) {
+    int index = 1;
+    for (const auto& argument : arguments) {
+        if (argument.isNull()) {
+            sqlite3_bind_null(pStatement, index);
+        } else if (argument.typeId() == QMetaType::Int ||
+                argument.typeId() == QMetaType::UInt ||
+                argument.typeId() == QMetaType::LongLong ||
+                argument.typeId() == QMetaType::ULongLong ||
+                argument.typeId() == QMetaType::Bool) {
+            sqlite3_bind_int64(pStatement, index, argument.toLongLong());
+        } else if (argument.typeId() == QMetaType::Double) {
+            sqlite3_bind_double(pStatement, index, argument.toDouble());
+        } else {
+            const QByteArray text = argument.toString().toUtf8();
+            sqlite3_bind_text(pStatement, index, text.constData(), static_cast<int>(text.size()), SQLITE_TRANSIENT);
+        }
+        ++index;
+    }
+}
+
+} // namespace
+
+// static
+QString OneLibrary::pathOf(const QString& stickPath) {
+    const QDir stick(stickPath);
+    for (const auto& path : kOneLibraryPaths) {
+        const QFileInfo file(stick.filePath(path));
+        if (file.isFile()) {
+            return file.filePath();
+        }
+    }
+    return {};
+}
+
+OneLibrary::OneLibrary(const QString& file, bool writable) {
+    // Read-only, it is opened as immutable: the database is in WAL mode, and
+    // SQLite would otherwise make -shm and -wal files next to it on the stick
+    QUrl url = QUrl::fromLocalFile(QFileInfo(file).absoluteFilePath());
+    url.setQuery(writable ? QStringLiteral("mode=rw") : QStringLiteral("mode=ro&immutable=1"));
+    const QByteArray path = url.toEncoded();
+    sqlite3* pDb = nullptr;
+    const int flags = (writable ? SQLITE_OPEN_READWRITE : SQLITE_OPEN_READONLY) | SQLITE_OPEN_URI;
+    if (sqlite3_open_v2(path.constData(), &pDb, flags, nullptr) != SQLITE_OK) {
+        m_error = QString::fromUtf8(pDb ? sqlite3_errmsg(pDb) : "cannot open");
+        sqlite3_close(pDb);
+        return;
+    }
+    m_pDb = pDb;
+    // The key is a passphrase; SQLCipher 4's own settings, as rekordbox uses
+    const QString keyError = run(
+            QStringLiteral("PRAGMA key = '%1'").arg(oneLibraryKey()));
+    if (!keyError.isEmpty() ||
+            select(QStringLiteral("SELECT count(*) FROM sqlite_master")).isEmpty()) {
+        m_error = keyError.isEmpty() ? QStringLiteral("the key does not open it") : keyError;
+        sqlite3_close(m_pDb);
+        m_pDb = nullptr;
+    }
+}
+
+OneLibrary::~OneLibrary() {
+    if (m_pDb) {
+        sqlite3_close(m_pDb);
+    }
+}
+
+QList<QVariantList> OneLibrary::select(const QString& sql, const QVariantList& arguments) {
+    QList<QVariantList> rows;
+    if (!m_pDb) {
+        return rows;
+    }
+    sqlite3_stmt* pStatement = nullptr;
+    const QByteArray query = sql.toUtf8();
+    if (sqlite3_prepare_v2(m_pDb, query.constData(), -1, &pStatement, nullptr) != SQLITE_OK) {
+        m_error = QString::fromUtf8(sqlite3_errmsg(m_pDb));
+        return rows;
+    }
+    bind(pStatement, arguments);
+    const int columns = sqlite3_column_count(pStatement);
+    int step;
+    while ((step = sqlite3_step(pStatement)) == SQLITE_ROW) {
+        QVariantList row;
+        row.reserve(columns);
+        for (int column = 0; column < columns; ++column) {
+            switch (sqlite3_column_type(pStatement, column)) {
+            case SQLITE_INTEGER:
+                row.append(static_cast<qlonglong>(sqlite3_column_int64(pStatement, column)));
+                break;
+            case SQLITE_FLOAT:
+                row.append(sqlite3_column_double(pStatement, column));
+                break;
+            case SQLITE_NULL:
+                row.append(QVariant());
+                break;
+            default:
+                row.append(QString::fromUtf8(reinterpret_cast<const char*>(
+                                                     sqlite3_column_text(pStatement, column)),
+                        sqlite3_column_bytes(pStatement, column)));
+                break;
+            }
+        }
+        rows.append(row);
+    }
+    if (step != SQLITE_DONE) {
+        m_error = QString::fromUtf8(sqlite3_errmsg(m_pDb));
+    }
+    sqlite3_finalize(pStatement);
+    return rows;
+}
+
+QString OneLibrary::run(const QString& sql, const QVariantList& arguments) {
+    if (!m_pDb) {
+        return m_error;
+    }
+    sqlite3_stmt* pStatement = nullptr;
+    const QByteArray query = sql.toUtf8();
+    if (sqlite3_prepare_v2(m_pDb, query.constData(), -1, &pStatement, nullptr) != SQLITE_OK) {
+        return QString::fromUtf8(sqlite3_errmsg(m_pDb));
+    }
+    bind(pStatement, arguments);
+    int step;
+    while ((step = sqlite3_step(pStatement)) == SQLITE_ROW) {
+    }
+    sqlite3_finalize(pStatement);
+    return step == SQLITE_DONE ? QString() : QString::fromUtf8(sqlite3_errmsg(m_pDb));
+}
+
+QString setOneLibraryRating(QByteArray* pDatabase, quint32 contentId, int rating) {
+    if (rating < 0 || rating > 5) {
+        return QStringLiteral("A rating is 0 to 5 stars");
+    }
+    // Changed in a copy on this computer; the stick gets the whole file back
+    QTemporaryDir folder;
+    if (!folder.isValid()) {
+        return QStringLiteral("No room for a copy of exportLibrary.db");
+    }
+    const QString copy = folder.filePath(QStringLiteral("exportLibrary.db"));
+    {
+        QFile file(copy);
+        if (!file.open(QIODevice::WriteOnly) || file.write(*pDatabase) != pDatabase->size()) {
+            return QStringLiteral("Cannot copy exportLibrary.db");
+        }
+    }
+    {
+        OneLibrary library(copy, true);
+        if (!library.isOpen()) {
+            return QStringLiteral("Cannot open exportLibrary.db: %1").arg(library.error());
+        }
+        const auto found = library.select(
+                QStringLiteral("SELECT count(*) FROM content WHERE content_id = ?"),
+                {contentId});
+        if (found.isEmpty() || found.first().value(0).toInt() != 1) {
+            return QStringLiteral("The track is not in exportLibrary.db");
+        }
+        if (const QString error = library.run(
+                    QStringLiteral("UPDATE content SET rating = ? WHERE content_id = ?"),
+                    {rating, contentId});
+                !error.isEmpty()) {
+            return error;
+        }
+    }
+    QFile file(copy);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return QStringLiteral("Cannot read the changed copy");
+    }
+    *pDatabase = file.readAll();
+    return {};
+}
+
+} // namespace mixxx::rekordbox
