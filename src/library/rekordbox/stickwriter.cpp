@@ -155,17 +155,7 @@ void StickWriter::showNext() {
         return;
     }
     m_asking = true;
-    QString what = request.what;
-    // Once a session for each stick: newer players read OneLibrary, which
-    // cannot be written here
-    if (!m_warnedOneLibrary.contains(request.stickPath) &&
-            QFileInfo::exists(request.stickPath +
-                    QStringLiteral("/PIONEER/rekordbox/exportLibrary.db"))) {
-        m_warnedOneLibrary.insert(request.stickPath);
-        what += QStringLiteral("\n\n") +
-                tr("This stick also has a OneLibrary database. Players that read "
-                   "it, such as the XDJ-AZ, will not see this change.");
-    }
+    const QString what = request.what;
     auto* pPanel = new SavePanel(m_pSkinWidget, what, [this, request](bool save) {
         // After the panel has gone
         QTimer::singleShot(0, this, [this, request, save] {

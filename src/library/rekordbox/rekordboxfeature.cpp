@@ -27,6 +27,7 @@
 #include "library/queryutil.h"
 #include "library/rekordbox/rekordboxconstants.h"
 #include "library/rekordbox/rekordboxcues.h"
+#include "library/rekordbox/onelibrary.h"
 #include "library/rekordbox/rekordboxexport.h"
 #include "widget/choicepanel.h"
 #include "util/ejectdrive.h"
@@ -122,6 +123,9 @@ void readAhead(const QString& location, const std::atomic<bool>& stopping) {
 }
 const QString kPLaylistPathDelimiter = QStringLiteral("-->");
 
+/// mobimixxx: a rekordbox stick has export.pdb, OneLibrary, or both
+bool isRekordboxStick(const QString& devicePath);
+
 QString findRekordboxPdbPath(const QString& devicePath) {
     const QDir deviceDir(devicePath);
     for (const auto& pdbPath : kPdbPaths) {
@@ -131,6 +135,11 @@ QString findRekordboxPdbPath(const QString& devicePath) {
         }
     }
     return {};
+}
+
+bool isRekordboxStick(const QString& devicePath) {
+    return !findRekordboxPdbPath(devicePath).isEmpty() ||
+            !mixxx::rekordbox::OneLibrary::pathOf(devicePath).isEmpty();
 }
 
 enum class IDForColor : uint8_t {
@@ -262,7 +271,7 @@ QStringList findRekordboxDevicePaths() {
 #if defined(__WINDOWS__)
     const auto drives = QDir::drives();
     for (const auto& drive : drives) {
-        if (!findRekordboxPdbPath(drive.filePath()).isEmpty()) {
+        if (isRekordboxStick(drive.filePath())) {
             paths << drive.filePath();
         }
     }
@@ -278,7 +287,7 @@ QStringList findRekordboxDevicePaths() {
     for (const auto& root : roots) {
         const auto devices = QDir(root).entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot);
         for (const auto& device : devices) {
-            if (!findRekordboxPdbPath(device.filePath()).isEmpty()) {
+            if (isRekordboxStick(device.filePath())) {
                 paths << device.filePath();
             }
         }
@@ -307,7 +316,7 @@ QList<TreeItem*> findRekordboxDevices() {
         // drive.filePath() doesn't make any access to the filesystem and consequently
         // shorten the delay
 
-        if (!findRekordboxPdbPath(drive.filePath()).isEmpty()) {
+        if (isRekordboxStick(drive.filePath())) {
             QString displayPath = drive.filePath();
             if (displayPath.endsWith("/")) {
                 displayPath.chop(1);
@@ -340,7 +349,7 @@ QList<TreeItem*> findRekordboxDevices() {
             QDir::AllDirs | QDir::NoDotAndDotDot);
 
     foreach (QFileInfo device, devices) {
-        if (!findRekordboxPdbPath(device.filePath()).isEmpty()) {
+        if (isRekordboxStick(device.filePath())) {
             auto* pFoundDevice = new TreeItem(
                     device.fileName(),
                     QVariant(QList<QString>{device.filePath(), IS_RECORDBOX_DEVICE}));
@@ -351,7 +360,7 @@ QList<TreeItem*> findRekordboxDevices() {
     QFileInfoList devices = QDir(QStringLiteral("/Volumes")).entryInfoList(QDir::AllDirs | QDir::NoDotAndDotDot);
 
     foreach (QFileInfo device, devices) {
-        if (!findRekordboxPdbPath(device.filePath()).isEmpty()) {
+        if (isRekordboxStick(device.filePath())) {
             QList<QString> data;
             data << device.filePath();
             data << IS_RECORDBOX_DEVICE;
@@ -465,6 +474,35 @@ mixxx::RgbColor colorFromID(int colorID) {
     return kColorForIDNoColor;
 }
 
+// mobimixxx: a track as both export.pdb and OneLibrary describe it
+struct StickTrack {
+    int rbId{0};
+    QString title;
+    QString artist;
+    QString album;
+    QString year;
+    QString genre;
+    QString location;
+    float bpm{0};
+    int bitrate{0};
+    QString key;
+    int duration{0};
+    int rating{0};
+    QString comment;
+    QString trackNumber;
+    QString analyzePath;
+    QString artworkPath;
+    int colorId{0};
+};
+
+void insertTrack(
+        QSqlDatabase& database,
+        const StickTrack& track,
+        QSqlQuery& query,
+        QSqlQuery& queryInsertIntoDevicePlaylistTracks,
+        const QString& device,
+        int audioFilesCount);
+
 void insertTrack(
         QSqlDatabase& database,
         rekordbox_pdb_t::track_row_t* track,
@@ -478,21 +516,55 @@ void insertTrack(
         const QString& devicePath,
         const QString& device,
         int audioFilesCount) {
-    int rbID = static_cast<int>(track->id());
-    QString title = getText(track->title());
-    QString artist = artistsMap[track->artist_id()];
-    QString album = albumsMap[track->album_id()];
-    QString year = QString::number(track->year());
-    QString genre = genresMap[track->genre_id()];
-    QString location = devicePath + getText(track->file_path());
-    float bpm = static_cast<float>(track->tempo() / 100.0);
-    int bitrate = static_cast<int>(track->bitrate());
-    QString key = keysMap[track->key_id()];
-    int playtime = static_cast<int>(track->duration());
-    int rating = static_cast<int>(track->rating());
-    QString comment = getText(track->comment());
-    QString tracknumber = QString::number(track->track_number());
-    QString anlzPath = devicePath + getText(track->analyze_path());
+    StickTrack fields;
+    fields.rbId = static_cast<int>(track->id());
+    fields.title = getText(track->title());
+    fields.artist = artistsMap[track->artist_id()];
+    fields.album = albumsMap[track->album_id()];
+    fields.year = QString::number(track->year());
+    fields.genre = genresMap[track->genre_id()];
+    fields.location = devicePath + getText(track->file_path());
+    fields.bpm = static_cast<float>(track->tempo() / 100.0);
+    fields.bitrate = static_cast<int>(track->bitrate());
+    fields.key = keysMap[track->key_id()];
+    fields.duration = static_cast<int>(track->duration());
+    fields.rating = static_cast<int>(track->rating());
+    fields.comment = getText(track->comment());
+    fields.trackNumber = QString::number(track->track_number());
+    fields.analyzePath = devicePath + getText(track->analyze_path());
+    const QString artwork = artworkMap.value(track->artwork_id());
+    fields.artworkPath = artwork.isEmpty() ? QString() : devicePath + artwork;
+    fields.colorId = static_cast<int>(track->color_id());
+    insertTrack(database,
+            fields,
+            query,
+            queryInsertIntoDevicePlaylistTracks,
+            device,
+            audioFilesCount);
+}
+
+void insertTrack(
+        QSqlDatabase& database,
+        const StickTrack& track,
+        QSqlQuery& query,
+        QSqlQuery& queryInsertIntoDevicePlaylistTracks,
+        const QString& device,
+        int audioFilesCount) {
+    const int rbID = track.rbId;
+    const QString& title = track.title;
+    const QString& artist = track.artist;
+    const QString& album = track.album;
+    const QString& year = track.year;
+    const QString& genre = track.genre;
+    const QString& location = track.location;
+    const float bpm = track.bpm;
+    const int bitrate = track.bitrate;
+    const QString& key = track.key;
+    const int playtime = track.duration;
+    const int rating = track.rating;
+    const QString& comment = track.comment;
+    const QString& tracknumber = track.trackNumber;
+    const QString& anlzPath = track.analyzePath;
 
     query.bindValue(":rb_id", rbID);
     query.bindValue(":artist", artist);
@@ -514,12 +586,9 @@ void insertTrack(
     query.bindValue(":bpm", bpm);
     query.bindValue(":bitrate", bitrate);
     query.bindValue(":analyze_path", anlzPath);
-    const QString artwork = artworkMap.value(track->artwork_id());
-    query.bindValue(":artwork_path", artwork.isEmpty() ? QString() : devicePath + artwork);
+    query.bindValue(":artwork_path", track.artworkPath);
     query.bindValue(":device", device);
-    query.bindValue(":color",
-            mixxx::RgbColor::toQVariant(
-                    colorFromID(static_cast<int>(track->color_id()))));
+    query.bindValue(":color", mixxx::RgbColor::toQVariant(colorFromID(track.colorId)));
 
     if (!query.exec()) {
         LOG_FAILED_QUERY(query);
@@ -564,6 +633,108 @@ void buildPlaylistTree(
         const QString& playlistPath,
         const QString& device);
 
+/// mobimixxx: reads the tracks and playlists of a stick's OneLibrary database
+/// into the same tables as export.pdb. Returns whether it could be read.
+bool parseOneLibrary(QSqlDatabase& database,
+        TreeItem* deviceItem,
+        const QString& oneLibraryPath,
+        QSqlQuery& query,
+        QSqlQuery& queryInsertIntoDevicePlaylistTracks,
+        const QString& devicePath,
+        const QString& device) {
+    mixxx::rekordbox::OneLibrary library(oneLibraryPath);
+    if (!library.isOpen()) {
+        qWarning() << "Cannot open" << oneLibraryPath << library.error();
+        return false;
+    }
+    const auto names = [&library](const QString& sql) {
+        QMap<uint32_t, QString> map;
+        const auto rows = library.select(sql);
+        for (const auto& row : rows) {
+            map[static_cast<uint32_t>(row.value(0).toLongLong())] = row.value(1).toString();
+        }
+        return map;
+    };
+    QMap<uint32_t, QString> artistsMap = names(QStringLiteral("SELECT artist_id, name FROM artist"));
+    QMap<uint32_t, QString> albumsMap = names(QStringLiteral("SELECT album_id, name FROM album"));
+    QMap<uint32_t, QString> genresMap = names(QStringLiteral("SELECT genre_id, name FROM genre"));
+    QMap<uint32_t, QString> keysMap = names(QStringLiteral("SELECT key_id, name FROM key"));
+    QMap<uint32_t, QString> artworkMap = names(QStringLiteral("SELECT image_id, path FROM image"));
+
+    int audioFilesCount = 0;
+    const auto tracks = library.select(QStringLiteral(
+            "SELECT content_id, title, artist_id_artist, album_id, releaseYear, genre_id, "
+            "path, bpmx100, bitrate, key_id, length, rating, djComment, trackNo, "
+            "analysisDataFilePath, image_id, color_id FROM content ORDER BY content_id"));
+    for (const auto& row : tracks) {
+        StickTrack track;
+        track.rbId = row.value(0).toInt();
+        track.title = row.value(1).toString();
+        track.artist = artistsMap.value(row.value(2).toUInt());
+        track.album = albumsMap.value(row.value(3).toUInt());
+        track.year = row.value(4).isNull() ? QStringLiteral("0") : row.value(4).toString();
+        track.genre = genresMap.value(row.value(5).toUInt());
+        track.location = devicePath + row.value(6).toString();
+        track.bpm = static_cast<float>(row.value(7).toDouble() / 100.0);
+        track.bitrate = row.value(8).toInt();
+        track.key = keysMap.value(row.value(9).toUInt());
+        track.duration = row.value(10).toInt();
+        track.rating = row.value(11).toInt();
+        track.comment = row.value(12).toString();
+        track.trackNumber = QString::number(row.value(13).toInt());
+        track.analyzePath = devicePath + row.value(14).toString();
+        const QString artwork = artworkMap.value(row.value(15).toUInt());
+        track.artworkPath = artwork.isEmpty() ? QString() : devicePath + artwork;
+        track.colorId = row.value(16).toInt();
+        insertTrack(database,
+                track,
+                query,
+                queryInsertIntoDevicePlaylistTracks,
+                device,
+                audioFilesCount);
+        ++audioFilesCount;
+    }
+
+    // Playlists and folders in their order, numbered from 0 under each folder,
+    // and their tracks from 1, as from export.pdb
+    QMap<uint32_t, QString> playlistNameMap;
+    QMap<uint32_t, bool> playlistIsFolderMap;
+    QMap<uint32_t, QMap<uint32_t, uint32_t>> playlistTreeMap;
+    QMap<uint32_t, QMap<uint32_t, uint32_t>> playlistTrackMap;
+    const auto playlists = library.select(QStringLiteral(
+            "SELECT playlist_id, name, attribute, playlist_id_parent FROM playlist "
+            "ORDER BY playlist_id_parent, sequenceNo, playlist_id"));
+    for (const auto& row : playlists) {
+        const auto id = static_cast<uint32_t>(row.value(0).toLongLong());
+        const auto parent = static_cast<uint32_t>(row.value(3).toLongLong());
+        playlistNameMap[id] = row.value(1).toString().trimmed();
+        playlistIsFolderMap[id] = row.value(2).toInt() == 1;
+        auto& children = playlistTreeMap[parent];
+        children[static_cast<uint32_t>(children.size())] = id;
+    }
+    const auto entries = library.select(QStringLiteral(
+            "SELECT playlist_id, content_id FROM playlist_content "
+            "ORDER BY playlist_id, sequenceNo"));
+    for (const auto& row : entries) {
+        auto& playlistTracks = playlistTrackMap[static_cast<uint32_t>(row.value(0).toLongLong())];
+        playlistTracks[static_cast<uint32_t>(playlistTracks.size() + 1)] =
+                static_cast<uint32_t>(row.value(1).toLongLong());
+    }
+    if (audioFilesCount > 0 || !playlistNameMap.isEmpty()) {
+        buildPlaylistTree(database,
+                deviceItem,
+                0,
+                playlistNameMap,
+                playlistIsFolderMap,
+                playlistTreeMap,
+                playlistTrackMap,
+                devicePath,
+                device);
+    }
+    qInfo() << "Found" << audioFilesCount << "tracks in the OneLibrary database of" << device;
+    return true;
+}
+
 QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* deviceItem) {
     QString device = deviceItem->getLabel();
     QString devicePath = deviceItem->getData().toList().at(0).toString();
@@ -571,8 +742,10 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     qDebug() << "parseDeviceDB device: " << device << " devicePath: " << devicePath;
 
     const QString dbPath = findRekordboxPdbPath(devicePath);
+    // mobimixxx: a stick may have only the OneLibrary database
+    const QString oneLibraryPath = mixxx::rekordbox::OneLibrary::pathOf(devicePath);
 
-    if (dbPath.isEmpty()) {
+    if (dbPath.isEmpty() && oneLibraryPath.isEmpty()) {
         return devicePath;
     }
 
@@ -615,6 +788,21 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
             "VALUES (:playlist_id, :track_id, :position)");
 
     queryInsertIntoDevicePlaylistTracks.bindValue(":playlist_id", playlistID);
+
+    if (dbPath.isEmpty()) {
+        // mobimixxx: no export.pdb; the same, from OneLibrary
+        if (!parseOneLibrary(database,
+                    deviceItem,
+                    oneLibraryPath,
+                    query,
+                    queryInsertIntoDevicePlaylistTracks,
+                    devicePath,
+                    device)) {
+            return devicePath;
+        }
+        transaction.commit();
+        return devicePath;
+    }
 
     // Access to the device was requested on the main thread before this
     // worker started (see RekordboxFeature::activateChild()); no dialogs can
@@ -2668,18 +2856,38 @@ void RekordboxFeature::rate(const TrackPointer& pTrack, int rating) {
             stick,
             tr("Rating of %1: %2 of 5 stars.").arg(pTrack->getTitle()).arg(rating),
             [stick, trackId, rating](StickWriter* pWriter) {
-                const QString path = mixxx::rekordbox::exportPdbPath(stick);
-                QFile file(path);
-                if (!file.open(QIODevice::ReadOnly)) {
-                    return QStringLiteral("Cannot read export.pdb");
+                // Into export.pdb and the OneLibrary database, whichever the
+                // stick has; the same track id in both
+                const auto readAll = [](const QString& path) {
+                    QFile file(path);
+                    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+                };
+                const QString pdbPath = mixxx::rekordbox::exportPdbPath(stick);
+                const QString oneLibraryPath = mixxx::rekordbox::OneLibrary::pathOf(stick);
+                if (!QFileInfo::exists(pdbPath) && oneLibraryPath.isEmpty()) {
+                    return QStringLiteral("The stick has no rekordbox database");
                 }
-                QByteArray pdb = file.readAll();
-                file.close();
-                if (const QString error = mixxx::rekordbox::setTrackRating(&pdb, trackId, rating);
-                        !error.isEmpty()) {
-                    return error;
+                if (QFileInfo::exists(pdbPath)) {
+                    QByteArray pdb = readAll(pdbPath);
+                    if (const QString error = mixxx::rekordbox::setTrackRating(&pdb, trackId, rating);
+                            !error.isEmpty()) {
+                        return error;
+                    }
+                    if (const QString error = pWriter->replaceFile(stick, pdbPath, pdb);
+                            !error.isEmpty()) {
+                        return error;
+                    }
                 }
-                return pWriter->replaceFile(stick, path, pdb);
+                if (!oneLibraryPath.isEmpty()) {
+                    QByteArray database = readAll(oneLibraryPath);
+                    if (const QString error =
+                                    mixxx::rekordbox::setOneLibraryRating(&database, trackId, rating);
+                            !error.isEmpty()) {
+                        return QStringLiteral("OneLibrary: %1").arg(error);
+                    }
+                    return pWriter->replaceFile(stick, oneLibraryPath, database);
+                }
+                return QString();
             });
 }
 
