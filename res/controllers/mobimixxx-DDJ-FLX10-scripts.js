@@ -605,14 +605,85 @@ const setUpDeck = function(deck) {
 
     // --- Jog wheel
     const ticks = value => value - 64;
+    // VINYL SPEED ADJUST on UTILITY: 1 TOUCH, 2 RELEASE, 3 TOUCH & RELEASE.
+    // A touch slows the deck down over the VINYL BRAKE time, letting go speeds
+    // it up again over the VINYL START time; off, or with a time of OFF, both
+    // happen at once.
+    const adjustSeconds = (release) => {
+        const mode = Math.round(get("[mobimixxx]", "vinyl_adjust"));
+        if (!(mode & (release ? 2 : 1))) { return 0; }
+        const steps = MobiFLX10.config.brakeSeconds;
+        return steps[clamp(Math.round(get("[mobimixxx]", release ? "vinyl_start" : "vinyl_brake")), 0, steps.length - 1)];
+    };
+    const endTouchRamp = () => {
+        if (!s.touchRamp) { return; }
+        engine.stopTimer(s.touchRamp);
+        s.touchRamp = 0;
+        set(group, "scratch2_enable", 0);
+        set(group, "scratch2", 0);
+    };
+    // From the speed it has now to `to` (the tempo, or 0) over `seconds`
+    const ramp = (to, seconds, done) => {
+        const from = get(group, "scratch2_enable") ? get(group, "scratch2")
+            : (to === 0 ? get(group, "rate_ratio") * (get(group, "reverse") ? -1 : 1) : 0);
+        const begin = Date.now();
+        set(group, "scratch2", from);
+        set(group, "scratch2_enable", 1);
+        s.touchRamp = engine.beginTimer(20, () => {
+            const part = (Date.now() - begin) / 1000 / seconds;
+            if (part >= 1 || !get(group, "play")) {
+                endTouchRamp();
+                if (done) { done(); }
+            } else {
+                set(group, "scratch2", from + (to - from) * part);
+            }
+        });
+    };
+    s.startScratch = () => {
+        endTouchRamp();
+        const c = MobiFLX10.config;
+        engine.scratchEnable(deck, c.ticksPerRevolution, c.rpm, c.alpha, c.beta, false);
+    };
     onNote(n, 0x36, pressed => {
         if (pressed && s.vinyl) {
             endBrake(deck, true);
+            const seconds = adjustSeconds(false);
+            if (seconds && get(group, "play") && !engine.isScratching(deck)) {
+                // Slows down, from where a speed-up left it; held still at
+                // the end, and turning the platter scratches from there
+                if (s.touchRamp) {
+                    engine.stopTimer(s.touchRamp);
+                    s.touchRamp = 0;
+                }
+                s.touched = true;
+                ramp(0, seconds, () => { if (s.touched) { s.startScratch(); } });
+                return;
+            }
+            s.touched = true;
+            endTouchRamp();
             const c = MobiFLX10.config;
             engine.scratchEnable(deck, c.ticksPerRevolution, c.rpm, c.alpha, c.beta, true);
-        } else {
-            engine.scratchDisable(deck, true);
+            return;
         }
+        if (!s.touched) { return; }
+        s.touched = false;
+        const seconds = adjustSeconds(true);
+        if (seconds && get(group, "play")) {
+            // Back up to the tempo from where the hand left it
+            engine.scratchDisable(deck, false);
+            const to = get(group, "rate_ratio") * (get(group, "reverse") ? -1 : 1);
+            if (!s.touchRamp) {
+                set(group, "scratch2", 0);
+                set(group, "scratch2_enable", 1);
+            } else {
+                engine.stopTimer(s.touchRamp);
+                s.touchRamp = 0;
+            }
+            ramp(to, seconds, null);
+            return;
+        }
+        endTouchRamp();
+        engine.scratchDisable(deck, true);
     });
     // Mixxx moves by 0.001 seconds for each step of "jog"
     let bendScale = 0;
@@ -630,6 +701,10 @@ const setUpDeck = function(deck) {
     };
     const platter = value => {
         if (adjustLoop(value)) { return; }
+        if (s.touched && s.touchRamp && !engine.isScratching(deck)) {
+            // Turned while slowing down: the hand takes over
+            s.startScratch();
+        }
         if (engine.isScratching(deck)) {
             engine.scratchTick(deck, ticks(value));
         } else {
@@ -1240,7 +1315,7 @@ MobiFLX10.init = function() {
     DECKS.forEach(deck => {
         state[deck] = {
             mode: MODE.HOT_CUE, page: [0, 0, 0, 0, 0, 0, 0, 0], held: {},
-            vinyl: true, lastLoad: 0, calledCue: 0, keyCue: 0, syncRate: 0, adjust: null,
+            vinyl: true, touched: false, touchRamp: 0, startScratch: null, lastLoad: 0, calledCue: 0, keyCue: 0, syncRate: 0, adjust: null,
             gridTempo: 0, gridSlide: 0, color: 0.5, roll: 0, stemFx: {},
             remaining: MobiFLX10.config.remainingTime,
             brake: 0, playLight: () => {},

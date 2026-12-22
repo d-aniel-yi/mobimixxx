@@ -142,6 +142,66 @@ test("the tempo slider is faster at the bottom whatever Mixxx's slider direction
         assert.strictEqual(values.get("[Channel1],rate"), rate);
     });
 });
+test("vinyl speed adjust slows on touch and speeds up on release", () => {
+    const v = key => engine.getValue("[Channel1]", key);
+    const before = timers;
+    const touch = on => press(0x90, 0x36, on ? 0x7F : 0);
+    values.set("[Channel1],play", 1);
+    values.set("[Channel1],rate_ratio", 1);
+    // Off: a touch holds the record at once, as before
+    timers = [];
+    touch(true);
+    assert(engine.isScratching(1) && !v("scratch2_enable"));
+    touch(false);
+    assert(!engine.isScratching(1));
+    // TOUCH & RELEASE over 1 s each
+    values.set("[mobimixxx],vinyl_adjust", 3);
+    values.set("[mobimixxx],vinyl_brake", 2);
+    values.set("[mobimixxx],vinyl_start", 2);
+    timers = [];
+    touch(true);
+    assert(!engine.isScratching(1) && v("scratch2_enable"));
+    runTimers();
+    const slowing = v("scratch2");
+    assert(slowing < 1 && slowing > 0, `slowing ${slowing}`);
+    // Let go half way: speeds up again from there
+    touch(false);
+    assert(v("scratch2_enable") && v("scratch2") <= slowing + 0.2);
+    runTimers();
+    assert(v("scratch2") > slowing, "speeds up");
+    for (let i = 0; i < 12; i++) { runTimers(); }
+    assert(!v("scratch2_enable") && v("play"), "back to normal play");
+    // Held until it stands still: then the hand holds it, and it speeds up after
+    timers = [];
+    touch(true);
+    for (let i = 0; i < 12; i++) { runTimers(); }
+    assert(engine.isScratching(1) && !v("scratch2_enable"), "held after slowing down");
+    touch(false);
+    assert(!engine.isScratching(1) && v("scratch2_enable") && v("scratch2") < 0.2);
+    for (let i = 0; i < 12; i++) { runTimers(); }
+    assert(!v("scratch2_enable"));
+    // Turning the platter while it slows down scratches
+    timers = [];
+    touch(true);
+    runTimers();
+    press(0xB0, 0x22, 0x41);
+    assert(engine.isScratching(1) && !v("scratch2_enable"), "turned: scratching");
+    touch(false);
+    // RELEASE only: a touch holds at once
+    values.set("[mobimixxx],vinyl_adjust", 2);
+    timers = [];
+    touch(true);
+    assert(engine.isScratching(1) && !v("scratch2_enable"));
+    touch(false);
+    assert(v("scratch2_enable"));
+    for (let i = 0; i < 12; i++) { runTimers(); }
+    values.set("[mobimixxx],vinyl_adjust", 0);
+    values.set("[mobimixxx],vinyl_brake", 0);
+    values.set("[mobimixxx],vinyl_start", 0);
+    values.set("[Channel1],play", 0);
+    timers = before;
+});
+
 test("vinyl brake slows down, then stops, and can be taken back", () => {
     const v = key => engine.getValue("[Channel1]", key);
     const before = timers;
