@@ -33,6 +33,7 @@
 #include <QStringList>
 #include <QStringListModel>
 #include <QThreadPool>
+#include <QTableView>
 #include <QTimer>
 #include <QtConcurrentRun>
 #include <atomic>
@@ -46,6 +47,7 @@
 #include "library/treeitemmodel.h"
 #include "proto/keys.pb.h"
 #include "util/parented_ptr.h"
+#include "library/rekordbox/rekordboxexport.h"
 #include "library/rekordbox/stickwriter.h"
 #include "widget/trackinfopanel.h"
 
@@ -78,6 +80,9 @@ class RekordboxPlaylistModel : public BaseExternalPlaylistModel {
     void setMasterKey(mixxx::track::io::key::ChromaticKey key);
     /// mobimixxx: locations of tracks to mark as tagged and as played
     void setMarkedTracks(const QStringList& tagged, const QStringList& played);
+    /// mobimixxx: the column beside the title chosen in rekordbox, as a menu
+    /// item kind (StickMenu)
+    void setStickSubColumn(int kind);
 
   signals:
     void previewPressed(const QModelIndex& index, double fraction);
@@ -88,8 +93,15 @@ class RekordboxPlaylistModel : public BaseExternalPlaylistModel {
 
   private:
     void repaintAll();
+    /// The columns the browse settings ask for: all, or the title and one
+    void applyColumns(QTableView* pView);
+    /// The column shown beside the title when only one is
+    int subColumnField() const;
 
     QSet<int> m_matchingKeys;
+    int m_stickSubColumn{0};
+    bool m_oneColumn{false};
+    QPointer<QTableView> m_pView;
     QSet<QString> m_tagged;
     QSet<QString> m_played;
 
@@ -146,7 +158,24 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
         TagList,
         Genre,
         Year,
+        Rating,
+        Search,
     };
+    /// The categories offered, as rekordbox set them up for the stick or all
+    QList<int> menuCategories() const;
+    /// Reads how the stick's owner set up browsing, see StickMenu
+    void loadStickMenu();
+    /// Offers the categories of menuCategories()
+    void applyMenu();
+    /// The list of categories a player shows when BACK is pressed in a list
+    void showRoot();
+    void openRootEntry();
+    bool isListMenu() const;
+    bool isListFocused() const;
+    void updatePanel();
+    void applyBackground();
+    /// Makes the lists of the browse screen ignore touches when that is set
+    void installTouchFilters();
     Category category() const;
     static bool hasList(Category category);
     /// Puts the artists, albums, keys or tempos of the stick in the list
@@ -274,4 +303,18 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     double m_masterBpm;
 
     QSharedPointer<BaseTrackCache> m_trackSource;
+
+    // How browsing is set up (UTILITY > BROWSE AND SCREEN)
+    std::unique_ptr<ControlProxy> m_pBrowseCategories;
+    std::unique_ptr<ControlProxy> m_pBrowseMenu;
+    std::unique_ptr<ControlProxy> m_pBrowseTouch;
+    std::unique_ptr<ControlProxy> m_pInfoSource;
+    std::unique_ptr<ControlProxy> m_pBackground;
+    QObject* m_pTouchFilter{nullptr};
+    mixxx::rekordbox::StickMenu m_stickMenu;
+    QFutureWatcher<std::pair<QString, mixxx::rekordbox::StickMenu>> m_menuWatcher;
+    // Showing the list of categories that BACK goes to
+    bool m_atRoot{false};
+    QPointer<QWidget> m_pSkinRoot;
+    QString m_baseStyle;
 };

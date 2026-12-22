@@ -15,6 +15,7 @@
 #include <QtDebug>
 #include <algorithm>
 #include <QFileInfo>
+#include <QHeaderView>
 #include <cstdint>
 
 #include "control/controlobject.h"
@@ -55,6 +56,7 @@
 #include "util/sandbox.h"
 #include "waveform/waveform.h"
 #include "widget/touchscroll.h"
+#include "widget/wbrowsecategories.h"
 #include "widget/wbrowselist.h"
 #include "widget/wlibrary.h"
 #include "widget/wlibrarysidebar.h"
@@ -64,6 +66,41 @@
 
 #define IS_RECORDBOX_DEVICE "::isRecordboxDevice::"
 #define IS_NOT_RECORDBOX_DEVICE "::isNotRecordboxDevice::"
+
+namespace {
+
+/// mobimixxx: with "browse_touch" off, touches and clicks on the lists of the
+/// browse screen do nothing, so only the browse knob moves through them, as
+/// on a player without a touch screen
+class BrowseTouchFilter : public QObject {
+  public:
+    BrowseTouchFilter(ControlProxy* pTouch, QObject* pParent)
+            : QObject(pParent),
+              m_pTouch(pTouch) {
+    }
+
+  protected:
+    bool eventFilter(QObject* pObject, QEvent* pEvent) override {
+        switch (pEvent->type()) {
+        case QEvent::MouseButtonPress:
+        case QEvent::MouseButtonRelease:
+        case QEvent::MouseButtonDblClick:
+        case QEvent::MouseMove:
+        case QEvent::TouchBegin:
+        case QEvent::TouchUpdate:
+        case QEvent::TouchEnd:
+        case QEvent::Wheel:
+            return m_pTouch->get() <= 0;
+        default:
+            return QObject::eventFilter(pObject, pEvent);
+        }
+    }
+
+  private:
+    ControlProxy* m_pTouch;
+};
+
+} // namespace
 
 namespace {
 
@@ -1615,7 +1652,98 @@ QAbstractItemDelegate* RekordboxPlaylistModel::delegateForColumn(
     };
     pShow->connectValueChanged(pDelegate, apply);
     QTimer::singleShot(0, pDelegate, apply);
+    // All the columns, or the title and one more, as on a player
+    m_pView = pTableView;
+    const auto applyAll = [this, pTableView] {
+        applyColumns(pTableView);
+    };
+    for (const auto* item : {"browse_columns", "sub_column"}) {
+        auto* pSetting = new ControlProxy(
+                QStringLiteral("[mobimixxx]"), QString::fromLatin1(item), pDelegate);
+        pSetting->connectValueChanged(pDelegate, applyAll);
+    }
+    QTimer::singleShot(0, pDelegate, applyAll);
     return pDelegate;
+}
+
+void RekordboxPlaylistModel::setStickSubColumn(int kind) {
+    m_stickSubColumn = kind;
+    if (m_pView) {
+        applyColumns(m_pView);
+    }
+}
+
+int RekordboxPlaylistModel::subColumnField() const {
+    namespace menu = mixxx::rekordbox::menu;
+    // As UTILITY numbers them, after 0 (as set up in rekordbox)
+    static const int kChoices[] = {menu::kBpm,
+            menu::kKey,
+            menu::kArtist,
+            menu::kRating,
+            menu::kTime,
+            menu::kGenre,
+            menu::kAlbum,
+            menu::kComments};
+    const int choice = static_cast<int>(ControlObject::get(
+            ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("sub_column"))));
+    const int kind = choice >= 1 && choice <= static_cast<int>(std::size(kChoices))
+            ? kChoices[choice - 1]
+            : m_stickSubColumn;
+    switch (kind) {
+    case menu::kArtist:
+        return fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_ARTIST);
+    case menu::kAlbum:
+        return fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_ALBUM);
+    case menu::kGenre:
+        return fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_GENRE);
+    case menu::kKey:
+        return fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_KEY);
+    case menu::kRating:
+        return fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_RATING);
+    case menu::kYear:
+        return fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_YEAR);
+    case menu::kTime:
+        return fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_DURATION);
+    case menu::kBitrate:
+        return fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_BITRATE);
+    case menu::kComments:
+        return fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_COMMENT);
+    default:
+        // Not set, or a column the stick's tracks do not have here
+        return fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_BPM);
+    }
+}
+
+void RekordboxPlaylistModel::applyColumns(QTableView* pView) {
+    if (!pView || pView->model() != this) {
+        return;
+    }
+    const bool one = ControlObject::get(ConfigKey(
+                             QStringLiteral("[mobimixxx]"), QStringLiteral("browse_columns"))) > 0;
+    const int title = fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_TITLE);
+    if (one || m_oneColumn) {
+        // Back to all: those shown unless hidden by default. Left alone
+        // otherwise, so columns hidden by hand stay hidden.
+        const int sub = subColumnField();
+        for (int column = 0; column < columnCount(); ++column) {
+            if (column == leadingColumn() || isColumnInternal(column)) {
+                continue;
+            }
+            pView->setColumnHidden(column,
+                    one ? column != title && column != sub
+                        : isColumnHiddenByDefault(column));
+        }
+    }
+    const bool wasOne = m_oneColumn;
+    m_oneColumn = one;
+    if (title >= 0 && title < columnCount()) {
+        pView->horizontalHeader()->setSectionResizeMode(
+                title, one ? QHeaderView::Stretch : QHeaderView::Interactive);
+        if (wasOne && !one) {
+            // Stretching took its width away
+            pView->setColumnWidth(title, headerData(title, Qt::Horizontal, kHeaderWidthRole).toInt());
+        }
+    }
 }
 
 QVariant RekordboxPlaylistModel::headerData(
@@ -2113,6 +2241,13 @@ void RekordboxFeature::bindLibraryWidget(WLibrary* pLibraryWidget,
     Q_UNUSED(keyboard);
     m_pLibraryWidget = pLibraryWidget;
     m_pStickWriter->setSkinWidget(pLibraryWidget);
+    // Once the skin is built
+    QTimer::singleShot(0, this, [this] {
+        applyMenu();
+        applyBackground();
+        installTouchFilters();
+        updatePanel();
+    });
     parented_ptr<WLibraryTextBrowser> pEdit = make_parented<WLibraryTextBrowser>(pLibraryWidget);
     pEdit->setHtml(formatRootViewHtml());
     pEdit->setOpenLinks(false);
@@ -2353,6 +2488,46 @@ void RekordboxFeature::startEmergencyLoops(const QString& devicePath) {
 }
 
 void RekordboxFeature::setUpBrowsing() {
+    const auto setting = [this](const char* item) {
+        return std::make_unique<ControlProxy>(
+                QStringLiteral("[mobimixxx]"), QString::fromLatin1(item), this);
+    };
+    m_pBrowseCategories = setting("browse_categories");
+    m_pBrowseMenu = setting("browse_menu");
+    m_pBrowseTouch = setting("browse_touch");
+    m_pInfoSource = setting("info_source");
+    m_pBackground = setting("background");
+    m_pBrowseCategories->connectValueChanged(this, [this] {
+        applyMenu();
+    });
+    m_pBrowseMenu->connectValueChanged(this, [this] {
+        if (m_stickPath.isEmpty()) {
+            updatePanel();
+        } else if (isListMenu()) {
+            showRoot();
+        } else {
+            openCategory();
+        }
+    });
+    m_pBrowseTouch->connectValueChanged(this, [this] {
+        installTouchFilters();
+    });
+    m_pBackground->connectValueChanged(this, [this] {
+        applyBackground();
+    });
+    m_pTouchFilter = new BrowseTouchFilter(m_pBrowseTouch.get(), this);
+    connect(&m_menuWatcher,
+            &QFutureWatcher<std::pair<QString, mixxx::rekordbox::StickMenu>>::finished,
+            this,
+            [this] {
+                const auto [stick, menu] = m_menuWatcher.result();
+                if (stick != m_stickPath) {
+                    return;
+                }
+                m_stickMenu = menu;
+                m_pRekordboxPlaylistModel->setStickSubColumn(menu.subColumn);
+                applyMenu();
+            });
     for (auto* pButton : {&m_filterKey, &m_filterBpm}) {
         pButton->setButtonMode(mixxx::control::ButtonMode::Toggle);
         connect(pButton, &ControlObject::valueChanged, this, &RekordboxFeature::updateFilter);
@@ -2533,7 +2708,7 @@ bool RekordboxFeature::hasList(Category category) {
     return category == Category::Playlist || category == Category::Artist ||
             category == Category::Album || category == Category::Key ||
             category == Category::Genre || category == Category::Year ||
-            category == Category::Bpm;
+            category == Category::Bpm || category == Category::Rating;
 }
 
 WBrowseList* RekordboxFeature::browseList() {
@@ -2545,10 +2720,20 @@ WBrowseList* RekordboxFeature::browseList() {
                     this,
                     &RekordboxFeature::showListEntry);
             // The knob was pressed, so go on to the tracks
-            connect(m_pBrowseList, &WBrowseList::entered, this, [] {
+            connect(m_pBrowseList, &WBrowseList::entered, this, [this] {
+                if (m_atRoot) {
+                    openRootEntry();
+                    return;
+                }
                 ControlObject::set(ConfigKey(QStringLiteral("[Library]"),
                                            QStringLiteral("focused_widget")),
                         static_cast<double>(FocusWidget::TracksTable));
+            });
+            // A touch on the list of categories opens one
+            connect(m_pBrowseList, &QListWidget::itemClicked, this, [this] {
+                if (m_atRoot) {
+                    openRootEntry();
+                }
             });
         }
     }
@@ -2572,13 +2757,23 @@ void RekordboxFeature::focusList() {
 }
 
 void RekordboxFeature::openCategory() {
+    m_atRoot = false;
     fillList();
     showCategory();
     setListOpen(true);
+    updatePanel();
     focusList();
 }
 
 void RekordboxFeature::goBack() {
+    if (isListMenu()) {
+        // As on older players: from a list, or a category without one, BACK
+        // goes to the list of categories
+        if (m_atRoot || !hasList(category()) || isListFocused()) {
+            showRoot();
+            return;
+        }
+    }
     if (!hasList(category())) {
         m_browseCategory.set(static_cast<int>(Category::Playlist));
         openCategory();
@@ -2788,6 +2983,32 @@ void RekordboxFeature::exit() {
 void RekordboxFeature::openTrackInfo() {
     if (!m_pLibraryWidget) {
         return;
+    }
+    const auto jumpTo = [pThis = QPointer<RekordboxFeature>(this)](
+                                TrackInfoPanel::Jump jump, const QVariant& value) {
+        if (pThis) {
+            pThis->informationJump(jump, value);
+        }
+    };
+    const auto rateIt = [pThis = QPointer<RekordboxFeature>(this)](
+                                const TrackPointer& pTrack, int rating) {
+        if (pThis) {
+            pThis->rate(pTrack, rating);
+        }
+    };
+    // On the browse screen, the track chosen there, as a player does
+    if (m_pInfoSource && m_pInfoSource->get() <= 0 &&
+            ControlObject::get(ConfigKey(QStringLiteral("[Skin]"),
+                    QStringLiteral("show_maximized_library"))) > 0) {
+        WTrackTableView* pView = m_pLibraryWidget->getCurrentTrackTableView();
+        if (pView && pView->model() == m_pRekordboxPlaylistModel.get() &&
+                pView->currentIndex().isValid()) {
+            const TrackPointer pTrack = m_pRekordboxPlaylistModel->getTrack(pView->currentIndex());
+            if (pTrack) {
+                TrackInfoPanel::openTrack(m_pLibraryWidget, pTrack, jumpTo, rateIt);
+                return;
+            }
+        }
     }
     // The master deck first, else the one that plays, else the first
     int deck = PlayerInfo::instance().getCurrentPlayingDeck() + 1;
@@ -3241,6 +3462,10 @@ void RekordboxFeature::fillList() {
     case Category::Year:
         sql = QStringLiteral("SELECT DISTINCT year, year FROM %1 WHERE %2 ORDER BY year DESC");
         break;
+    case Category::Rating:
+        sql = QStringLiteral(
+                "SELECT DISTINCT rating, rating FROM %1 WHERE %2 ORDER BY rating DESC");
+        break;
     default:
         // Whole beats a minute, as on a player
         sql = QStringLiteral(
@@ -3259,7 +3484,12 @@ void RekordboxFeature::fillList() {
     const QSignalBlocker blocker(pList);
     pList->clear();
     while (query.next()) {
-        const QString text = query.value(0).toString();
+        QString text = query.value(0).toString();
+        if (category() == Category::Rating) {
+            // Stars, as on a player
+            const int stars = std::clamp(query.value(1).toInt(), 0, 5);
+            text = QString(stars, QChar(0x2605)) + QString(5 - stars, QChar(0x2606));
+        }
         auto* pItem = new QListWidgetItem(text.isEmpty() ? tr("(none)") : text, pList);
         pItem->setData(Qt::UserRole, query.value(1));
     }
@@ -3292,6 +3522,10 @@ void RekordboxFeature::storeCategoryTracks(
 }
 
 void RekordboxFeature::showListEntry() {
+    if (m_atRoot) {
+        // Moving through the categories shows nothing yet
+        return;
+    }
     const QString byTitle = QStringLiteral("title COLLATE NOCASE");
     const QListWidgetItem* pItem = browseList() ? browseList()->currentItem() : nullptr;
     const QVariant value = pItem ? pItem->data(Qt::UserRole) : QVariant();
@@ -3311,6 +3545,10 @@ void RekordboxFeature::showListEntry() {
         storeCategoryTracks(QStringLiteral("genre IS :value"), value, byTitle);
     } else if (category() == Category::Year) {
         storeCategoryTracks(QStringLiteral("year IS :value"), value, byTitle);
+    } else if (category() == Category::Rating) {
+        storeCategoryTracks(QStringLiteral("coalesce(rating, 0) = coalesce(:value, 0)"),
+                value,
+                byTitle);
     }
     m_pRekordboxPlaylistModel->setPlaylist(kCategoryName);
     emit showTrackModel(m_pRekordboxPlaylistModel, false);
@@ -3346,6 +3584,17 @@ void RekordboxFeature::showCategory() {
         playlist = kCategoryName;
         storeCategoryTracks(
                 QStringLiteral("1"), QVariant(), QStringLiteral("title COLLATE NOCASE"));
+        break;
+    case Category::Search:
+        // Every track, narrowed down by what is typed
+        playlist = kCategoryName;
+        storeCategoryTracks(
+                QStringLiteral("1"), QVariant(), QStringLiteral("title COLLATE NOCASE"));
+        QTimer::singleShot(0, this, [] {
+            ControlObject::set(ConfigKey(QStringLiteral("[Library]"),
+                                       QStringLiteral("focused_widget")),
+                    static_cast<double>(FocusWidget::Searchbar));
+        });
         break;
     case Category::TagList:
         playlist = kTagListName;
@@ -3722,6 +3971,218 @@ void RekordboxFeature::onRekordboxDevicesFound() {
     openPendingDevice();
 }
 
+QList<int> RekordboxFeature::menuCategories() const {
+    namespace menu = mixxx::rekordbox::menu;
+    if (!m_pBrowseCategories || m_pBrowseCategories->get() <= 0 || !m_stickMenu.isValid()) {
+        return WBrowseCategories::allCategories();
+    }
+    static const QHash<int, Category> kCategories = {
+            {menu::kGenre, Category::Genre},
+            {menu::kArtist, Category::Artist},
+            {menu::kAlbum, Category::Album},
+            {menu::kTrack, Category::Track},
+            {menu::kPlaylist, Category::Playlist},
+            {menu::kBpm, Category::Bpm},
+            {menu::kRating, Category::Rating},
+            {menu::kYear, Category::Year},
+            {menu::kKey, Category::Key},
+            {menu::kHistory, Category::History},
+            {menu::kMatching, Category::Matching},
+            {menu::kSearch, Category::Search},
+    };
+    QList<int> categories;
+    for (const int kind : m_stickMenu.categories) {
+        // Others (FOLDER, DATE ADDED, LABEL...) are not offered here yet
+        const auto found = kCategories.constFind(kind);
+        if (found != kCategories.constEnd() && !categories.contains(static_cast<int>(*found))) {
+            categories.append(static_cast<int>(*found));
+        }
+    }
+    // The tag list has its own button on a player
+    if (!categories.contains(static_cast<int>(Category::TagList))) {
+        categories.append(static_cast<int>(Category::TagList));
+    }
+    return categories;
+}
+
+void RekordboxFeature::loadStickMenu() {
+    const QString stick = m_stickPath;
+    if (stick.isEmpty()) {
+        return;
+    }
+    m_menuWatcher.setFuture(QtConcurrent::run([stick] {
+        mixxx::rekordbox::StickMenu menu;
+        QFile pdb(mixxx::rekordbox::exportPdbPath(stick));
+        if (pdb.open(QIODevice::ReadOnly)) {
+            menu = mixxx::rekordbox::readStickMenu(pdb.readAll());
+        }
+        if (!menu.isValid()) {
+            const QString file = mixxx::rekordbox::OneLibrary::pathOf(stick);
+            if (!file.isEmpty()) {
+                mixxx::rekordbox::OneLibrary library(file);
+                menu = mixxx::rekordbox::readOneLibraryMenu(&library);
+            }
+        }
+        return std::make_pair(stick, menu);
+    }));
+}
+
+void RekordboxFeature::applyMenu() {
+    constexpr int kMaxMenu = 16;
+    const QList<int> categories = menuCategories();
+    const int count = std::min(static_cast<int>(categories.size()), kMaxMenu);
+    for (int i = 0; i < kMaxMenu; ++i) {
+        ControlObject::set(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("menu_%1").arg(i)),
+                i < count ? categories[i] : 0);
+    }
+    ControlObject::set(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("menu_count")),
+            count);
+    if (m_stickPath.isEmpty() || categories.isEmpty()) {
+        return;
+    }
+    if (m_atRoot) {
+        showRoot();
+    } else if (!categories.contains(static_cast<int>(category()))) {
+        m_browseCategory.set(categories.first());
+        openCategory();
+    }
+}
+
+bool RekordboxFeature::isListMenu() const {
+    return m_pBrowseMenu && m_pBrowseMenu->get() > 0;
+}
+
+bool RekordboxFeature::isListFocused() const {
+    if (category() == Category::Playlist) {
+        return static_cast<int>(ControlObject::get(ConfigKey(
+                       QStringLiteral("[Library]"), QStringLiteral("focused_widget")))) ==
+                static_cast<int>(FocusWidget::Sidebar);
+    }
+    return m_pBrowseList && m_pBrowseList->hasFocus();
+}
+
+void RekordboxFeature::updatePanel() {
+    // Beside the tracks: the playlists, or the list of the category (or of
+    // the categories)
+    ControlObject::set(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("browse_panel")),
+            m_atRoot || category() != Category::Playlist ? 1 : 0);
+}
+
+void RekordboxFeature::showRoot() {
+    WBrowseList* pList = browseList();
+    if (!pList || !isListMenu()) {
+        return;
+    }
+    m_atRoot = true;
+    {
+        const QSignalBlocker blocker(pList);
+        pList->clear();
+        const QList<int> categories = menuCategories();
+        for (const int entry : categories) {
+            auto* pItem = new QListWidgetItem(WBrowseCategories::name(entry), pList);
+            pItem->setData(Qt::UserRole, entry);
+            if (entry == static_cast<int>(category())) {
+                pList->setCurrentItem(pItem);
+            }
+        }
+        if (!pList->currentItem()) {
+            pList->setCurrentRow(0);
+        }
+    }
+    m_browseListOpen.set(1);
+    updatePanel();
+    pList->setFocus();
+}
+
+void RekordboxFeature::openRootEntry() {
+    const QListWidgetItem* pItem = m_pBrowseList ? m_pBrowseList->currentItem() : nullptr;
+    if (!m_atRoot || !pItem) {
+        return;
+    }
+    m_atRoot = false;
+    m_browseCategory.set(pItem->data(Qt::UserRole).toInt());
+    openCategory();
+}
+
+void RekordboxFeature::applyBackground() {
+    if (!m_pLibraryWidget) {
+        return;
+    }
+    if (!m_pSkinRoot) {
+        // The skin's own top widget holds its style
+        for (QWidget* pWidget = m_pLibraryWidget; pWidget; pWidget = pWidget->parentWidget()) {
+            if (pWidget->objectName() == QLatin1String("Mixxx")) {
+                m_pSkinRoot = pWidget;
+                m_baseStyle = pWidget->styleSheet();
+                break;
+            }
+        }
+        if (!m_pSkinRoot) {
+            return;
+        }
+    }
+    struct Colors {
+        const char* background;
+        const char* alternate;
+    };
+    // BLACK, GREY, NAVY, BROWN
+    constexpr Colors kColors[] = {{"#000000", "#242424"},
+            {"#1c1c1e", "#2e2e32"},
+            {"#07101f", "#152238"},
+            {"#170f08", "#2a1e12"}};
+    const int choice = std::clamp(static_cast<int>(m_pBackground->get()), 0, 3);
+    QString style = m_baseStyle;
+    if (choice > 0) {
+        const QString background = QString::fromLatin1(kColors[choice].background);
+        const QString alternate = QString::fromLatin1(kColors[choice].alternate);
+        style += QStringLiteral(
+                "\n/* BACKGROUND on UTILITY */\n"
+                "#Mixxx, #Lane, #Utility, #TrackInfo { background-color: %1; }\n"
+                "WTrackTableView { background-color: %1; alternate-background-color: %2; }\n"
+                "WBrowseList { background-color: %1; alternate-background-color: %2; }\n"
+                "WLibrarySidebar, QTextBrowser, WLibraryTextBrowser { background-color: %1; }\n")
+                         .arg(background, alternate);
+    }
+    if (m_pSkinRoot->styleSheet() != style) {
+        m_pSkinRoot->setStyleSheet(style);
+    }
+}
+
+void RekordboxFeature::installTouchFilters() {
+    if (!m_pLibraryWidget || !m_pTouchFilter) {
+        return;
+    }
+    QWidget* pWindow = m_pLibraryWidget->window();
+    QList<QWidget*> targets;
+    const auto tables = pWindow->findChildren<WTrackTableView*>();
+    for (auto* pTable : tables) {
+        targets.append(pTable->viewport());
+    }
+    const auto lists = pWindow->findChildren<WBrowseList*>();
+    for (auto* pList : lists) {
+        targets.append(pList->viewport());
+    }
+    const auto sidebars = pWindow->findChildren<WLibrarySidebar*>();
+    for (auto* pSidebar : sidebars) {
+        targets.append(pSidebar->viewport());
+    }
+    const auto categories = pWindow->findChildren<WBrowseCategories*>();
+    for (auto* pCategories : categories) {
+        targets.append(pCategories);
+    }
+    const auto banks = pWindow->findChildren<WPlaylistBank*>();
+    for (auto* pBank : banks) {
+        targets.append(pBank);
+    }
+    static const char* const kInstalled = "mobimixxxTouchFilter";
+    for (QWidget* pTarget : std::as_const(targets)) {
+        if (pTarget && !pTarget->property(kInstalled).toBool()) {
+            pTarget->installEventFilter(m_pTouchFilter);
+            pTarget->setProperty(kInstalled, true);
+        }
+    }
+}
+
 void RekordboxFeature::onTracksFound() {
     qDebug() << "onTracksFound";
     m_pSidebarModel->triggerRepaint();
@@ -3740,8 +4201,13 @@ void RekordboxFeature::onTracksFound() {
     m_stickPath = devicePlaylist;
     loadTagList(m_stickPath);
     showBanks();
+    m_stickMenu = {};
+    m_pRekordboxPlaylistModel->setStickSubColumn(0);
+    loadStickMenu();
     m_browseCategory.set(static_cast<int>(Category::Playlist));
+    m_atRoot = false;
     setListOpen(true);
+    updatePanel();
     m_pRekordboxPlaylistModel->setPlaylist(devicePlaylist);
     emit showTrackModel(m_pRekordboxPlaylistModel);
 
@@ -3766,5 +4232,10 @@ void RekordboxFeature::onTracksFound() {
             }
             break;
         }
+    }
+    installTouchFilters();
+    if (isListMenu()) {
+        // A player starts at its list of categories
+        QTimer::singleShot(0, this, &RekordboxFeature::showRoot);
     }
 }

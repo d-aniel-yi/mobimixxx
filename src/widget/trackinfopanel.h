@@ -26,7 +26,16 @@ class TrackInfoPanel : public QFrame {
 
     /// Over the window of `pSkinWidget`, styled as it is, for deck `deck` from 1
     static void open(QWidget* pSkinWidget, int deck, JumpFunction jump, RateFunction rate);
+    /// The same for a track chosen on the browse screen
+    static void openTrack(QWidget* pSkinWidget,
+            const TrackPointer& pTrack,
+            JumpFunction jump,
+            RateFunction rate);
 
   private:
-    TrackInfoPanel(QWidget* pSkinWidget, int deck, JumpFunction jump, RateFunction rate);
+    TrackInfoPanel(QWidget* pSkinWidget,
+            int deck,
+            TrackPointer pBrowseTrack,
+            JumpFunction jump,
+            RateFunction rate);
 };

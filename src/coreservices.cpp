@@ -534,6 +534,102 @@ void CoreServices::createStandaloneControls() {
         apply(pLoadLock->get());
         QObject::connect(pLoadLock, &ControlObject::valueChanged, pLoadLock, apply);
     }
+    // VINYL SPEED ADJUST: whether touching the platter slows the deck down
+    // over the VINYL BRAKE time and letting go speeds it up over the VINYL
+    // START time. 0 OFF, 1 TOUCH, 2 RELEASE, 3 TOUCH & RELEASE.
+    add("vinyl_adjust", 0, true);
+    // How browsing works: a whole set at once (BROWSE), or each on its own.
+    // BROWSE: 0 FULL, 1 PLAYER (CDJ-3000, XDJ-AZ), 2 CLASSIC (CDJ-2000NXS2,
+    // XDJ-1000, XDJ-RR, XDJ-RX...), 3 none of these (something was changed)
+    add("browse_style", 0, true);
+    add("browse_categories", 0, true); // 0 all, 1 those set up in rekordbox
+    add("browse_menu", 0, true); // 0 buttons at the side, 1 a list BACK goes to
+    add("browse_columns", 0, true); // 0 all, 1 the title and one more
+    // The one more: 0 as set up in rekordbox, 1 BPM, 2 KEY, 3 ARTIST,
+    // 4 RATING, 5 TIME, 6 GENRE, 7 ALBUM, 8 COMMENT
+    add("sub_column", 0, true);
+    add("browse_touch", 1, true); // 0: lists only follow the browse knob
+    add("info_source", 0, true); // INFO shows 0 the chosen track, 1 a deck's
+    add("background", 0, true); // 0 BLACK, 1 GREY, 2 NAVY, 3 BROWN
+    {
+        // The settings of each BROWSE, in this order
+        static const char* const kItems[] = {"browse_categories",
+                "browse_menu",
+                "browse_columns",
+                "sub_column",
+                "browse_touch",
+                "show_preview"};
+        static const double kStyles[][6] = {
+                {0, 0, 0, 0, 1, 1}, // FULL
+                {1, 0, 1, 0, 1, 1}, // PLAYER
+                {1, 1, 1, 0, 0, 0}, // CLASSIC
+        };
+        static constexpr int kStyleCount = 3;
+        QList<ControlObject*> items;
+        ControlObject* pStyle = nullptr;
+        for (const auto& pControl : m_standaloneControls) {
+            const QString item = pControl->getKey().item;
+            if (item == QLatin1String("browse_style")) {
+                pStyle = pControl.get();
+            }
+        }
+        for (const char* item : kItems) {
+            for (const auto& pControl : m_standaloneControls) {
+                if (pControl->getKey().item == QLatin1String(item)) {
+                    items.append(pControl.get());
+                }
+            }
+        }
+        if (pStyle && items.size() == static_cast<int>(std::size(kItems))) {
+            QObject::connect(pStyle,
+                    &ControlObject::valueChanged,
+                    pStyle,
+                    [items](double value) {
+                        const int style = static_cast<int>(value);
+                        if (style < 0 || style >= kStyleCount) {
+                            return;
+                        }
+                        // set() by the owner, so the check below does not run
+                        for (int i = 0; i < items.size(); ++i) {
+                            items[i]->set(kStyles[style][i]);
+                        }
+                    });
+            // A setting changed on its own: say which BROWSE it now matches
+            for (ControlObject* pItem : std::as_const(items)) {
+                QObject::connect(pItem,
+                        &ControlObject::valueChanged,
+                        pStyle,
+                        [items, pStyle] {
+                            int match = kStyleCount;
+                            for (int style = 0; style < kStyleCount && match == kStyleCount;
+                                    ++style) {
+                                bool same = true;
+                                for (int i = 0; i < items.size(); ++i) {
+                                    same = same && items[i]->get() == kStyles[style][i];
+                                }
+                                if (same) {
+                                    match = style;
+                                }
+                            }
+                            pStyle->set(match);
+                        });
+            }
+        }
+    }
+    // Not kept: which page of UTILITY, what the browse screen shows beside
+    // the tracks (0 the playlists, 1 the list), and the categories it offers
+    // (menu_count of them in menu_0 onwards, as RekordboxFeature::Category)
+    add("utility_page", 0, false);
+    add("browse_panel", 0, false);
+    add("menu_count", 0, false);
+    for (int i = 0; i < 16; ++i) {
+        m_standaloneControls.push_back(std::make_unique<ControlObject>(
+                ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("menu_%1").arg(i)),
+                true,
+                false,
+                false,
+                0));
+    }
     // What the controller is doing
     // 0 not connected, 1 connected, 2 it has told where its knobs and faders are
     add("controller", 0, false);

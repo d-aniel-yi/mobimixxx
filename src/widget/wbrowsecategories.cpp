@@ -5,6 +5,8 @@
 #include <QPainterPath>
 #include <QTimer>
 #include <algorithm>
+#include <cmath>
+#include <numbers>
 
 #include "control/controlobject.h"
 #include "moc_wbrowsecategories.cpp"
@@ -24,15 +26,21 @@ const char* const kNames[] = {
         "TAG LIST",
         "GENRE",
         "YEAR",
+        "RATING",
+        "SEARCH",
 };
 constexpr int kMatching = 1;
 constexpr int kHistory = 7;
 constexpr int kTagList = 8;
 constexpr int kGenre = 9;
 constexpr int kYear = 10;
-// From the top, as on a player
-constexpr int kOrder[] = {0, kMatching, kGenre, 2, 3, 4, kYear, 5, 6, kHistory, kTagList};
-constexpr int kCount = static_cast<int>(std::size(kOrder));
+constexpr int kRating = 11;
+constexpr int kSearch = 12;
+constexpr int kCategories = static_cast<int>(std::size(kNames));
+// All of them, from the top, until the menu of a stick says otherwise
+constexpr int kAllOrder[] = {
+        0, kMatching, kSearch, kGenre, 2, 3, 4, kYear, 5, 6, kRating, kHistory, kTagList};
+constexpr int kMaxMenu = 16;
 constexpr int kRefreshMillis = 100;
 
 ConfigKey key(const char* item) {
@@ -105,6 +113,26 @@ void drawIcon(QPainter* pPainter, int category) {
         pPainter->drawLine(QPointF(8, 3), QPointF(8, 7));
         pPainter->drawLine(QPointF(16, 3), QPointF(16, 7));
         break;
+    case kRating: { // a star
+        QPainterPath star;
+        for (int point = 0; point < 10; ++point) {
+            const double radius = point % 2 == 0 ? 10.0 : 4.2;
+            const double angle = -std::numbers::pi / 2 + point * std::numbers::pi / 5;
+            const QPointF at(12 + radius * std::cos(angle), 12.5 + radius * std::sin(angle));
+            if (point == 0) {
+                star.moveTo(at);
+            } else {
+                star.lineTo(at);
+            }
+        }
+        star.closeSubpath();
+        pPainter->drawPath(star);
+        break;
+    }
+    case kSearch: // a magnifying glass
+        pPainter->drawEllipse(QPointF(10, 10), 6.5, 6.5);
+        pPainter->drawLine(QPointF(14.8, 14.8), QPointF(21, 21));
+        break;
     case kTagList: { // a label
         QPainterPath label(QPointF(3, 3));
         label.lineTo(12, 3);
@@ -121,6 +149,17 @@ void drawIcon(QPainter* pPainter, int category) {
 
 } // namespace
 
+// static
+QString WBrowseCategories::name(int category) {
+    return category >= 0 && category < kCategories ? QString::fromLatin1(kNames[category])
+                                                   : QString();
+}
+
+// static
+QList<int> WBrowseCategories::allCategories() {
+    return QList<int>(std::begin(kAllOrder), std::end(kAllOrder));
+}
+
 WBrowseCategories::WBrowseCategories(QWidget* pParent)
         : WWidget(pParent) {
     auto* pTimer = new QTimer(this);
@@ -132,20 +171,35 @@ void WBrowseCategories::tick() {
     const int category = static_cast<int>(ControlObject::get(key("browse_category")));
     const int tags = static_cast<int>(ControlObject::get(key("tag_count")));
     const int played = static_cast<int>(ControlObject::get(key("history_count")));
-    if (category != m_category || tags != m_tags || played != m_played) {
+    QList<int> order;
+    const int count = std::clamp(static_cast<int>(ControlObject::get(key("menu_count"))), 0, kMaxMenu);
+    for (int i = 0; i < count; ++i) {
+        const int entry = static_cast<int>(
+                ControlObject::get(ConfigKey(QStringLiteral("[mobimixxx]"),
+                        QStringLiteral("menu_%1").arg(i))));
+        if (entry >= 0 && entry < kCategories) {
+            order.append(entry);
+        }
+    }
+    if (order.isEmpty()) {
+        order = allCategories();
+    }
+    if (category != m_category || tags != m_tags || played != m_played || order != m_order) {
         m_category = category;
         m_tags = tags;
         m_played = played;
+        m_order = order;
         update();
     }
 }
 
 void WBrowseCategories::mousePressEvent(QMouseEvent* pEvent) {
-    const int row = pEvent->pos().y() * kCount / std::max(1, height());
-    if (pEvent->button() != Qt::LeftButton || row < 0 || row >= kCount) {
+    const int count = static_cast<int>(m_order.size());
+    const int row = pEvent->pos().y() * count / std::max(1, height());
+    if (pEvent->button() != Qt::LeftButton || row < 0 || row >= count) {
         return;
     }
-    const int category = kOrder[row];
+    const int category = m_order[row];
     if (category == m_category) {
         // Again: back to its list
         ControlObject::set(key("browse_back"), 1);
@@ -160,11 +214,12 @@ void WBrowseCategories::paintEvent(QPaintEvent* pEvent) {
     Q_UNUSED(pEvent);
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
-    const double step = static_cast<double>(height()) / kCount;
+    const int count = std::max(1, static_cast<int>(m_order.size()));
+    const double step = static_cast<double>(height()) / count;
     constexpr double kLabelHeight = 16;
     const double icon = std::clamp(step - kLabelHeight - 14, 12.0, 34.0);
-    for (int row = 0; row < kCount; ++row) {
-        const int i = kOrder[row];
+    for (int row = 0; row < m_order.size(); ++row) {
+        const int i = m_order[row];
         const QRectF rect(0, row * step, width(), step - 1);
         const bool chosen = i == m_category;
         painter.fillRect(rect, chosen ? QColor(0x64, 0x64, 0x6E) : QColor(0x2E, 0x2E, 0x2E));

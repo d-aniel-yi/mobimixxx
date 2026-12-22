@@ -27,12 +27,25 @@ QString orDash(const QString& text) {
 // static
 void TrackInfoPanel::open(
         QWidget* pSkinWidget, int deck, JumpFunction jump, RateFunction rate) {
-    auto* pPanel = new TrackInfoPanel(pSkinWidget, deck, std::move(jump), std::move(rate));
+    auto* pPanel = new TrackInfoPanel(
+            pSkinWidget, deck, TrackPointer(), std::move(jump), std::move(rate));
     pPanel->show();
 }
 
-TrackInfoPanel::TrackInfoPanel(
-        QWidget* pSkinWidget, int deck, JumpFunction jump, RateFunction rate)
+// static
+void TrackInfoPanel::openTrack(QWidget* pSkinWidget,
+        const TrackPointer& pTrack,
+        JumpFunction jump,
+        RateFunction rate) {
+    auto* pPanel = new TrackInfoPanel(pSkinWidget, 0, pTrack, std::move(jump), std::move(rate));
+    pPanel->show();
+}
+
+TrackInfoPanel::TrackInfoPanel(QWidget* pSkinWidget,
+        int deck,
+        TrackPointer pBrowseTrack,
+        JumpFunction jump,
+        RateFunction rate)
         : QFrame(pSkinWidget, Qt::Popup) {
     QWidget* const pWindow = pSkinWidget->window();
     setAttribute(Qt::WA_DeleteOnClose);
@@ -52,6 +65,14 @@ TrackInfoPanel::TrackInfoPanel(
     pCaption->setObjectName(QStringLiteral("TrackInfoCaption"));
     pBar->addWidget(pCaption);
     pBar->addSpacing(16);
+    if (pBrowseTrack) {
+        // The track chosen on the browse screen
+        auto* pBrowse = new QPushButton(tr("BROWSE"), this);
+        pBrowse->setObjectName(QStringLiteral("TrackInfoDeckOn"));
+        pBrowse->setFixedSize(112, 48);
+        pBrowse->setFocusPolicy(Qt::NoFocus);
+        pBar->addWidget(pBrowse);
+    }
     for (int other = 1; other <= kDecks; ++other) {
         auto* pButton = new QPushButton(tr("DECK %1").arg(other), this);
         pButton->setObjectName(other == deck ? QStringLiteral("TrackInfoDeckOn")
@@ -74,7 +95,9 @@ TrackInfoPanel::TrackInfoPanel(
     pLayout->addLayout(pBar);
 
     const QString group = QStringLiteral("[Channel%1]").arg(deck);
-    const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
+    const TrackPointer pTrack = pBrowseTrack
+            ? pBrowseTrack
+            : PlayerInfo::instance().getTrackInfo(group);
     if (!pTrack) {
         auto* pEmpty = new QLabel(tr("No track on deck %1").arg(deck), this);
         pEmpty->setObjectName(QStringLiteral("TrackInfoTitle"));
