@@ -1,5 +1,19 @@
 # mobimixxx changes
 
+## v0.13.0
+
+- OneLibrary: mobimixxx now opens the stick's OneLibrary database
+  (exportLibrary.db), the one newer players such as the XDJ-AZ read.
+  - A stick that has only exportLibrary.db (no export.pdb) is found and
+    browsed like any other.
+  - Ratings are saved to exportLibrary.db as well as export.pdb, with the
+    usual question and a backup of each.
+  - Cues stay in the ANLZ files, where rekordbox itself puts them for
+    OneLibrary players. History stays in export.pdb.
+  - Reading the database writes nothing to the stick.
+- The note in the save question about OneLibrary players is gone, as it
+  no longer applies.
+
 ## v0.12.0
 
 - HISTORY is now written into the stick's export.pdb the way a player does

@@ -93,7 +93,8 @@ exactly like playing on an XDJ-AZ, or on CDJ-3000s with a DJM-900, and the
 stick goes from home to the club and back without a thought:
 
 - **Windows first.** Windows 10 and 11, on an old tablet as much as a new PC.
-- **Stick first.** No local library: the stick opens by itself and is the
+- **Stick first.** No local library: the stick (export.pdb, OneLibrary, or
+  both) opens by itself and is the
   library, as on a player. What you change while playing (cues, ratings,
   tag list, history, MY SETTINGS) is written back to the stick for rekordbox
   and the players.
@@ -134,7 +135,7 @@ lists what differs.
 ## How close to the players it is
 
 [PARITY.md](docs/mobimixxx/PARITY.md) goes through every screen and function
-of the XDJ-AZ and CDJ-3000 manuals. As of 0.12:
+of the XDJ-AZ and CDJ-3000 manuals. As of 0.13:
 
 | | Rows |
 | --- | --- |
@@ -144,8 +145,8 @@ of the XDJ-AZ and CDJ-3000 manuals. As of 0.12:
 | **Does not apply** (streaming, X-PAD) | 2 |
 
 So 52 of the 54 rows that apply are there, and 46 work exactly as on the
-players. Writing back to the stick works for rekordbox-format sticks; the
-last big piece is OneLibrary (see [Known limits](#known-limits)).
+players. Writing back to the stick works for export.pdb and OneLibrary
+sticks (see [Known limits](#known-limits) for what is not written yet).
 
 The **Close** rows: browse categories are fixed rather than chosen in
 rekordbox; the track list shows all columns instead of one chosen column;
@@ -233,7 +234,7 @@ writes it, so rekordbox and the players see it:
 | What | Where it goes |
 | --- | --- |
 | Hot cues and memory cues | The track's ANLZ files (DAT and EXT), when it leaves a deck, at EXIT or at ⏏ USB |
-| Ratings | The track's row in `export.pdb` (one byte) |
+| Ratings | The track's row in `export.pdb` (one byte) and in OneLibrary (`exportLibrary.db`) |
 | History | A new `HISTORY nnn` playlist in `export.pdb`, at EXIT or ⏏ USB, which rekordbox imports |
 | MY SETTINGS | `MYSETTING.DAT` and `MYSETTING2.DAT` |
 | Tag list | `PIONEER/mobimixxx/taglist.m3u8` (mobimixxx's own) |
@@ -246,13 +247,11 @@ folders. Cues and rows you did not touch keep their original bytes.
 
 ## Known limits
 
-- **OneLibrary.** Newer players such as the XDJ-AZ read the stick's
-  OneLibrary database (`exportLibrary.db`). mobimixxx reads and writes the
-  rekordbox-format files; OneLibrary needs SQLCipher in the build, which is
-  next on the [roadmap](docs/mobimixxx/ROADMAP.md) (the key is in
-  `src/library/rekordbox/onelibrarykey.h`). Until then a stick that has
-  OneLibrary says so the first time you save, and those players will not
-  see the changes.
+- **OneLibrary.** mobimixxx reads the stick's OneLibrary database
+  (`exportLibrary.db`, which newer players such as the XDJ-AZ read) and
+  writes ratings to it. Cues go to the ANLZ files, where rekordbox puts them
+  for those players too. History is written to `export.pdb` only, as the
+  rows a OneLibrary player writes have not been seen yet.
 - Switching Beat FX can, rarely, skip the effect for one audio buffer
   (a few milliseconds), from Mixxx's effect engine.
 - Only the FLX10 has the player behaviour; other controllers work as in
@@ -275,7 +274,8 @@ Projects we learned from and drew on:
 | --- | --- |
 | [BiteDJ](https://github.com/TeamDeckshark/bitedj) by Team Deckshark | The idea of a USB-stick-first, touch-driven standalone player built on Mixxx (BiteDJ targets embedded Linux; mobimixxx does the same for Windows) |
 | [xdj-az-mods](https://github.com/Kyle-Hosman/xdj-az-mods) and [xdj-az-emu](https://github.com/Kyle-Hosman/xdj-az-emu) by Kyle Hosman | Full-size screenshots and measurements of the XDJ-AZ screens, used to lay out the skin. Nothing was copied: the drawings and code here are our own |
-| [pyrekordbox](https://github.com/dylanljones/pyrekordbox) by Dylan Jones (MIT) | The layout and defaults of MY SETTINGS, the OneLibrary key, and a second reader to check our ANLZ writes against |
+| [pyrekordbox](https://github.com/dylanljones/pyrekordbox) by Dylan Jones (MIT) | The layout and defaults of MY SETTINGS, the OneLibrary key and table layout, and a second reader to check our ANLZ writes against |
+| [SQLCipher](https://github.com/sqlcipher/sqlcipher) by Zetetic (BSD-style) | The encrypted SQLite that opens OneLibrary, vendored in `lib/sqlcipher` |
 | [Crate Digger](https://github.com/Deep-Symmetry/crate-digger) by Deep Symmetry | The documented `export.pdb` and ANLZ formats, and the Kaitai Struct specs Mixxx's rekordbox reader is built from |
 | AlphaTheta / Pioneer DJ manuals | The XDJ-AZ and CDJ-3000 manuals, for how each screen and setting behaves (the XDJ-AZ manual covers its DJM-style mixer settings too) |
 
@@ -326,7 +326,7 @@ Everything needed to pick this up and keep going.
 | Skin | `res/skins/mobimixxx/` (`skin.xml`, `topbar.xml`, `library.xml`, `deck.xml`, `card.xml`, `lane.xml`, `utility.xml`, `style.qss`) |
 | Stick: browse, import, categories, bank, tag list, history, INFO, CONTINUE, eject | `src/library/rekordbox/rekordboxfeature.cpp` |
 | Stick: writing | `stickwriter.*` (backups, questions, atomic replace), `rekordboxcues.*` (ANLZ cue lists), `rekordboxexport.*` (export.pdb ratings and history, tag list), `rekordboxmysettings.*` |
-| OneLibrary key | `src/library/rekordbox/onelibrarykey.h` |
+| OneLibrary | `src/library/rekordbox/onelibrary.*` (reading, ratings), `onelibrarykey.h`, SQLCipher in `lib/sqlcipher/` (see its README) |
 | Deck copies and eject | `src/util/stickcache.*`, `src/util/ejectdrive.*`, hook in `src/engine/cachingreader/cachingreaderworker.cpp` |
 | Auto cue, memory cues, Smart Cue | `src/engine/controls/cuecontrol.cpp` |
 | Quantize beat value | `src/engine/controls/quantizebeats.h` |
@@ -364,6 +364,7 @@ as pointers.
 | `tools/mobimixxx/test_flx10_in_app.py <fifo dir>` | 75 checks in the running app through a virtual FLX10 |
 | `tools/mobimixxx/test_fx_sound.py` | Records the output and checks every effect makes sound |
 | `tools/mobimixxx/test_update.ps1` | The updater, on Windows |
+| `mobimixxx-onelibrary-check` (build target) | SQLCipher and its crypto, on `tools/mobimixxx/fixtures/onelibrary-test.db` (run in Windows CI) |
 
 Switches for test runs (environment variables): `MOBIMIXXX_TEST_MIDI` and
 `MOBIMIXXX_TEST_MIDI_NAME` (a virtual controller over named pipes, which

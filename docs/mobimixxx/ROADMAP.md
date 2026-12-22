@@ -35,7 +35,7 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 | Enigma Jet, Stretch, Mobius and Roll effects | Measured, not yet listened to |
 | Writing cues, ratings, tag list, history, My Settings to the stick | Works with a generated stick, with backups and a question first |
 | History written into export.pdb as players do | Done in 0.12.0 |
-| OneLibrary (read and write) | Key added in 0.12.0; needs SQLCipher in the build next |
+| OneLibrary (read and write) | 0.13.0: read, ratings written. History and cue rows in it wait for a sample written by a OneLibrary player |
 | Waveforms on the jog dials | Experiment, on its own branch |
 | Four stem decks on the Surface | Not tested yet |
 
@@ -48,9 +48,8 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 - MIX POINT LINK works as Master Tempo, and MIX POINT SELECT shifts the key.
   Mix Point Link itself is a rekordbox feature.
 - Stems must be made beforehand. There is no live separation.
-- Cues, ratings and MY SETTINGS are written to the rekordbox files of the
-  stick, not to its OneLibrary database, so players that read OneLibrary do
-  not see them yet.
+- History is written to export.pdb only. A OneLibrary player's own history
+  rows have not been seen yet, so they are not written to exportLibrary.db.
 - The tag list is kept on the stick in a file of mobimixxx's own.
 
 ## Known issues
