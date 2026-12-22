@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QtEndian>
 
 namespace mixxx::rekordbox {
@@ -306,6 +307,66 @@ QByteArray shortString(const QString& text) {
 }
 
 } // namespace
+
+StickMenu readStickMenu(const QByteArray& pdb) {
+    constexpr quint32 kMenuItemsTable = 16;
+    constexpr quint32 kCategoriesTable = 17;
+    constexpr quint32 kSortTable = 18;
+    constexpr int kRowLength = 8;
+    constexpr quint8 kSubColumn = 2;
+    StickMenu menu;
+    if (pdb.size() < kFileHeaderTables) {
+        return menu;
+    }
+    const quint32 pageLength = read32(pdb, 4);
+    if (pageLength < 512 || pageLength > 65536) {
+        return menu;
+    }
+    const auto rowFits = [&pdb](qsizetype row) {
+        return row >= 0 && row + kRowLength <= pdb.size();
+    };
+    // Menu item id to its kind
+    QHash<int, int> kinds;
+    const Table items = findTable(pdb, kMenuItemsTable);
+    if (items.entry < 0) {
+        return menu;
+    }
+    forEachRow(pdb, pageLength, items, [&](qsizetype row, bool present) {
+        if (present && rowFits(row)) {
+            kinds.insert(read16(pdb, row), read16(pdb, row + 2));
+        }
+    });
+    // Categories: menu item, category, ?, visibility, position (0: not shown)
+    QList<std::pair<int, int>> shown;
+    const Table categories = findTable(pdb, kCategoriesTable);
+    if (categories.entry >= 0) {
+        forEachRow(pdb, pageLength, categories, [&](qsizetype row, bool present) {
+            if (!present || !rowFits(row)) {
+                return;
+            }
+            const int position = read16(pdb, row + 6);
+            const int kind = kinds.value(read16(pdb, row), 0);
+            if (position > 0 && kind != 0) {
+                shown.append({position, kind});
+            }
+        });
+    }
+    std::sort(shown.begin(), shown.end());
+    for (const auto& [position, kind] : shown) {
+        menu.categories.append(kind);
+    }
+    // Sort orders: menu item, sort id, flags (2: the column), position
+    const Table sorts = findTable(pdb, kSortTable);
+    if (sorts.entry >= 0) {
+        forEachRow(pdb, pageLength, sorts, [&](qsizetype row, bool present) {
+            if (present && rowFits(row) &&
+                    static_cast<quint8>(pdb.at(row + 4)) == kSubColumn) {
+                menu.subColumn = kinds.value(read16(pdb, row), 0);
+            }
+        });
+    }
+    return menu;
+}
 
 QString addHistoryPlaylist(QByteArray* pPdb, const QList<quint32>& trackIds, QString* pName) {
     if (trackIds.isEmpty()) {

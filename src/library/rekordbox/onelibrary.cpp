@@ -196,4 +196,26 @@ QString setOneLibraryRating(QByteArray* pDatabase, quint32 contentId, int rating
     return {};
 }
 
+StickMenu readOneLibraryMenu(OneLibrary* pLibrary) {
+    StickMenu menu;
+    if (!pLibrary || !pLibrary->isOpen()) {
+        return menu;
+    }
+    const auto categories = pLibrary->select(QStringLiteral(
+            "SELECT m.kind FROM category c JOIN menuItem m "
+            "ON m.menuItem_id = c.menuItem_id "
+            "WHERE c.isVisible = 1 AND c.sequenceNo > 0 ORDER BY c.sequenceNo"));
+    for (const auto& row : categories) {
+        menu.categories.append(row.value(0).toInt());
+    }
+    const auto column = pLibrary->select(QStringLiteral(
+            "SELECT m.kind FROM sort s JOIN menuItem m "
+            "ON m.menuItem_id = s.menuItem_id "
+            "WHERE s.isSelectedAsSubColumn = 1 LIMIT 1"));
+    if (!column.isEmpty()) {
+        menu.subColumn = column.first().value(0).toInt();
+    }
+    return menu;
+}
+
 } // namespace mixxx::rekordbox

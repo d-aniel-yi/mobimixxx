@@ -4,6 +4,8 @@
 #include <QString>
 #include <QVariant>
 
+#include "library/rekordbox/rekordboxexport.h"
+
 struct sqlite3;
 
 namespace mixxx::rekordbox {
@@ -43,5 +45,10 @@ class OneLibrary {
 /// in the OneLibrary database in `pDatabase` (the whole file). Returns an
 /// error or nothing; on an error `pDatabase` is left as it was.
 QString setOneLibraryRating(QByteArray* pDatabase, quint32 contentId, int rating);
+
+/// The menu set up in an open OneLibrary database: its category and sort
+/// tables, with the kinds of its menuItem table
+StickMenu readOneLibraryMenu(OneLibrary* pLibrary);
+
 
 } // namespace mixxx::rekordbox
