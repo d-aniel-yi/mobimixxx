@@ -2,9 +2,9 @@
 
 Start Mixxx with MOBIMIXXX_TEST_MIDI=<folder> (see testmidicontroller.h), an
 empty file `in` in that folder and the mobimixxx mapping. Load a track with a
-beatgrid at 124 bpm and hot cues A, B and a loop C at 16, 30 and 46 seconds
-on deck 1 and another one on deck 2, both stopped. Then run this file with the
-folder as its argument.
+beatgrid, hot cues A and B and a loop C (any times, at least 2 seconds apart,
+read from the deck) on deck 1 and another one on deck 2, both stopped, in a
+freshly started app. Then run this file with the folder as its argument.
 """
 
 import sys
@@ -71,6 +71,11 @@ fader = lambda st, n, v: (
     time.sleep(0.12),
 )
 D = lambda: get(C1, "playposition") * get(C1, "duration")
+# What the loaded track has: its sample rate, tempo and hot cues A and B
+RATE = get(C1, "track_samplerate") or 44100
+BPM = get(C1, "file_bpm") or get(C1, "bpm")
+CUE_A, CUE_B = (get(C1, f"hotcue_{i}_position") / 2 / RATE for i in (1, 2))
+print(f"track: {BPM:.2f} bpm, A {CUE_A:.2f} s, B {CUE_B:.2f} s")
 # hot cues from pause
 chk("stopped", get(C1, "play") == 0)
 send(0x97, 0, 0x7F)
@@ -79,12 +84,12 @@ send(0x97, 0, 0)
 time.sleep(0.6)
 chk(
     "hot cue A plays on",
-    get(C1, "play") == 1 and 15.5 < D() < 17.2,
+    get(C1, "play") == 1 and CUE_A - 0.2 < D() < CUE_A + 1.2,
     (get(C1, "play"), D()),
 )
 tap(0x97, 1)
 time.sleep(0.3)
-chk("hot cue B jump", 30 < D() < 31.6, D())
+chk("hot cue B jump", CUE_B - 0.2 < D() < CUE_B + 0.8, (CUE_B, D()))
 tap(0x90, 0x0B)
 chk("pause", get(C1, "play") == 0)
 tap(0x97, 2)
@@ -110,7 +115,7 @@ tap(0x90, 0x11)
 chk("manual loop", get(C1, "loop_enabled") == 1)
 tap(0x90, 0x14)
 # quantize on: loop in lands on beat; set hot cue on beat
-spb = 44100 * 2 * 60 / 124
+spb = RATE * 2 * 60 / BPM
 off = lambda p: min((p / spb) % 1, 1 - (p / spb) % 1)
 tap(0x90, 0x35)
 chk("Q on", get(C1, "quantize") == 1)
