@@ -160,6 +160,18 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
         Year,
         Rating,
         Search,
+        // Offered when rekordbox's menu for the stick has them
+        Folder,
+        DateAdded,
+        Label,
+        Remixer,
+        OriginalArtist,
+        Color,
+        Time,
+        Bitrate,
+        FileName,
+        Comments,
+        PlayCount,
     };
     /// The categories offered, as rekordbox set them up for the stick or all
     QList<int> menuCategories() const;

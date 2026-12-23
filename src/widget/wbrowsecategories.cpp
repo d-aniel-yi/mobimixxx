@@ -28,6 +28,17 @@ const char* const kNames[] = {
         "YEAR",
         "RATING",
         "SEARCH",
+        "FOLDER",
+        "DATE ADDED",
+        "LABEL",
+        "REMIXER",
+        "ORIG. ARTIST",
+        "COLOR",
+        "TIME",
+        "BITRATE",
+        "FILE NAME",
+        "COMMENTS",
+        "PLAY COUNT",
 };
 constexpr int kMatching = 1;
 constexpr int kHistory = 7;
@@ -36,6 +47,17 @@ constexpr int kGenre = 9;
 constexpr int kYear = 10;
 constexpr int kRating = 11;
 constexpr int kSearch = 12;
+constexpr int kFolder = 13;
+constexpr int kDateAdded = 14;
+constexpr int kLabel = 15;
+constexpr int kRemixer = 16;
+constexpr int kOriginalArtist = 17;
+constexpr int kColor = 18;
+constexpr int kTime = 19;
+constexpr int kBitrate = 20;
+constexpr int kFileName = 21;
+constexpr int kComments = 22;
+constexpr int kPlayCount = 23;
 constexpr int kCategories = static_cast<int>(std::size(kNames));
 // All of them, from the top, until the menu of a stick says otherwise
 constexpr int kAllOrder[] = {
@@ -133,6 +155,86 @@ void drawIcon(QPainter* pPainter, int category) {
         pPainter->drawEllipse(QPointF(10, 10), 6.5, 6.5);
         pPainter->drawLine(QPointF(14.8, 14.8), QPointF(21, 21));
         break;
+    case kFolder: { // a folder
+        QPainterPath folder(QPointF(2, 6));
+        folder.lineTo(9, 6);
+        folder.lineTo(11, 8.5);
+        folder.lineTo(22, 8.5);
+        folder.lineTo(22, 20);
+        folder.lineTo(2, 20);
+        folder.closeSubpath();
+        pPainter->drawPath(folder);
+        break;
+    }
+    case kDateAdded: // a calendar with a plus
+        pPainter->drawRoundedRect(QRectF(3, 5, 18, 16), 2, 2);
+        pPainter->drawLine(QPointF(3, 10), QPointF(21, 10));
+        pPainter->drawLine(QPointF(12, 12.5), QPointF(12, 19));
+        pPainter->drawLine(QPointF(8.75, 15.75), QPointF(15.25, 15.75));
+        break;
+    case kLabel: // a record
+        pPainter->drawEllipse(QPointF(12, 12), 9.5, 9.5);
+        pPainter->drawEllipse(QPointF(12, 12), 3.5, 3.5);
+        break;
+    case kRemixer: { // two arrows round
+        pPainter->drawArc(QRectF(3, 3, 18, 18), 30 * 16, 150 * 16);
+        pPainter->drawArc(QRectF(3, 3, 18, 18), 210 * 16, 150 * 16);
+        pPainter->drawLine(QPointF(19.8, 7.5), QPointF(20.5, 2.5));
+        pPainter->drawLine(QPointF(4.2, 16.5), QPointF(3.5, 21.5));
+        break;
+    }
+    case kOriginalArtist: { // a person and a dot
+        pPainter->drawEllipse(QPointF(10, 8), 4.2, 4.2);
+        QPainterPath shoulders(QPointF(2, 21));
+        shoulders.cubicTo(QPointF(2.5, 13.5), QPointF(17.5, 13.5), QPointF(18, 21));
+        pPainter->drawPath(shoulders);
+        pPainter->drawEllipse(QPointF(20, 5), 1.8, 1.8);
+        break;
+    }
+    case kColor: // three dots
+        pPainter->drawEllipse(QPointF(7, 8), 4, 4);
+        pPainter->drawEllipse(QPointF(17, 8), 4, 4);
+        pPainter->drawEllipse(QPointF(12, 17), 4, 4);
+        break;
+    case kTime: // an hourglass
+        pPainter->drawLine(QPointF(5, 3), QPointF(19, 3));
+        pPainter->drawLine(QPointF(5, 21), QPointF(19, 21));
+        pPainter->drawLine(QPointF(6.5, 3), QPointF(17.5, 21));
+        pPainter->drawLine(QPointF(17.5, 3), QPointF(6.5, 21));
+        break;
+    case kBitrate: // bars
+        for (int bar = 0; bar < 4; ++bar) {
+            pPainter->drawLine(QPointF(5 + bar * 4.7, 21), QPointF(5 + bar * 4.7, 15 - bar * 3.5));
+        }
+        break;
+    case kFileName: { // a page
+        QPainterPath page(QPointF(5, 2));
+        page.lineTo(14, 2);
+        page.lineTo(19, 7);
+        page.lineTo(19, 22);
+        page.lineTo(5, 22);
+        page.closeSubpath();
+        pPainter->drawPath(page);
+        pPainter->drawLine(QPointF(14, 2), QPointF(14, 7));
+        pPainter->drawLine(QPointF(14, 7), QPointF(19, 7));
+        break;
+    }
+    case kComments: { // a speech bubble
+        QPainterPath bubble;
+        bubble.addRoundedRect(QRectF(2, 3, 20, 14), 3, 3);
+        pPainter->drawPath(bubble);
+        pPainter->drawLine(QPointF(7, 17), QPointF(6, 22));
+        pPainter->drawLine(QPointF(6, 22), QPointF(12, 17));
+        break;
+    }
+    case kPlayCount: { // a play sign
+        QPainterPath play(QPointF(7, 4));
+        play.lineTo(20, 12);
+        play.lineTo(7, 20);
+        play.closeSubpath();
+        pPainter->drawPath(play);
+        break;
+    }
     case kTagList: { // a label
         QPainterPath label(QPointF(3, 3));
         label.lineTo(12, 3);

@@ -233,7 +233,15 @@ bool createLibraryTable(QSqlDatabase& database, const QString& tableName) {
             "    analyze_path TEXT,"
             "    artwork_path TEXT,"
             "    device TEXT,"
-            "    color INTEGER"
+            "    color INTEGER,"
+            // mobimixxx: for the less used browse categories
+            "    label TEXT,"
+            "    remixer TEXT,"
+            "    original_artist TEXT,"
+            "    date_added TEXT,"
+            "    play_count INTEGER,"
+            "    folder TEXT,"
+            "    filename TEXT"
             ");");
 
     if (!query.exec()) {
@@ -530,6 +538,11 @@ struct StickTrack {
     QString analyzePath;
     QString artworkPath;
     int colorId{0};
+    QString label;
+    QString remixer;
+    QString originalArtist;
+    QString dateAdded;
+    int playCount{0};
 };
 
 void insertTrack(
@@ -550,6 +563,7 @@ void insertTrack(
         QMap<uint32_t, QString>& genresMap,
         QMap<uint32_t, QString>& keysMap,
         QMap<uint32_t, QString>& artworkMap,
+        const QMap<uint32_t, QString>& labelsMap,
         const QString& devicePath,
         const QString& device,
         int audioFilesCount) {
@@ -572,6 +586,11 @@ void insertTrack(
     const QString artwork = artworkMap.value(track->artwork_id());
     fields.artworkPath = artwork.isEmpty() ? QString() : devicePath + artwork;
     fields.colorId = static_cast<int>(track->color_id());
+    fields.label = labelsMap.value(track->label_id());
+    fields.remixer = artistsMap.value(track->remixer_id());
+    fields.originalArtist = artistsMap.value(track->original_artist_id());
+    fields.dateAdded = getText(track->date_added());
+    fields.playCount = static_cast<int>(track->play_count());
     insertTrack(database,
             fields,
             query,
@@ -626,6 +645,15 @@ void insertTrack(
     query.bindValue(":artwork_path", track.artworkPath);
     query.bindValue(":device", device);
     query.bindValue(":color", mixxx::RgbColor::toQVariant(colorFromID(track.colorId)));
+    query.bindValue(":label", track.label);
+    query.bindValue(":remixer", track.remixer);
+    query.bindValue(":original_artist", track.originalArtist);
+    query.bindValue(":date_added", track.dateAdded);
+    query.bindValue(":play_count", track.playCount);
+    // FOLDER lists the folders on the stick, as paths from its top
+    const QFileInfo file(location);
+    query.bindValue(":folder", file.path());
+    query.bindValue(":filename", file.fileName());
 
     if (!query.exec()) {
         LOG_FAILED_QUERY(query);
@@ -697,12 +725,14 @@ bool parseOneLibrary(QSqlDatabase& database,
     QMap<uint32_t, QString> genresMap = names(QStringLiteral("SELECT genre_id, name FROM genre"));
     QMap<uint32_t, QString> keysMap = names(QStringLiteral("SELECT key_id, name FROM key"));
     QMap<uint32_t, QString> artworkMap = names(QStringLiteral("SELECT image_id, path FROM image"));
+    QMap<uint32_t, QString> labelsMap = names(QStringLiteral("SELECT label_id, name FROM label"));
 
     int audioFilesCount = 0;
     const auto tracks = library.select(QStringLiteral(
             "SELECT content_id, title, artist_id_artist, album_id, releaseYear, genre_id, "
             "path, bpmx100, bitrate, key_id, length, rating, djComment, trackNo, "
-            "analysisDataFilePath, image_id, color_id FROM content ORDER BY content_id"));
+            "analysisDataFilePath, image_id, color_id, label_id, artist_id_remixer, "
+            "artist_id_originalArtist, dateAdded, djPlayCount FROM content ORDER BY content_id"));
     for (const auto& row : tracks) {
         StickTrack track;
         track.rbId = row.value(0).toInt();
@@ -723,6 +753,11 @@ bool parseOneLibrary(QSqlDatabase& database,
         const QString artwork = artworkMap.value(row.value(15).toUInt());
         track.artworkPath = artwork.isEmpty() ? QString() : devicePath + artwork;
         track.colorId = row.value(16).toInt();
+        track.label = labelsMap.value(row.value(17).toUInt());
+        track.remixer = artistsMap.value(row.value(18).toUInt());
+        track.originalArtist = artistsMap.value(row.value(19).toUInt());
+        track.dateAdded = row.value(20).toString();
+        track.playCount = row.value(21).toInt();
         insertTrack(database,
                 track,
                 query,
@@ -808,10 +843,13 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     query.prepare("INSERT INTO " + kRekordboxLibraryTable +
             " (rb_id, artist, title, album, year,"
             "genre,comment,tracknumber,bpm, bitrate,duration, location,"
-            "rating,key,key_id,analyze_path,artwork_path,device,color) VALUES (:rb_id, :artist, "
+            "rating,key,key_id,analyze_path,artwork_path,device,color,"
+            "label,remixer,original_artist,date_added,play_count,folder,filename) "
+            "VALUES (:rb_id, :artist, "
             ":title, :album, :year,:genre,"
             ":comment, :tracknumber,:bpm, :bitrate,:duration, :location,"
-            ":rating,:key,:key_id,:analyze_path,:artwork_path,:device,:color)");
+            ":rating,:key,:key_id,:analyze_path,:artwork_path,:device,:color,"
+            ":label,:remixer,:original_artist,:date_added,:play_count,:folder,:filename)");
 
     int audioFilesCount = 0;
 
@@ -861,9 +899,10 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     // Attempt was made to also recover HISTORY
     // playlists (which are found on removable Rekordbox devices), however
     // they didn't appear to contain valid row_ref_t structures.
-    constexpr int totalTables = 9;
+    constexpr int totalTables = 10;
 
     rekordbox_pdb_t::page_type_t tableOrder[totalTables] = {
+            rekordbox_pdb_t::PAGE_TYPE_LABELS,
             rekordbox_pdb_t::PAGE_TYPE_ARTWORK,
             rekordbox_pdb_t::PAGE_TYPE_KEYS,
             rekordbox_pdb_t::PAGE_TYPE_GENRES,
@@ -879,6 +918,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     QMap<uint32_t, QString> genresMap;
     QMap<uint32_t, QString> artistsMap;
     QMap<uint32_t, QString> albumsMap;
+    QMap<uint32_t, QString> labelsMap;
     QMap<uint32_t, QString> playlistNameMap;
     QMap<uint32_t, bool> playlistIsFolderMap;
     QMap<uint32_t, QMap<uint32_t, uint32_t>> playlistTreeMap;
@@ -900,6 +940,12 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
                             for (const auto& rowRef : *rowgroup->rows()) {
                                 if (rowRef->present()) {
                                     switch (tableOrder[tableOrderIndex]) {
+                                    case rekordbox_pdb_t::PAGE_TYPE_LABELS: {
+                                        auto* label =
+                                                static_cast<rekordbox_pdb_t::label_row_t*>(
+                                                        rowRef->body());
+                                        labelsMap[label->id()] = getText(label->name());
+                                    } break;
                                     case rekordbox_pdb_t::PAGE_TYPE_ARTWORK: {
                                         auto* artwork =
                                                 static_cast<rekordbox_pdb_t::artwork_row_t*>(
@@ -951,6 +997,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
                                                 genresMap,
                                                 keysMap,
                                                 artworkMap,
+                                                labelsMap,
                                                 devicePath,
                                                 device,
                                                 audioFilesCount);
@@ -2708,7 +2755,9 @@ bool RekordboxFeature::hasList(Category category) {
     return category == Category::Playlist || category == Category::Artist ||
             category == Category::Album || category == Category::Key ||
             category == Category::Genre || category == Category::Year ||
-            category == Category::Bpm || category == Category::Rating;
+            category == Category::Bpm || category == Category::Rating ||
+            (category >= Category::Folder && category <= Category::PlayCount &&
+                    category != Category::FileName);
 }
 
 WBrowseList* RekordboxFeature::browseList() {
@@ -3466,6 +3515,48 @@ void RekordboxFeature::fillList() {
         sql = QStringLiteral(
                 "SELECT DISTINCT rating, rating FROM %1 WHERE %2 ORDER BY rating DESC");
         break;
+    case Category::Folder:
+        sql = QStringLiteral(
+                "SELECT DISTINCT folder, folder FROM %1 WHERE %2 ORDER BY folder COLLATE NOCASE");
+        break;
+    case Category::DateAdded:
+        sql = QStringLiteral(
+                "SELECT DISTINCT date_added, date_added FROM %1 WHERE %2 ORDER BY date_added DESC");
+        break;
+    case Category::Label:
+        sql = QStringLiteral("SELECT DISTINCT label, label FROM %1 WHERE %2 ORDER BY label COLLATE NOCASE");
+        break;
+    case Category::Remixer:
+        sql = QStringLiteral(
+                "SELECT DISTINCT remixer, remixer FROM %1 WHERE %2 ORDER BY remixer COLLATE NOCASE");
+        break;
+    case Category::OriginalArtist:
+        sql = QStringLiteral(
+                "SELECT DISTINCT original_artist, original_artist FROM %1 WHERE %2 "
+                "ORDER BY original_artist COLLATE NOCASE");
+        break;
+    case Category::Color:
+        sql = QStringLiteral("SELECT DISTINCT color, color FROM %1 WHERE %2");
+        break;
+    case Category::Time:
+        // Whole minutes
+        sql = QStringLiteral(
+                "SELECT DISTINCT duration / 60, duration / 60 FROM %1 WHERE %2 ORDER BY 1");
+        break;
+    case Category::Bitrate:
+        sql = QStringLiteral(
+                "SELECT DISTINCT bitrate, bitrate FROM %1 WHERE %2 "
+                "ORDER BY CAST(bitrate AS INTEGER) DESC");
+        break;
+    case Category::Comments:
+        sql = QStringLiteral(
+                "SELECT DISTINCT comment, comment FROM %1 WHERE %2 ORDER BY comment COLLATE NOCASE");
+        break;
+    case Category::PlayCount:
+        sql = QStringLiteral(
+                "SELECT DISTINCT coalesce(play_count, 0), coalesce(play_count, 0) FROM %1 "
+                "WHERE %2 ORDER BY 1 DESC");
+        break;
     default:
         // Whole beats a minute, as on a player
         sql = QStringLiteral(
@@ -3483,15 +3574,53 @@ void RekordboxFeature::fillList() {
     }
     const QSignalBlocker blocker(pList);
     pList->clear();
+    // rekordbox's track colours, in its order
+    static const char* const kColorNames[] = {
+            "PINK", "RED", "ORANGE", "YELLOW", "GREEN", "AQUA", "BLUE", "PURPLE"};
+    QList<std::pair<int, QListWidgetItem*>> colors;
     while (query.next()) {
         QString text = query.value(0).toString();
         if (category() == Category::Rating) {
             // Stars, as on a player
             const int stars = std::clamp(query.value(1).toInt(), 0, 5);
             text = QString(stars, QChar(0x2605)) + QString(5 - stars, QChar(0x2606));
+        } else if (category() == Category::Folder) {
+            // From the top of the stick
+            text = text.mid(m_stickPath.size());
+            if (text.isEmpty()) {
+                text = QStringLiteral("/");
+            }
+        } else if (category() == Category::Time) {
+            text = tr("%1 min").arg(query.value(1).toInt());
+        } else if (category() == Category::Bitrate) {
+            text = text.isEmpty() || text == QLatin1String("0") ? QString() : tr("%1 kbps").arg(text);
+        } else if (category() == Category::Color) {
+            int order = 99;
+            text = QString();
+            for (int id = 1; id <= 8; ++id) {
+                const QVariant color = mixxx::RgbColor::toQVariant(colorFromID(id));
+                if (!query.value(1).isNull() && color.isValid() &&
+                        color.toLongLong() == query.value(1).toLongLong()) {
+                    order = id;
+                    text = QString::fromLatin1(kColorNames[id - 1]);
+                }
+            }
+            auto* pItem = new QListWidgetItem(text.isEmpty() ? tr("(none)") : text);
+            pItem->setData(Qt::UserRole, query.value(1));
+            if (order != 99) {
+                pItem->setForeground(QColor(static_cast<QRgb>(query.value(1).toLongLong())));
+            }
+            colors.append({order, pItem});
+            continue;
         }
         auto* pItem = new QListWidgetItem(text.isEmpty() ? tr("(none)") : text, pList);
         pItem->setData(Qt::UserRole, query.value(1));
+    }
+    std::stable_sort(colors.begin(), colors.end(), [](const auto& a, const auto& b) {
+        return a.first < b.first;
+    });
+    for (const auto& [order, pItem] : std::as_const(colors)) {
+        pList->addItem(pItem);
     }
     pList->setCurrentRow(0);
 }
@@ -3549,6 +3678,28 @@ void RekordboxFeature::showListEntry() {
         storeCategoryTracks(QStringLiteral("coalesce(rating, 0) = coalesce(:value, 0)"),
                 value,
                 byTitle);
+    } else if (category() == Category::Folder) {
+        storeCategoryTracks(QStringLiteral("folder IS :value"),
+                value,
+                QStringLiteral("filename COLLATE NOCASE"));
+    } else if (category() == Category::DateAdded) {
+        storeCategoryTracks(QStringLiteral("date_added IS :value"), value, byTitle);
+    } else if (category() == Category::Label) {
+        storeCategoryTracks(QStringLiteral("label IS :value"), value, byTitle);
+    } else if (category() == Category::Remixer) {
+        storeCategoryTracks(QStringLiteral("remixer IS :value"), value, byTitle);
+    } else if (category() == Category::OriginalArtist) {
+        storeCategoryTracks(QStringLiteral("original_artist IS :value"), value, byTitle);
+    } else if (category() == Category::Color) {
+        storeCategoryTracks(QStringLiteral("color IS :value"), value, byTitle);
+    } else if (category() == Category::Time) {
+        storeCategoryTracks(QStringLiteral("duration / 60 = :value"), value, QStringLiteral("duration"));
+    } else if (category() == Category::Bitrate) {
+        storeCategoryTracks(QStringLiteral("bitrate IS :value"), value, byTitle);
+    } else if (category() == Category::Comments) {
+        storeCategoryTracks(QStringLiteral("comment IS :value"), value, byTitle);
+    } else if (category() == Category::PlayCount) {
+        storeCategoryTracks(QStringLiteral("coalesce(play_count, 0) = :value"), value, byTitle);
     }
     m_pRekordboxPlaylistModel->setPlaylist(kCategoryName);
     emit showTrackModel(m_pRekordboxPlaylistModel, false);
@@ -3584,6 +3735,12 @@ void RekordboxFeature::showCategory() {
         playlist = kCategoryName;
         storeCategoryTracks(
                 QStringLiteral("1"), QVariant(), QStringLiteral("title COLLATE NOCASE"));
+        break;
+    case Category::FileName:
+        // Every track, by the name of its file
+        playlist = kCategoryName;
+        storeCategoryTracks(
+                QStringLiteral("1"), QVariant(), QStringLiteral("filename COLLATE NOCASE"));
         break;
     case Category::Search:
         // Every track, narrowed down by what is typed
@@ -3989,6 +4146,17 @@ QList<int> RekordboxFeature::menuCategories() const {
             {menu::kHistory, Category::History},
             {menu::kMatching, Category::Matching},
             {menu::kSearch, Category::Search},
+            {menu::kFolder, Category::Folder},
+            {menu::kDateAdded, Category::DateAdded},
+            {menu::kLabel, Category::Label},
+            {menu::kRemixer, Category::Remixer},
+            {menu::kOriginalArtist, Category::OriginalArtist},
+            {menu::kColor, Category::Color},
+            {menu::kTime, Category::Time},
+            {menu::kBitrate, Category::Bitrate},
+            {menu::kFileName, Category::FileName},
+            {menu::kComments, Category::Comments},
+            {menu::kPlayCount, Category::PlayCount},
     };
     QList<int> categories;
     for (const int kind : m_stickMenu.categories) {
@@ -4137,7 +4305,8 @@ void RekordboxFeature::applyBackground() {
         const QString alternate = QString::fromLatin1(kColors[choice].alternate);
         style += QStringLiteral(
                 "\n/* BACKGROUND on UTILITY */\n"
-                "#Mixxx, #Lane, #Utility, #TrackInfo { background-color: %1; }\n"
+                "#Mixxx, #Lane, #Utility, #TrackInfo, #WaveBox, #BeatNumbers, #PhraseNames, "
+                "#CueBox, #Deck { background-color: %1; }\n"
                 "WTrackTableView { background-color: %1; alternate-background-color: %2; }\n"
                 "WBrowseList { background-color: %1; alternate-background-color: %2; }\n"
                 "WLibrarySidebar, QTextBrowser, WLibraryTextBrowser { background-color: %1; }\n")
