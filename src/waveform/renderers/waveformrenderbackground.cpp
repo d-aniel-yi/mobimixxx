@@ -1,4 +1,5 @@
 #include "waveformrenderbackground.h"
+#include "waveform/renderers/mobimixxxbackground.h"
 
 #include "waveformwidgetrenderer.h"
 #include "widget/wimagestore.h"
@@ -51,7 +52,7 @@ void WaveformRenderBackground::draw(QPainter* painter,
             0,
             m_pWaveformRenderer->getWidth(),
             m_pWaveformRenderer->getHeight(),
-            m_backgroundColor);
+            mobimixxx::screenBackground(m_backgroundColor)); // mobimixxx
 }
 
 void WaveformRenderBackground::generateImage() {

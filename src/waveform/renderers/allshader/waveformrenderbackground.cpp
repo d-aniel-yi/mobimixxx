@@ -1,4 +1,5 @@
 #include "waveform/renderers/allshader/waveformrenderbackground.h"
+#include "waveform/renderers/mobimixxxbackground.h"
 
 #include "waveform/renderers/waveformwidgetrenderer.h"
 
@@ -22,9 +23,11 @@ void WaveformRenderBackground::setup(const QDomNode& node,
 }
 
 void WaveformRenderBackground::paintGL() {
-    glClearColor(static_cast<float>(m_backgroundColor.redF()),
-            static_cast<float>(m_backgroundColor.greenF()),
-            static_cast<float>(m_backgroundColor.blueF()),
+    // mobimixxx: UTILITY > BACKGROUND
+    const QColor background = mobimixxx::screenBackground(m_backgroundColor);
+    glClearColor(static_cast<float>(background.redF()),
+            static_cast<float>(background.greenF()),
+            static_cast<float>(background.blueF()),
             1.f);
     glClear(GL_COLOR_BUFFER_BIT);
 }

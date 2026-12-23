@@ -1,4 +1,5 @@
 #include "woverview.h"
+#include "waveform/renderers/mobimixxxbackground.h"
 
 #include <QBrush>
 #include <QColor>
@@ -705,7 +706,7 @@ void WOverview::paintEvent(QPaintEvent* pEvent) {
     ScopedTimer t(QStringLiteral("WOverview::paintEvent"));
 
     QPainter painter(this);
-    painter.fillRect(rect(), m_backgroundColor);
+    painter.fillRect(rect(), mobimixxx::screenBackground(m_backgroundColor)); // mobimixxx
 
     if (!m_backgroundPixmap.isNull()) {
         painter.drawPixmap(rect(), m_backgroundPixmap);
