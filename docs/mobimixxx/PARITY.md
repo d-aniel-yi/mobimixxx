@@ -12,7 +12,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 
 | On the player | Here | |
 | --- | --- | --- |
-| Categories on the left | Close | As set up in rekordbox (Preferences > Device), read from export.pdb or OneLibrary, in its order, with CATEGORIES set to AS SET IN REKORDBOX; or all of them. Playlist, Matching, Search, Genre, Artist, Album, Track, Year, Key, BPM, Rating, History, Tag List. Not yet: Folder, Date Added, Label, Remixer, Original Artist, Color, Time, Bitrate, File Name, Comments, DJ Play Count, Hot Cue Bank. MENU LIST (BACK) gives the list older players show instead of buttons |
+| Categories on the left | Close | As set up in rekordbox (Preferences > Device), read from export.pdb or OneLibrary, in its order, with CATEGORIES set to AS SET IN REKORDBOX; or the usual ones (ALL). Every category but HOT CUE BANK (rekordbox's hot cue bank lists are not read yet): Playlist, Matching, Search, Genre, Artist, Album, Track, Year, Key, BPM, Rating, History, Tag List, Folder (as a list of folders), Date Added, Label, Remixer, Original Artist, Color, Time, Bitrate, File Name, Comments, DJ Play Count. MENU LIST (BACK) gives the list older players show instead of buttons |
 | List, then its tracks | Same | The list makes room once a track is chosen |
 | Preview waveform and artwork | Same | From the stick, in 3 band, colour or blue |
 | Show or hide PREVIEW | Same | |
@@ -71,7 +71,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | Cues saved to the stick | Same | Hot cues and memory cues, when a track leaves a deck or at EXIT |
 | Auto cue level | Same | Memory Cue, Hot Cue, -78 to -36 dB |
 | Load lock | Same | LOCK or UNLOCK on UTILITY |
-| Waveform and background colour | Close | BACKGROUND: black, grey, navy or brown for the screen around the waveforms; the waveforms themselves stay on black |
+| Waveform and background colour | Same | Waveforms BLUE, RGB or 3 BAND; BACKGROUND black, grey, navy or brown, behind the waveforms and the panels |
 | Jog ring and jog display brightness | Missing | Not set from the app |
 | Crossfader and channel fader curves | Same | CURVE 1 to 3 on UTILITY |
 | Headphones stereo or mono split | Same | On UTILITY |

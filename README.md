@@ -136,23 +136,21 @@ lists what differs.
 ## How close to the players it is
 
 [PARITY.md](docs/mobimixxx/PARITY.md) goes through every screen and function
-of the XDJ-AZ and CDJ-3000 manuals. As of 0.14:
+of the XDJ-AZ and CDJ-3000 manuals. As of 0.15:
 
 | | Rows |
 | --- | --- |
-| **Same**: there and works the same way | 49 |
-| **Close**: there, with a noted difference | 3 |
+| **Same**: there and works the same way | 50 |
+| **Close**: there, with a noted difference | 2 |
 | **Missing** | 2 |
 | **Does not apply** (streaming, X-PAD) | 2 |
 
-So 52 of the 54 rows that apply are there, and 49 work exactly as on the
+So 52 of the 54 rows that apply are there, and 50 work exactly as on the
 players. Writing back to the stick works for export.pdb and OneLibrary
 sticks (see [Known limits](#known-limits) for what is not written yet).
 
-The **Close** rows: the categories set up in rekordbox are followed, but a
-few of them (FOLDER, DATE ADDED, LABEL and other rarely used ones) are not
-offered yet; ZOOM is on screen and GRID on the FLX10; the background colour
-is behind the waveforms, not under them. **Missing**: jog display
+The **Close** rows: browse categories, where all but HOT CUE BANK are
+offered; ZOOM is on screen and GRID on the FLX10. **Missing**: jog display
 brightness from the app, and booth/mic output settings.
 
 ## What mobimixxx adds to Mixxx
@@ -174,7 +172,8 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   peak limiter on the main output, original graphics throughout.
 - **UTILITY** takes the whole screen, as on a player (all settings below),
   in two pages: PLAYER AND MIXER, and BROWSE AND SCREEN.
-- **BACKGROUND** colour: black, grey, navy or brown.
+- **BACKGROUND** colour: black, grey, navy or brown, behind the waveforms
+  and panels.
 
 ### Browse and the library
 
@@ -184,8 +183,10 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   read: `export.pdb`, and the newer **OneLibrary** database
   (`exportLibrary.db`), which is encrypted and opened with SQLCipher.
 - Categories **PLAYLIST, MATCHING, SEARCH, GENRE, ARTIST, ALBUM, TRACK,
-  YEAR, KEY, BPM, RATING, HISTORY, TAG LIST**, or only those set up in
-  rekordbox (Preferences > Device), in its order; ONLY MATCHING by key or
+  YEAR, KEY, BPM, RATING, HISTORY, TAG LIST**, or those set up in rekordbox
+  (Preferences > Device), in its order, which can also include **FOLDER,
+  DATE ADDED, LABEL, REMIXER, ORIGINAL ARTIST, COLOR, TIME, BITRATE, FILE
+  NAME, COMMENTS** and **DJ PLAY COUNT**; ONLY MATCHING by key or
   BPM; a **preview** column; text sizes S, M, L.
 - **BROWSE styles**, for using it like a newer or an older player, or for
   practising on a limited one (UTILITY > BROWSE AND SCREEN):
@@ -201,6 +202,10 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   Each setting can also be changed on its own; BROWSE then shows none of
   the three. The one more column is the one chosen in rekordbox, or BPM,
   KEY, ARTIST, RATING, TIME, GENRE, ALBUM or COMMENT.
+
+  These change how browsing works; the screens still look like the XDJ-AZ.
+  A screen skin for each player, for practising on what a gig has, is
+  planned (ROADMAP, "After parity").
 - **PLAYLIST BANK** (four slots and a bin), **TAG LIST** (one per stick,
   up to 100 tracks), **HISTORY**, **INFO** with Information Jump, for the
   track chosen in the list or the one on a deck.

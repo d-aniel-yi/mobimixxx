@@ -1,5 +1,18 @@
 # mobimixxx changes
 
+## v0.15.0
+
+- The rest of rekordbox's browse categories, offered when the stick's menu
+  has them: FOLDER, DATE ADDED, LABEL, REMIXER, ORIGINAL ARTIST, COLOR,
+  TIME, BITRATE, FILE NAME, COMMENTS and DJ PLAY COUNT. Read from export.pdb
+  or OneLibrary.
+- BACKGROUND now colours the waveforms, the beat and phrase strips and the
+  deck panels too.
+- The in-app test reads the tempo and cue times from the loaded track, so it
+  runs with any track.
+- ROADMAP: a screen skin for each player is planned, for practising on what
+  a gig has.
+
 ## v0.14.0
 
 - UTILITY has two pages: PLAYER AND MIXER, and BROWSE AND SCREEN.

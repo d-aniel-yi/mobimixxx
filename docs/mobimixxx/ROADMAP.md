@@ -38,7 +38,8 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 | OneLibrary (read and write) | 0.13.0: read, ratings written. History and cue rows in it wait for a sample written by a OneLibrary player |
 | Browse styles (full, CDJ-3000/XDJ-AZ, classic), menu and column from rekordbox | 0.14.0: works with a generated stick and the creator's export.pdb and OneLibrary |
 | Vinyl speed adjust on touch and release | 0.14.0: works with a virtual FLX10; needs a feel test on the FLX10 |
-| Browse categories FOLDER, DATE ADDED, LABEL and the rarer ones | Not yet |
+| Browse categories FOLDER, DATE ADDED, LABEL and the rarer ones | 0.15.0: all but HOT CUE BANK |
+| A screen skin for each player (practice for gigs) | Planned, see "After parity" |
 | Waveforms on the jog dials | Experiment, on its own branch |
 | Four stem decks on the Surface | Not tested yet |
 
@@ -68,6 +69,19 @@ Ideas for once the players are matched.
 2. **Smart caching and drive protection.** Done in 0.11.0: each deck plays a
    copy of its track on this computer, so a pulled stick is not heard, and
    writing to a stick only ever replaces whole files (see StickWriter).
+3. **A screen for each player, for gig practice.** BROWSE (0.14.0) changes
+   how browsing works, but every style still looks like the XDJ-AZ. Next:
+   whole-screen skins that follow each player's own screen and flow, so the
+   app can be used to practise on whatever a venue has. The hardware can't
+   be matched, but the screen can:
+   - CDJ-3000 / XDJ-AZ: the current skin.
+   - CDJ-2000NXS2 / XDJ-1000MK2: smaller touch screen, its own waveform and
+     browse layout.
+   - CDJ-2000 / XDJ-700: the older screen and menus.
+   - XDJ-RR / XDJ-RX2 / XDJ-RX3: the all-in-one screen, with two decks side
+     by side; no touch on the RR and RX2.
+   Each skin would set the matching BROWSE style by itself. Original
+   graphics only, from each player's manual, as now.
 
 ## Publishing a version
 
