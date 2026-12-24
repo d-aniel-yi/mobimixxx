@@ -304,6 +304,8 @@ Projects we learned from and drew on:
 | [pyrekordbox](https://github.com/dylanljones/pyrekordbox) by Dylan Jones (MIT) | The layout and defaults of MY SETTINGS, the OneLibrary key and table layout, and a second reader to check our ANLZ writes against |
 | [SQLCipher](https://github.com/sqlcipher/sqlcipher) by Zetetic (BSD-style) | The encrypted SQLite that opens OneLibrary, vendored in `lib/sqlcipher` |
 | [Crate Digger](https://github.com/Deep-Symmetry/crate-digger) by Deep Symmetry | The documented `export.pdb` and ANLZ formats, and the Kaitai Struct specs Mixxx's rekordbox reader is built from |
+| [MIXXX-FLX10](https://github.com/Loui1979/MIXXX-FLX10) by Loui1979 (public domain) | The jog wheel scratch constants. Its mapping was also the first test build's, before mobimixxx's own mapping replaced it |
+| [Mixxx_FLX10_Controller_Mapping](https://github.com/Veezuhz/Mixxx_FLX10_Controller_Mapping) by Victor Pineda (Veezuhz) | The FLX10's pad colour numbers, measured on real hardware |
 | AlphaTheta / Pioneer DJ manuals | The XDJ-AZ and CDJ-3000 manuals, for how each screen and setting behaves (the XDJ-AZ manual covers its DJM-style mixer settings too) |
 
 The creator's own stick was used to check the formats against real files:
