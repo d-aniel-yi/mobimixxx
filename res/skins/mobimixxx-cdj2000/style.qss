@@ -1,0 +1,30 @@
+/* mobimixxx, CDJ-2000 / XDJ-700 screen. Read after the main skin's style.qss,
+   so only what differs is here: black and grey, white lettering, blue. */
+
+#Mixxx { background-color: #000000; }
+#TopBar, #StatusBar, #BrowseBar { background-color: #141414; border-color: #333333; }
+#TabButton[displayValue="1"] { border-bottom-color: #3a7cff; }
+
+#Players { qproperty-layoutSpacing: 6; padding: 4px; }
+#OldScreen { background-color: #000000; border: 2px solid #333333; }
+#OldTitleBar { background-color: #000000; border-bottom: 1px solid #555555; qproperty-layoutSpacing: 6; }
+#OldPlayer { background-color: #2a2a2a; margin: 4px; }
+#OldPlayer[highlight="1"] { background-color: #3a7cff; }
+#OldPlayerWord { font-size: 9px; font-weight: bold; color: #d0d0d0; }
+#OldPlayerNumber { font-size: 24px; font-weight: bold; color: #ffffff; }
+#OldTitle { font-size: 20px; color: #ffffff; }
+#OldArtist { font-size: 14px; color: #a8a8a8; }
+#OldLamps { padding: 3px 4px; qproperty-layoutSpacing: 3; }
+#OldLamp { font-size: 11px; font-weight: bold; color: #555555; border: 1px solid #444444; }
+#OldLamp[highlight="1"] { color: #000000; background-color: #f0a028; border-color: #f0a028; }
+#OldInfo { border-top: 1px solid #555555; }
+#OldOverview { border-top: 1px solid #555555; }
+
+#FxPanel { background-color: #141414; border: 1px solid #333333; }
+#FxName, #FxChannel[displayValue="1"] { background-color: #3a7cff; }
+
+/* Browsing: white on black with a blue bar, as on these players */
+WBrowseList::item:selected, WLibrarySidebar::item:selected { background-color: #3a7cff; }
+WBrowseList { alternate-background-color: #000000; }
+WTrackTableView { alternate-background-color: #000000; selection-background-color: #3a7cff; gridline-color: #333333; }
+WTrackTableViewHeader, WTrackTableViewHeader::section, QHeaderView::section { background-color: #141414; border-right-color: #333333; }

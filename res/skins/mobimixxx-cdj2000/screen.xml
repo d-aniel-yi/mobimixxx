@@ -1,0 +1,83 @@
+<!-- One CDJ-2000 / XDJ-700 screen for deck n: the player number and track in a
+     black bar, the blue zoomed waveform, track number, time, tempo and BPM, and
+     the whole track in white below. Whatever waveform is chosen on UTILITY,
+     this screen keeps to the blue of these players. -->
+<Template>
+  <TrackWidgetGroup>
+    <ObjectName>OldScreen</ObjectName>
+    <Group>[Channel<Variable name="n"/>]</Group>
+    <Layout>vertical</Layout>
+    <SizePolicy>me,me</SizePolicy>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>OldTitleBar</ObjectName><Layout>horizontal</Layout><Size>0me,52f</Size>
+        <Children>
+          <WidgetGroup>
+            <ObjectName>OldPlayer</ObjectName><Layout>vertical</Layout><Size>58f,52f</Size>
+            <Connection><ConfigKey>[Channel<Variable name="n"/>],play</ConfigKey><BindProperty>highlight</BindProperty></Connection>
+            <Children>
+              <Label><ObjectName>OldPlayerWord</ObjectName><Text>PLAYER</Text><Alignment>center</Alignment></Label>
+              <Label><ObjectName>OldPlayerNumber</ObjectName><Text><Variable name="n"/></Text><Alignment>center</Alignment></Label>
+            </Children>
+          </WidgetGroup>
+          <WidgetGroup>
+            <ObjectName>OldTrackText</ObjectName><Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+            <Children>
+              <TrackProperty><ObjectName>OldTitle</ObjectName><Property>title</Property><Group>[Channel<Variable name="n"/>]</Group><Elide>scroll</Elide><SizePolicy>me,me</SizePolicy></TrackProperty>
+              <TrackProperty><ObjectName>OldArtist</ObjectName><Property>artist</Property><Group>[Channel<Variable name="n"/>]</Group><Elide>right</Elide><SizePolicy>me,me</SizePolicy></TrackProperty>
+            </Children>
+          </WidgetGroup>
+          <WidgetGroup>
+            <ObjectName>OldLamps</ObjectName><Layout>vertical</Layout><Size>82f,52f</Size>
+            <Children>
+              <Label><ObjectName>OldLamp</ObjectName><Text>MASTER</Text><Alignment>center</Alignment><Connection><ConfigKey>[Channel<Variable name="n"/>],sync_leader</ConfigKey><Transform><IsEqual>0</IsEqual><Not/></Transform><BindProperty>highlight</BindProperty></Connection></Label>
+              <Label><ObjectName>OldLamp</ObjectName><Text>SYNC</Text><Alignment>center</Alignment><Connection><ConfigKey>[Channel<Variable name="n"/>],sync_enabled</ConfigKey><BindProperty>highlight</BindProperty></Connection></Label>
+            </Children>
+          </WidgetGroup>
+        </Children>
+      </WidgetGroup>
+      <Visual>
+        <TooltipId>waveform_display</TooltipId>
+        <ObjectName>OldWaveform</ObjectName>
+        <SizePolicy>me,me</SizePolicy>
+        <Channel><Variable name="n"/></Channel>
+        <BgColor>#000000</BgColor>
+        <SignalColor>#3a7cff</SignalColor>
+        <SignalLowColor>#2a5ee8</SignalLowColor><SignalMidColor>#3a7cff</SignalMidColor><SignalHighColor>#dce8ff</SignalHighColor>
+        <SignalRGBLowColor>#2a5ee8</SignalRGBLowColor><SignalRGBMidColor>#3a7cff</SignalRGBMidColor><SignalRGBHighColor>#dce8ff</SignalRGBHighColor>
+        <BeatColor>#50ffffff</BeatColor><AxesColor>#00000000</AxesColor>
+        <PlayPosColor>#ffffff</PlayPosColor><EndOfTrackColor>#ff2b2b</EndOfTrackColor>
+        <SlipBorderOutlineColor>#3cf06a</SlipBorderOutlineColor><SlipBorderTopOutlineSize>4</SlipBorderTopOutlineSize><SlipBorderBottomOutlineSize>4</SlipBorderBottomOutlineSize>
+        <DefaultMark><Align>top|right</Align><Color>#e83030</Color><TextColor>#ffffff</TextColor><Text> %1 </Text></DefaultMark>
+        <Mark><Control>cue_point</Control><Text>CUE</Text><Align>bottom|left</Align><Color>#ff6000</Color><TextColor>#ffffff</TextColor></Mark>
+        <MarkRange>
+          <StartControl>loop_start_position</StartControl><EndControl>loop_end_position</EndControl><EnabledControl>loop_enabled</EnabledControl>
+          <Color>#f0a028</Color><Opacity>0.45</Opacity><DisabledColor>#acacac</DisabledColor><DisabledOpacity>0.25</DisabledOpacity>
+        </MarkRange>
+        <Mark><Control>loop_start_position</Control><Color>#f0a028</Color></Mark>
+        <Mark><Control>loop_end_position</Control><Color>#f0a028</Color></Mark>
+      </Visual>
+      <DeckInfo><ObjectName>OldInfo</ObjectName><Size>0me,92f</Size><Group>[Channel<Variable name="n"/>]</Group></DeckInfo>
+      <Overview>
+        <ObjectName>OldOverview</ObjectName>
+        <Size>0me,130f</Size>
+        <Group>[Channel<Variable name="n"/>]</Group>
+        <Channel><Variable name="n"/></Channel>
+        <BgColor>#000000</BgColor><AxesColor>#00000000</AxesColor>
+        <SignalColor>#d8d8d8</SignalColor>
+        <SignalLowColor>#b8b8b8</SignalLowColor><SignalMidColor>#d8d8d8</SignalMidColor><SignalHighColor>#ffffff</SignalHighColor>
+        <SignalRGBLowColor>#b8b8b8</SignalRGBLowColor><SignalRGBMidColor>#d8d8d8</SignalRGBMidColor><SignalRGBHighColor>#ffffff</SignalRGBHighColor>
+        <PlayPosColor>#ff2020</PlayPosColor><EndOfTrackColor>#ff2b2b</EndOfTrackColor><PlayedOverlayColor>#a0000000</PlayedOverlayColor>
+        <LabelTextSize>10</LabelTextSize>
+        <ShowMinuteMarkers>true</ShowMinuteMarkers>
+        <DefaultMark><Align>top|right</Align><Color>#e83030</Color><TextColor>#ffffff</TextColor><Text> %1 </Text></DefaultMark>
+        <Mark><Control>cue_point</Control><Text>CUE</Text><Align>bottom|left</Align><Color>#ff6000</Color><TextColor>#ffffff</TextColor></Mark>
+        <MarkRange>
+          <StartControl>loop_start_position</StartControl><EndControl>loop_end_position</EndControl><EnabledControl>loop_enabled</EnabledControl>
+          <Color>#f0a028</Color><Opacity>0.6</Opacity><DisabledColor>#acacac</DisabledColor><DisabledOpacity>0.25</DisabledOpacity>
+        </MarkRange>
+        <Connection><ConfigKey>[Channel<Variable name="n"/>],playposition</ConfigKey></Connection>
+      </Overview>
+    </Children>
+  </TrackWidgetGroup>
+</Template>
