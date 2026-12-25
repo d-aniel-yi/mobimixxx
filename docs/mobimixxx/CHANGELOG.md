@@ -5,6 +5,8 @@
 - FOLDER is a tree, as on a player: the top of the stick first, the browse
   knob goes into a folder, BACK goes up one. A folder shows its tracks and
   those of the folders in it.
+- HOT CUE BANK pads light in each cue's own colour (with HOT CUE COLOR on),
+  from rekordbox's colour table as Beat Link lists it.
 
 ## v0.17.0
 

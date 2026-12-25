@@ -231,7 +231,8 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   Loading a track from one puts the list on the deck, and BANK shows in the
   status bar; its HOT CUE pads then load each cue's track and jump to the
   cue, playing on if the deck was. A track from anywhere else takes it off.
-  The pads light green, with the one whose track is on the deck blinking.
+  The pads light in each cue's colour (green with HOT CUE COLOR off), the
+  one whose track is on the deck blinking.
 - **QUANTIZE** beat value (1/8 to 1 beat), BEAT JUMP lengths, KEY SHIFT.
 - **PLAY MODE** SINGLE or CONTINUE, **LOAD LOCK**, **VINYL START** and
   **VINYL BRAKE** times, **VINYL SPEED ADJ** (a touch of the platter slows
@@ -318,6 +319,7 @@ Projects we learned from and drew on:
 | [xdj-az-mods](https://github.com/Kyle-Hosman/xdj-az-mods) and [xdj-az-emu](https://github.com/Kyle-Hosman/xdj-az-emu) by Kyle Hosman | Full-size screenshots and measurements of the XDJ-AZ screens, used to lay out the skin. Nothing was copied: the drawings and code here are our own |
 | [pyrekordbox](https://github.com/dylanljones/pyrekordbox) by Dylan Jones (MIT) | The layout and defaults of MY SETTINGS, the OneLibrary key and table layout, and a second reader to check our ANLZ writes against |
 | [SQLCipher](https://github.com/sqlcipher/sqlcipher) by Zetetic (BSD-style) | The encrypted SQLite that opens OneLibrary, vendored in `lib/sqlcipher` |
+| [Beat Link](https://github.com/Deep-Symmetry/beat-link) by Deep Symmetry (EPL 2.0) | rekordbox's table of hot cue colours, for the HOT CUE BANK pads |
 | [Crate Digger](https://github.com/Deep-Symmetry/crate-digger) by Deep Symmetry | The documented `export.pdb` and ANLZ formats, and the Kaitai Struct specs Mixxx's rekordbox reader is built from |
 | [MIXXX-FLX10](https://github.com/Loui1979/MIXXX-FLX10) by Loui1979 (public domain) | The jog wheel scratch constants. Its mapping was also the first test build's, before mobimixxx's own mapping replaced it |
 | [Mixxx_FLX10_Controller_Mapping](https://github.com/Veezuhz/Mixxx_FLX10_Controller_Mapping) by Victor Pineda (Veezuhz) | The FLX10's pad colour numbers, measured on real hardware |
