@@ -3,6 +3,9 @@ name: mobimixxx Windows
 on:
   push:
     branches: [mobimixxx]
+  # Each feature is built before it is merged
+  pull_request:
+    branches: [mobimixxx]
   workflow_dispatch:
 
 permissions:
