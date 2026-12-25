@@ -38,7 +38,7 @@ CDJ-3000s and a DJM mixer, with a DDJ-FLX10 and a Windows tablet.
 | OneLibrary (read and write) | 0.13.0: read, ratings written. History and cue rows in it wait for a sample written by a OneLibrary player |
 | Browse styles (full, CDJ-3000/XDJ-AZ, classic), menu and column from rekordbox | 0.14.0: works with a generated stick and the creator's export.pdb and OneLibrary |
 | Vinyl speed adjust on touch and release | 0.14.0: works with a virtual FLX10; needs a feel test on the FLX10 |
-| Browse categories FOLDER, DATE ADDED, LABEL and the rarer ones | 0.15.0: all but HOT CUE BANK |
+| Browse categories FOLDER, DATE ADDED, LABEL and the rarer ones | 0.15.0; HOT CUE BANK in 0.17.0, tried with a made-up OneLibrary stick: needs one made by rekordbox |
 | A screen skin for each player (practice for gigs) | 0.16.0: CDJ-2000NXS2 / XDJ-1000MK2, XDJ-RX3, XDJ-RX2 / XDJ-RR, CDJ-2000 / XDJ-700 and CDJ-3000, with the XDJ-AZ. Close in layout, not pixel copies |
 | Waveforms on the jog dials | Experiment, on its own branch |
 | Four stem decks on the Surface | Not tested yet |

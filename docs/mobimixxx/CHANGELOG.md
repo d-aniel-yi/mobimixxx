@@ -1,5 +1,13 @@
 # mobimixxx changes
 
+## v0.17.0
+
+- HOT CUE BANK: rekordbox's hot cue bank lists, read from a stick's
+  OneLibrary database, as a browse category. Loading a track from a list
+  puts the list on the deck (BANK in the status bar); the HOT CUE pads then
+  load each cue's track and jump to the cue, playing on if the deck was
+  playing. A track loaded from anywhere else takes the list off.
+
 ## v0.16.1
 
 - XDJ-RX3 screen: a BEAT FX SELECT strip, every Beat FX at a touch.

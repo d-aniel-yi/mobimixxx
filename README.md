@@ -149,8 +149,8 @@ So 52 of the 54 rows that apply are there, and 50 work exactly as on the
 players. Writing back to the stick works for export.pdb and OneLibrary
 sticks (see [Known limits](#known-limits) for what is not written yet).
 
-The **Close** rows: browse categories, where all but HOT CUE BANK are
-offered; ZOOM is on screen and GRID on the FLX10. **Missing**: jog display
+The **Close** rows: browse categories, where FOLDER is a list of folders
+rather than a tree; ZOOM is on screen and GRID on the FLX10. **Missing**: jog display
 brightness from the app, and booth/mic output settings.
 
 ## What mobimixxx adds to Mixxx
@@ -198,7 +198,7 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   YEAR, KEY, BPM, RATING, HISTORY, TAG LIST**, or those set up in rekordbox
   (Preferences > Device), in its order, which can also include **FOLDER,
   DATE ADDED, LABEL, REMIXER, ORIGINAL ARTIST, COLOR, TIME, BITRATE, FILE
-  NAME, COMMENTS** and **DJ PLAY COUNT**; ONLY MATCHING by key or
+  NAME, COMMENTS**, **DJ PLAY COUNT** and **HOT CUE BANK**; ONLY MATCHING by key or
   BPM; a **preview** column; text sizes S, M, L.
 - **BROWSE styles**, for using it like a newer or an older player, or for
   practising on a limited one (UTILITY > BROWSE AND SCREEN):
@@ -227,6 +227,11 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   players (memory cue, hot cue, -36 to -78 dB).
 - **Hot cues and memory cues** as on a player: MEMORY, DELETE and CALL;
   hot cue AUTO LOAD and COLOR; **SMART CUE**.
+- **HOT CUE BANK**: rekordbox's hot cue bank lists (OneLibrary sticks).
+  Loading a track from one puts the list on the deck, and BANK shows in the
+  status bar; its HOT CUE pads then load each cue's track and jump to the
+  cue, playing on if the deck was. A track from anywhere else takes it off.
+  The pads light green, with the one whose track is on the deck blinking.
 - **QUANTIZE** beat value (1/8 to 1 beat), BEAT JUMP lengths, KEY SHIFT.
 - **PLAY MODE** SINGLE or CONTINUE, **LOAD LOCK**, **VINYL START** and
   **VINYL BRAKE** times, **VINYL SPEED ADJ** (a touch of the platter slows
