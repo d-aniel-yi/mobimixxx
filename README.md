@@ -248,6 +248,22 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
 - Beat FX and Sound Color FX on the FLX10, with every effect checked by
   recording the output.
 
+### Recording and tracklists
+
+- **REC** (top bar, or UTILITY > REC AND SET) records the master output to
+  `Music\mobimixxx\Recordings` on this computer as **WAV, FLAC or MP3
+  320**, with a **cue sheet** and a **text tracklist** timed from REC. The
+  status bar shows ● REC and the time.
+- **REC TO: COMPUTER, THEN USB STICK** copies the finished files to
+  `mobimixxx\Recordings` on the stick when REC stops. They are copied whole
+  (under a temporary name, then renamed), so the stick is never written to
+  while you play and a pulled stick never holds half a recording. ⏏ USB
+  waits until the copy is done.
+- **EXPORT TRACKLIST** saves the set so far, without recording, to
+  `Music\mobimixxx\Tracklists` and, if a stick is open, to
+  `mobimixxx\Tracklists` on it, ready to paste under a mix upload or a
+  post. A track counts once it has played for 30 seconds, as for HISTORY.
+
 ### The DDJ-FLX10
 
 A new mapping (`res/controllers/mobimixxx-DDJ-FLX10.*`): four decks, every
@@ -281,12 +297,14 @@ writes it, so rekordbox and the players see it:
 | History | A new `HISTORY nnn` playlist in `export.pdb`, at EXIT or ⏏ USB, which rekordbox imports |
 | MY SETTINGS | `MYSETTING.DAT` and `MYSETTING2.DAT` |
 | Tag list | `PIONEER/mobimixxx/taglist.m3u8` (mobimixxx's own) |
+| Recordings and tracklists, if asked | `mobimixxx/Recordings` and `mobimixxx/Tracklists`, new files only |
 
 UTILITY > WRITE TO USB chooses which of these happen. ASK FIRST (on at first)
 asks before every save. Before a file is changed the first time in a session,
 a copy goes to `PIONEER/mobimixxx/backup/<date time>/` (five sessions kept).
 Files are replaced whole and atomically, and only inside the stick's own
-folders. Cues and rows you did not touch keep their original bytes.
+folders (recordings and tracklists, which are new files, go to a
+`mobimixxx` folder at the top of the stick so they are easy to find). Cues and rows you did not touch keep their original bytes.
 
 ## Known limits
 
@@ -347,6 +365,9 @@ Everything needed to pick this up and keep going.
 
 - `mobimixxx` is the working branch; `2.6` is Mixxx as forked.
   `git diff b90225a79f mobimixxx` shows everything mobimixxx changed.
+- From 0.18.0, each feature is built on its own branch `feature/<name>`
+  and comes into `mobimixxx` through a pull request, merged (not squashed)
+  once the tests pass, so its commits and the merge both stay in history.
 - **One feature per commit**, so any one can be reviewed or reverted.
 - Every tested build gets a branch `builds/v<version>-<name>`; pushing one
   publishes the GitHub release that the in-app updater finds
@@ -379,6 +400,7 @@ Everything needed to pick this up and keep going.
 
 | Area | Files |
 | --- | --- |
+| REC and tracklists | `src/library/rekordbox/mixrecorder.{h,cpp}`; UTILITY > REC AND SET in `res/skins/mobimixxx/utility.xml` |
 | Skin | `res/skins/mobimixxx/` (`skin.xml`, `topbar.xml`, `library.xml`, `deck.xml`, `card.xml`, `lane.xml`, `utility.xml`, `style.qss`) |
 | Player screens | `res/skins/mobimixxx-nxs2/`, `-rx3/`, `-rx2/`, `-cdj2000/`, `-cdj3000/`; the switch in `src/mixxxmainwindow.cpp`; `base` styles in `src/skin/legacy/legacyskinparser.cpp` |
 | Stick: browse, import, categories, bank, tag list, history, INFO, CONTINUE, eject | `src/library/rekordbox/rekordboxfeature.cpp` |

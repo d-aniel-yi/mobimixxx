@@ -1,5 +1,16 @@
 # mobimixxx changes
 
+## v0.18.0
+
+- REC records to Music\mobimixxx\Recordings as WAV, FLAC or MP3 320,
+  with a cue sheet and a text tracklist; REC lights while recording and the
+  status bar shows its time. UTILITY > REC AND SET holds the settings.
+- REC TO: COMPUTER, THEN USB STICK copies the finished recording whole to
+  mobimixxx\Recordings on the stick when REC stops; ⏏ USB waits for it.
+- EXPORT TRACKLIST saves the set so far, with times, to
+  Music\mobimixxx\Tracklists and the stick.
+- Fixed: the REC button did not light while recording.
+
 ## v0.17.1
 
 - FOLDER is a tree, as on a player: the top of the stick first, the browse
