@@ -1524,6 +1524,7 @@ add_library(
   src/library/rekordbox/stickwriter.cpp
   src/library/rekordbox/mixrecorder.cpp
   src/library/rekordbox/stickcheck.cpp
+  src/mobimixxx/gigprofiles.cpp
   src/library/rekordbox/rekordboxcues.cpp
   src/library/rekordbox/rekordboxexport.cpp
   src/library/rekordbox/onelibrary.cpp

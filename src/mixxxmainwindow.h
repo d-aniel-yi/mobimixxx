@@ -10,6 +10,7 @@
 #include "track/track_decl.h"
 #include "util/parented_ptr.h"
 class ControlProxy;
+class GigProfiles;
 
 class ControlObject;
 class DlgDeveloperTools;
@@ -174,6 +175,7 @@ class MixxxMainWindow : public QMainWindow {
     QSet<ControlObject*> m_skinCreatedControls;
     parented_ptr<ControlProxy> m_pXfaderCurve;
     parented_ptr<ControlProxy> m_pScreen;
+    GigProfiles* m_pGigProfiles{nullptr};
     parented_ptr<ControlProxy> m_pDivisions;
     parented_ptr<ControlProxy> m_pEqMode;
     parented_ptr<ControlProxy> m_pTalkover;

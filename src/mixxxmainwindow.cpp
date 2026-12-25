@@ -1,5 +1,7 @@
 #include "mixxxmainwindow.h"
 
+#include "mobimixxx/gigprofiles.h"
+
 #include <cmath>
 
 #include "control/controlproxy.h"
@@ -926,6 +928,8 @@ void MixxxMainWindow::createTouchControls() {
     };
     m_pScreen = make_parented<ControlProxy>(
             QStringLiteral("[mobimixxx]"), QStringLiteral("screen"), this);
+    // GIG PROFILE: SCREEN and settings for the players at a gig
+    m_pGigProfiles = new GigProfiles(pConfig, this);
     const ConfigKey skinKey(QStringLiteral("[Config]"), QStringLiteral("ResizableSkin"));
     const QString configured = pConfig->getValueString(skinKey);
     if (configured.startsWith(QLatin1String("mobimixxx"))) {

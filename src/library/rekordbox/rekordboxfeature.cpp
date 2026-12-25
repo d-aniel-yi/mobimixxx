@@ -1961,6 +1961,10 @@ void RekordboxPlaylistModel::initSortColumnMapping() {
 #ifdef __STEM__
 TrackPointer RekordboxPlaylistModel::getStemTrack(
         const QModelIndex& index, const QString& location) const {
+    // GIG PROFILE with MATCH THE PLAYERS: no stems, as on the players
+    if (ControlObject::get(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("stems_allowed"))) == 0) {
+        return {};
+    }
     // Audio files are in <stick>/Contents
     const auto contents = location.indexOf(QStringLiteral("/Contents/"), 0, Qt::CaseInsensitive);
     if (contents < 0) {
