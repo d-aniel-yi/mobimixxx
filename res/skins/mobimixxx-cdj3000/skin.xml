@@ -1,0 +1,98 @@
+<!--
+  mobimixxx, CDJ-3000 screen: two player screens side by side with Beat FX
+  between them, as two players next to a mixer. Browsing, UTILITY and the bars
+  are the main mobimixxx skin's. All artwork and styling here are original.
+  License: GPL, version 3 or later.
+-->
+<skin>
+  <manifest>
+    <title>mobimixxx-cdj3000</title>
+    <author>mobimixxx</author>
+    <version>0.16</version>
+    <description>mobimixxx with the screens of a CDJ-3000</description>
+    <language>*</language>
+    <license>GPL</license>
+    <attributes>
+      <attribute config_key="[App],num_decks">4</attribute>
+      <attribute config_key="[App],num_samplers">16</attribute>
+      <attribute persist="true" config_key="[mobimixxx],fx_panel">1</attribute>
+      <attribute config_key="[mobimixxx],utility">0</attribute>
+      <attribute config_key="[mobimixxx],emergency_loop">0</attribute>
+      <attribute config_key="[Skin],show_maximized_library">0</attribute>
+      <attribute config_key="[Skin],show_library_coverart">0</attribute>
+      <attribute config_key="[Skin],show_intro_outro_cues">0</attribute>
+    </attributes>
+  </manifest>
+
+  <ObjectName>Mixxx</ObjectName>
+  <Style base="skin:../mobimixxx/style.qss" src="skin:style.qss"/>
+  <MinimumSize>1180,740</MinimumSize>
+  <SizePolicy>me,me</SizePolicy>
+  <Layout>vertical</Layout>
+
+  <LaunchImageStyle>
+    LaunchImage { background-color: #000000; }
+    QLabel { image: url(skin:/../mobimixxx/images/logo.png); margin-bottom: 24px; min-width: 480px; max-width: 480px; min-height: 400px; max-height: 400px; }
+    QProgressBar { background-color: #101010; border: none; max-height: 4px; min-width: 480px; }
+    QProgressBar::chunk { background-color: #1e86ff; }
+  </LaunchImageStyle>
+
+  <Children>
+    <Template src="skin:../mobimixxx/topbar.xml"/>
+
+    <WidgetGroup>
+      <ObjectName>SettingsPrompt</ObjectName><Layout>horizontal</Layout><Size>0me,60f</Size>
+      <Connection><ConfigKey>[mobimixxx],my_settings_prompt</ConfigKey><BindProperty>visible</BindProperty></Connection>
+      <Children>
+        <Label><ObjectName>PromptText</ObjectName><Size>0me,52f</Size><Text>This USB stick has My Settings. Load them?</Text></Label>
+        <PushButton><ObjectName>PromptYes</ObjectName><Size>150f,52f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>LOAD</Text></State><Connection><ConfigKey>[mobimixxx],load_my_settings</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+        <PushButton><ObjectName>PromptNo</ObjectName><Size>150f,52f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>NOT NOW</Text></State><State><Number>1</Number><Text>NOT NOW</Text></State><Connection><ConfigKey>[mobimixxx],my_settings_prompt</ConfigKey><Transform><Not/></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+      </Children>
+    </WidgetGroup>
+    <Label>
+      <ObjectName>Emergency</ObjectName><Size>0me,30f</Size><Alignment>center</Alignment>
+      <Text>USB STICK REMOVED &#183; EMERGENCY LOOP</Text>
+      <Connection><ConfigKey>[mobimixxx],emergency_loop</ConfigKey><BindProperty>visible</BindProperty></Connection>
+    </Label>
+
+    <WidgetGroup>
+      <Layout>vertical</Layout>
+      <SizePolicy>me,me</SizePolicy>
+      <Connection><ConfigKey>[mobimixxx],utility</ConfigKey><Transform><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children>
+        <WidgetGroup>
+          <ObjectName>Players</ObjectName>
+          <Layout>horizontal</Layout>
+          <SizePolicy>me,me</SizePolicy>
+          <Connection><ConfigKey>[Skin],show_maximized_library</ConfigKey><Transform><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children>
+          <WidgetGroup>
+            <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+            <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+            <Children><Template src="skin:screen.xml"><SetVariable name="n">1</SetVariable></Template></Children>
+          </WidgetGroup>
+          <WidgetGroup>
+            <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+            <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+            <Children><Template src="skin:screen.xml"><SetVariable name="n">3</SetVariable></Template></Children>
+          </WidgetGroup>
+            <Template src="skin:../mobimixxx/beatfx.xml"/>
+          <WidgetGroup>
+            <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+            <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+            <Children><Template src="skin:screen.xml"><SetVariable name="n">2</SetVariable></Template></Children>
+          </WidgetGroup>
+          <WidgetGroup>
+            <Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+            <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+            <Children><Template src="skin:screen.xml"><SetVariable name="n">4</SetVariable></Template></Children>
+          </WidgetGroup>
+          </Children>
+        </WidgetGroup>
+        <Template src="skin:../mobimixxx/library.xml"/>
+      </Children>
+    </WidgetGroup>
+    <Template src="skin:../mobimixxx/utility.xml"/>
+    <Template src="skin:../mobimixxx/statusbar.xml"/>
+  </Children>
+</skin>

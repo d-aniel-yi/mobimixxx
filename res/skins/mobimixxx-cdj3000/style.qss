@@ -1,0 +1,17 @@
+/* mobimixxx, CDJ-3000 screen. Read after the main skin's style.qss, so only
+   what differs is here. */
+
+#Players { qproperty-layoutSpacing: 6; padding: 4px; }
+#KScreen { background-color: #000000; border: 1px solid #2e2e2e; }
+#KTitleBar { background-color: #1a1a1a; border-bottom: 1px solid #2e2e2e; padding: 0 6px 0 4px; qproperty-layoutSpacing: 8; }
+#KPlayer { background-color: #333333; border-radius: 3px; }
+#KPlayer[highlight="1"] { background-color: #1e86ff; }
+#KPlayerWord { font-size: 9px; font-weight: bold; color: #d8d8d8; }
+#KPlayerNumber { font-size: 22px; font-weight: bold; color: #ffffff; }
+#KTitle { font-size: 20px; font-weight: 600; color: #ffffff; }
+#KArtist { font-size: 14px; color: #9a9a9a; }
+#KKey { font-size: 22px; font-weight: bold; color: #ffffff; }
+#KPhase { margin: 2px 10px; }
+#KInfo { border-top: 1px solid #2e2e2e; }
+#KOverview { border-top: 1px solid #2e2e2e; }
+#HotCueGrid { padding: 4px 6px; }
