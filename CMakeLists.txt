@@ -1523,6 +1523,7 @@ add_library(
   src/library/rekordbox/rekordboxfeature.cpp
   src/library/rekordbox/stickwriter.cpp
   src/library/rekordbox/mixrecorder.cpp
+  src/library/rekordbox/stickcheck.cpp
   src/library/rekordbox/rekordboxcues.cpp
   src/library/rekordbox/rekordboxexport.cpp
   src/library/rekordbox/onelibrary.cpp
@@ -1873,6 +1874,7 @@ add_library(
   src/widget/touchkeyboard.cpp
   src/widget/choicepanel.cpp
   src/widget/trackinfopanel.cpp
+  src/widget/stickcheckpanel.cpp
   src/widget/wplaylistbank.cpp
   src/widget/wbrowsecategories.cpp
   src/widget/wbrowselist.cpp

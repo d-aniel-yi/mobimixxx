@@ -15,6 +15,7 @@
 #include <QtDebug>
 #include <algorithm>
 #include <QFileInfo>
+#include <QStandardPaths>
 #include <QHeaderView>
 #include <cstdint>
 
@@ -55,6 +56,7 @@
 #include "util/defs.h"
 #include "util/sandbox.h"
 #include "waveform/waveform.h"
+#include "widget/stickcheckpanel.h"
 #include "widget/touchscroll.h"
 #include "widget/wbrowsecategories.h"
 #include "widget/wbrowselist.h"
@@ -2176,6 +2178,40 @@ RekordboxFeature::RekordboxFeature(
           m_historyCount(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("history_count"))),
           m_masterKey(mixxx::track::io::key::INVALID),
           m_masterBpm(0) {
+    m_pCheckStick = std::make_unique<ControlPushButton>(
+            ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("check_stick")));
+    connect(m_pCheckStick.get(), &ControlObject::valueChanged, this, [this](double value) {
+        if (value > 0) {
+            checkStick();
+        }
+    });
+    connect(&m_checkWatcher,
+            &QFutureWatcher<mixxx::rekordbox::StickCheckReport>::finished,
+            this,
+            [this] {
+                const auto report = m_checkWatcher.result();
+                const QString name = QDir(report.stick).dirName();
+                // Kept on this computer, to look at again
+                QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
+                if (music.isEmpty()) {
+                    music = QDir::homePath();
+                }
+                const QString folder = QDir(music).filePath(QStringLiteral("mobimixxx/Stick checks"));
+                QDir().mkpath(folder);
+                const QString saved = QDir(folder).filePath(QStringLiteral("%1 %2.txt").arg(name,
+                        QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd hh-mm"))));
+                QFile file(saved);
+                if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                    file.write((tr("USB stick %1").arg(name) + QStringLiteral("\n") +
+                                       report.text() + QStringLiteral("\n"))
+                                       .toUtf8());
+                }
+                StickCheckPanel::open(m_pLibraryWidget,
+                        tr("USB STICK CHECK: %1").arg(name),
+                        report.text(),
+                        report.problems() > 0,
+                        QDir::toNativeSeparators(saved));
+            });
     m_pMixRecorder = new MixRecorder(
             pConfig,
             m_pStickWriter,
@@ -4365,6 +4401,36 @@ void RekordboxFeature::loadStickMenu() {
             banks = mixxx::rekordbox::readHotCueBanks(&library);
         }
         return std::make_pair(stick, banks);
+    }));
+}
+
+void RekordboxFeature::checkStick() {
+    if (m_stickPath.isEmpty()) {
+        m_pStickWriter->notify(tr("No USB stick to check"), false);
+        return;
+    }
+    if (m_checkWatcher.isRunning()) {
+        return;
+    }
+    QList<mixxx::rekordbox::StickCheckTrack> tracks;
+    QSqlQuery query(m_pTrackCollection->database());
+    query.prepare(QStringLiteral("SELECT title, artist, location, analyze_path, duration FROM %1 "
+                                 "WHERE substr(location, 1, length(:stick))=:stick")
+                    .arg(kRekordboxLibraryTable));
+    query.bindValue(QStringLiteral(":stick"), m_stickPath);
+    if (query.exec()) {
+        while (query.next()) {
+            tracks.append({query.value(0).toString(),
+                    query.value(1).toString(),
+                    query.value(2).toString(),
+                    query.value(3).toString(),
+                    query.value(4).toInt()});
+        }
+    }
+    m_pStickWriter->notify(tr("Checking %1 tracks...").arg(tracks.size()), false);
+    const QString stick = m_stickPath;
+    m_checkWatcher.setFuture(QtConcurrent::run([stick, tracks] {
+        return mixxx::rekordbox::checkStick(stick, tracks);
     }));
 }
 
