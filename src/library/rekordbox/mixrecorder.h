@@ -42,6 +42,11 @@ class MixRecorder : public QObject {
             QObject* pParent);
     ~MixRecorder() override;
 
+    /// Whether a recording or tracklist is being copied to the stick
+    bool isCopying() const {
+        return m_copyWatcher.isRunning();
+    }
+
     /// The folders on this computer
     static QString recordingsFolder();
     static QString tracklistsFolder();

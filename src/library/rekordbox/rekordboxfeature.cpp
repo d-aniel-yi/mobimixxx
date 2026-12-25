@@ -3308,6 +3308,10 @@ void RekordboxFeature::openEject() {
         m_pStickWriter->notify(tr("No USB stick to eject"), false);
         return;
     }
+    if (m_pMixRecorder && m_pMixRecorder->isCopying()) {
+        m_pStickWriter->notify(tr("Saving to the USB stick: eject when it is done"), false);
+        return;
+    }
     QList<ChoicePanel::Choice> choices;
     for (const auto& stick : sticks) {
         choices.append({QDir(stick).dirName(), stick == m_stickPath, false});
