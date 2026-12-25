@@ -247,6 +247,11 @@
       </Children>
     </WidgetGroup>
 
+    <WidgetGroup>
+      <Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+      <Connection><ConfigKey>[mobimixxx],utility</ConfigKey><Transform><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children><Template src="skin:touchpads.xml"/></Children>
+    </WidgetGroup>
     <Template src="skin:statusbar.xml"/>
   </Children>
 </skin>

@@ -192,3 +192,14 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #GigProfile { font-size: 17px; font-weight: bold; border: 1px solid #333333; border-radius: 4px; color: #e0e0e0; background-color: #1c1c1c; }
 #GigProfile[displayValue="1"] { color: #ffffff; background-color: #1e86ff; border-color: #1e86ff; }
 #GigProfile:disabled { color: #555555; background-color: #121212; }
+
+/* TOUCH PADS */
+#TouchBar { background-color: #0a0a0a; border-top: 1px solid #242424; padding: 4px; qproperty-layoutSpacing: 12; }
+#TouchStrip { qproperty-layoutSpacing: 4; }
+#TouchCue, #TouchPlay, #TouchLoop { font-size: 14px; font-weight: bold; border: 1px solid #333333; border-radius: 4px; color: #d0d0d0; background-color: #1c1c1c; }
+#TouchCue[displayValue="1"] { color: #000000; background-color: #ff9d1f; border-color: #ff9d1f; }
+#TouchPlay[displayValue="1"] { color: #000000; background-color: #3cc85a; border-color: #3cc85a; }
+#TouchLoop[displayValue="1"] { color: #000000; background-color: #ff9d1f; border-color: #ff9d1f; }
+#TouchHotcue { font-size: 15px; font-weight: bold; border: 1px solid #333333; border-radius: 4px; color: #707070; background-color: #161616; }
+#TouchHotcue[light="true"] { color: #000000; }
+#TouchHotcue[dark="true"] { color: #ffffff; }

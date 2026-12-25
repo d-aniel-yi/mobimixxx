@@ -94,6 +94,11 @@
       </Children>
     </WidgetGroup>
     <Template src="skin:../mobimixxx/utility.xml"/>
+    <WidgetGroup>
+      <Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+      <Connection><ConfigKey>[mobimixxx],utility</ConfigKey><Transform><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children><Template src="skin:../mobimixxx/touchpads.xml"/></Children>
+    </WidgetGroup>
     <Template src="skin:../mobimixxx/statusbar.xml"/>
   </Children>
 </skin>
