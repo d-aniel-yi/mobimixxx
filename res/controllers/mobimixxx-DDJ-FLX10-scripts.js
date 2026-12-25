@@ -786,6 +786,12 @@ const setUpDeck = function(deck) {
     });
 };
 
+// GIG PROFILE: a hot cue past those of the players being practised on (0: none)
+const beyondHotcueLimit = number => {
+    const limit = engine.getValue("[mobimixxx]", "hotcue_limit");
+    return limit > 0 && number > limit;
+};
+
 // Tells the mobimixxx skin what the controller is doing
 const publish = (key, value) => { if (MobiFLX10.config.skinInfo) { set("[mobimixxx]", key, value); } };
 
@@ -821,6 +827,8 @@ const PAD_HANDLERS = {
             return;
         }
         if (pressed) { endBrake(deck, false); }
+        // GIG PROFILE with MATCH THE PLAYERS: only the players' hot cues
+        if (beyondHotcueLimit(number)) { return; }
         // A hot cue bank on the deck: its cues, from any track
         if (get("[mobimixxx]", `hot_cue_bank_${deck}`) > 0) {
             if (pressed) { set("[mobimixxx]", `hot_cue_bank_press_${deck}`, number); }
@@ -940,6 +948,10 @@ const setUpPads = function(deck) {
     // Hot cue lights: the cue's colour, blinking while a saved loop runs
     const hotcueLight = number => {
         const page = number > 8 ? 1 : 0;
+        if (beyondHotcueLimit(number)) {
+            setLight(MODE.HOT_CUE, page, (number - 1) % 8, 0);
+            return;
+        }
         // A hot cue bank: each cue in its colour (green with HOT CUE COLOR off
         // or none set), the one whose track is on the deck blinking
         const bankCues = get("[mobimixxx]", `hot_cue_bank_${deck}`);
@@ -972,6 +984,7 @@ const setUpPads = function(deck) {
     }
     watch("[mobimixxx]", "hotcue_color", () => s.padLights(MODE.HOT_CUE));
     watch("[mobimixxx]", `hot_cue_bank_${deck}`, () => s.padLights(MODE.HOT_CUE));
+    watch("[mobimixxx]", "hotcue_limit", () => s.padLights(MODE.HOT_CUE));
     watch("[mobimixxx]", `hot_cue_bank_on_${deck}`, () => s.padLights(MODE.HOT_CUE));
     for (let number = 1; number <= HOTCUES; number++) {
         watch("[mobimixxx]", `hot_cue_bank_color_${deck}_${number}`, () => s.padLights(MODE.HOT_CUE));
