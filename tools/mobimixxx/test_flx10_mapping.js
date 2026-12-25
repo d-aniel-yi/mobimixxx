@@ -150,6 +150,13 @@ test("an X-PAD on the screen picks the beat length", () => {
     assert(engine.getValue("[mobimixxx]", "beat_fx_beats") === 7, "4 beats");
     engine.setValue("[mobimixxx]", "touch_fx_beats", 5);
 });
+test("BEAT FX SELECT on the screen picks the effect", () => {
+    engine.setValue("[mobimixxx]", "touch_fx_select", 7);
+    assert(engine.getValue("[mobimixxx]", "beat_fx_index") === 7, "Flanger");
+    assert(engine.getValue("[mobimixxx]", "touch_fx_select") === -1, "made ready again");
+    engine.setValue("[mobimixxx]", "touch_fx_select", 1);
+    assert(engine.getValue("[mobimixxx]", "beat_fx_index") === 1, "back to Echo");
+});
 
 test("vinyl speed adjust slows on touch and speeds up on release", () => {
     const v = key => engine.getValue("[Channel1]", key);

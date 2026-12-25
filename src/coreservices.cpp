@@ -644,6 +644,7 @@ void CoreServices::createStandaloneControls() {
     add("beat_fx_target", 4, false);
     add("beat_fx_beats", 5, false);
     add("beat_fx_on", 0, false);
+    add("beat_fx_index", 1, false); // which of the mapping's BEAT_FX is chosen
     // What was touched on the screen
     add("touch_fx_on", 0, false);
     add("touch_fx_previous", 0, false);
@@ -652,6 +653,7 @@ void CoreServices::createStandaloneControls() {
     add("touch_fx_longer", 0, false);
     add("touch_fx_target", -1, false);
     add("touch_fx_beats", -1, false); // an X-PAD: the index into the beat lengths
+    add("touch_fx_select", -1, false); // a BEAT FX SELECT button: the index into BEAT_FX
 }
 
 void CoreServices::initialize(QApplication* pApp) {

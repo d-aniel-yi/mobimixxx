@@ -1130,6 +1130,7 @@ MobiFLX10.applyBeatFx = function() {
     publish("beat_fx_target", state.target);
     publish("beat_fx_beats", state.beats);
     publish("beat_fx_on", on ? 1 : 0);
+    publish("beat_fx_index", state.beatFx);
 
     const name = TARGETS[state.target];
     const useUnit = !rolling && !onParts;
@@ -1202,6 +1203,12 @@ const setUpBeatFx = function() {
         if (value < 0) { return; }
         step(clamp(Math.round(value), 0, BEATS.length - 1) - state.beats);
         set("[mobimixxx]", "touch_fx_beats", -1);
+    });
+    // BEAT FX SELECT on the screens of all-in-one players: an effect at once
+    engine.makeConnection("[mobimixxx]", "touch_fx_select", value => {
+        if (value < 0) { return; }
+        choose(clamp(Math.round(value), 0, BEAT_FX.length - 1));
+        set("[mobimixxx]", "touch_fx_select", -1);
     });
     // FX PART SELECT: none or all lit means the whole track
     Object.keys(PARTS).forEach(name => {

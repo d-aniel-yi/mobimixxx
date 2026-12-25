@@ -36,3 +36,8 @@
 WBrowseList::item:selected, WLibrarySidebar::item:selected { background-color: #007ce0; }
 WTrackTableView { alternate-background-color: #181818; selection-background-color: #007ce0; }
 WTrackTableViewHeader, WTrackTableViewHeader::section, QHeaderView::section { background-color: #202020; border-right-color: #383838; }
+
+/* BEAT FX SELECT */
+#Rx3FxSelect { background-color: #101010; border-top: 1px solid #202020; padding: 2px 8px; qproperty-layoutSpacing: 0; }
+#FxSelect { font-size: 11px; font-weight: bold; color: #c8cacf; background-color: #181818; border: 1px solid #383838; border-radius: 0; }
+#FxSelect[displayValue="1"] { color: #ffffff; background-color: #00839e; border-color: #00a6c8; }
