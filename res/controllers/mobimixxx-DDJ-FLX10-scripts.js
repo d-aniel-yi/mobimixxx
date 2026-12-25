@@ -821,6 +821,11 @@ const PAD_HANDLERS = {
             return;
         }
         if (pressed) { endBrake(deck, false); }
+        // A hot cue bank on the deck: its cues, from any track
+        if (get("[mobimixxx]", `hot_cue_bank_${deck}`) > 0) {
+            if (pressed) { set("[mobimixxx]", `hot_cue_bank_press_${deck}`, number); }
+            return;
+        }
         set(grp(deck), `hotcue_${number}_activate`, pressed ? 1 : 0);
         if (pressed) { state[deck].keyCue = number; }
     },
@@ -935,6 +940,14 @@ const setUpPads = function(deck) {
     // Hot cue lights: the cue's colour, blinking while a saved loop runs
     const hotcueLight = number => {
         const page = number > 8 ? 1 : 0;
+        // A hot cue bank: green cues, the one whose track is on the deck blinking
+        const bankCues = get("[mobimixxx]", `hot_cue_bank_${deck}`);
+        if (bankCues > 0) {
+            const on = get("[mobimixxx]", `hot_cue_bank_on_${deck}`) === number;
+            const value = number > bankCues || (on && !MobiFLX10.blinkOn) ? 0 : COLORS.green;
+            setLight(MODE.HOT_CUE, page, (number - 1) % 8, value);
+            return;
+        }
         const status = get(group, `hotcue_${number}_status`);
         let value = 0;
         if (status > 0) {
@@ -955,6 +968,8 @@ const setUpPads = function(deck) {
         watch(group, `hotcue_${number}_color`, () => s.padLights(MODE.HOT_CUE));
     }
     watch("[mobimixxx]", "hotcue_color", () => s.padLights(MODE.HOT_CUE));
+    watch("[mobimixxx]", `hot_cue_bank_${deck}`, () => s.padLights(MODE.HOT_CUE));
+    watch("[mobimixxx]", `hot_cue_bank_on_${deck}`, () => s.padLights(MODE.HOT_CUE));
 
     s.padLights = only => {
         const ready = loaded(deck);
@@ -1305,6 +1320,8 @@ const blink = function() {
         const s = state[deck];
         if (get(grp(deck), "loop_enabled")) {
             s.loopLights();
+            s.padLights(MODE.HOT_CUE);
+        } else if (get("[mobimixxx]", `hot_cue_bank_on_${deck}`) > 0) {
             s.padLights(MODE.HOT_CUE);
         }
         if (s.ending || s.wasEnding) {

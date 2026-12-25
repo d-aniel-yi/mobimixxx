@@ -142,6 +142,26 @@ test("the tempo slider is faster at the bottom whatever Mixxx's slider direction
         assert.strictEqual(values.get("[Channel1],rate"), rate);
     });
 });
+test("a hot cue bank on the deck takes over the HOT CUE pads", () => {
+    engine.setValue("[mobimixxx]", "hot_cue_bank_1", 3);
+    engine.setValue("[mobimixxx]", "hot_cue_bank_on_1", 0);
+    // Its cues light green, the pads past them are dark
+    assert.strictEqual(lights.get((0x97 << 8) | 2), 21);
+    assert.strictEqual(lights.get((0x97 << 8) | 3), 0);
+    engine.setValue("[Channel1]", "hotcue_2_activate", 0);
+    press(0x97, 1);
+    assert.strictEqual(engine.getValue("[mobimixxx]", "hot_cue_bank_press_1"), 2, "pad B asked for");
+    assert.strictEqual(engine.getValue("[Channel1]", "hotcue_2_activate"), 0, "the deck's own cue left alone");
+    press(0x97, 1, 0);
+    // The pad whose track is on the deck blinks
+    engine.setValue("[mobimixxx]", "hot_cue_bank_on_1", 2);
+    const seen = new Set();
+    for (let i = 0; i < 4; i++) { runTimers(); seen.add(lights.get((0x97 << 8) | 1)); }
+    assert(seen.has(0) && seen.has(21), "blinks");
+    engine.setValue("[mobimixxx]", "hot_cue_bank_1", 0);
+    engine.setValue("[mobimixxx]", "hot_cue_bank_on_1", 0);
+    assert.strictEqual(lights.get((0x97 << 8) | 2), 0, "its own cues again: none set");
+});
 test("an X-PAD on the screen picks the beat length", () => {
     engine.setValue("[mobimixxx]", "touch_fx_beats", 2);
     assert(engine.getValue("[mobimixxx]", "beat_fx_beats") === 2, "1/4");

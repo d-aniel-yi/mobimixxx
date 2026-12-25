@@ -218,4 +218,38 @@ StickMenu readOneLibraryMenu(OneLibrary* pLibrary) {
     return menu;
 }
 
+QList<HotCueBank> readHotCueBanks(OneLibrary* pLibrary) {
+    constexpr int kMaxCues = 16;
+    QList<HotCueBank> banks;
+    if (!pLibrary || !pLibrary->isOpen()) {
+        return banks;
+    }
+    // A list with lists in it is a folder; only lists hold cues
+    const auto lists = pLibrary->select(QStringLiteral(
+            "SELECT b.hotCueBankList_id, b.name FROM hotCueBankList b "
+            "WHERE NOT EXISTS (SELECT 1 FROM hotCueBankList c "
+            "WHERE c.hotCueBankList_id_parent = b.hotCueBankList_id) "
+            "ORDER BY b.sequenceNo, b.hotCueBankList_id"));
+    for (const auto& list : lists) {
+        HotCueBank bank;
+        bank.id = list.value(0).toInt();
+        bank.name = list.value(1).toString();
+        const auto cues = pLibrary->select(QStringLiteral(
+                "SELECT c.content_id, c.inUsec, c.cueComment FROM hotCueBankList_cue b "
+                "JOIN cue c ON c.cue_id = b.cue_id "
+                "WHERE b.hotCueBankList_id = ? ORDER BY b.sequenceNo"),
+                {bank.id});
+        for (const auto& cue : cues) {
+            if (bank.cues.size() >= kMaxCues) {
+                break;
+            }
+            bank.cues.append({static_cast<quint32>(cue.value(0).toLongLong()),
+                    cue.value(1).toLongLong(),
+                    cue.value(2).toString()});
+        }
+        banks.append(bank);
+    }
+    return banks;
+}
+
 } // namespace mixxx::rekordbox

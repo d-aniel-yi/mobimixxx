@@ -49,6 +49,7 @@ constexpr int kColor = 0x8e;
 constexpr int kFolder = 0x90;
 constexpr int kFileName = 0x94;
 constexpr int kPlayCount = 0x97;
+constexpr int kHotCueBank = 0x98;
 constexpr int kKey = 0x8b;
 constexpr int kTime = 0x92;
 constexpr int kBitrate = 0x93;

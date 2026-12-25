@@ -50,5 +50,24 @@ QString setOneLibraryRating(QByteArray* pDatabase, quint32 contentId, int rating
 /// tables, with the kinds of its menuItem table
 StickMenu readOneLibraryMenu(OneLibrary* pLibrary);
 
+/// A hot cue of a track, in a hot cue bank list
+struct HotCueBankCue {
+    quint32 contentId{0}; // the track id, the same as in export.pdb
+    qint64 startMicros{0};
+    QString comment;
+};
+
+/// A hot cue bank list made in rekordbox: up to 16 hot cues from any tracks,
+/// for a player's hot cue buttons. Only OneLibrary has them.
+struct HotCueBank {
+    int id{0};
+    QString name;
+    QList<HotCueBankCue> cues;
+};
+
+/// The hot cue bank lists of an open OneLibrary database, in rekordbox's
+/// order (folders left out), each with its cues in order
+QList<HotCueBank> readHotCueBanks(OneLibrary* pLibrary);
+
 
 } // namespace mixxx::rekordbox

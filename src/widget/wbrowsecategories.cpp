@@ -39,6 +39,7 @@ const char* const kNames[] = {
         "FILE NAME",
         "COMMENTS",
         "PLAY COUNT",
+        "HOT CUE BANK",
 };
 constexpr int kMatching = 1;
 constexpr int kHistory = 7;
@@ -58,6 +59,7 @@ constexpr int kBitrate = 20;
 constexpr int kFileName = 21;
 constexpr int kComments = 22;
 constexpr int kPlayCount = 23;
+constexpr int kHotCueBank = 24;
 constexpr int kCategories = static_cast<int>(std::size(kNames));
 // All of them, from the top, until the menu of a stick says otherwise
 constexpr int kAllOrder[] = {
@@ -233,6 +235,14 @@ void drawIcon(QPainter* pPainter, int category) {
         play.lineTo(7, 20);
         play.closeSubpath();
         pPainter->drawPath(play);
+        break;
+    }
+    case kHotCueBank: { // eight pads
+        for (int row = 0; row < 2; ++row) {
+            for (int column = 0; column < 4; ++column) {
+                pPainter->drawRoundedRect(QRectF(1.5 + column * 5.5, 6 + row * 7, 4.5, 5), 1, 1);
+            }
+        }
         break;
     }
     case kTagList: { // a label

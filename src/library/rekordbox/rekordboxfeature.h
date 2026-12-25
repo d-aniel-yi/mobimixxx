@@ -39,6 +39,8 @@
 #include <atomic>
 #include <fstream>
 
+#include "library/rekordbox/onelibrary.h"
+
 #include "control/controlobject.h"
 #include "control/controlpushbutton.h"
 #include "library/baseexternallibraryfeature.h"
@@ -172,6 +174,8 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
         FileName,
         Comments,
         PlayCount,
+        // Only on sticks with OneLibrary
+        HotCueBank,
     };
     /// The categories offered, as rekordbox set them up for the stick or all
     QList<int> menuCategories() const;
@@ -326,6 +330,33 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     QObject* m_pTouchFilter{nullptr};
     mixxx::rekordbox::StickMenu m_stickMenu;
     QFutureWatcher<std::pair<QString, mixxx::rekordbox::StickMenu>> m_menuWatcher;
+
+    // HOT CUE BANK: rekordbox's hot cue bank lists. A track loaded from one
+    // puts the list on its deck, whose HOT CUE pads then load each cue's
+    // track and jump to the cue, until a track comes from elsewhere.
+    QList<mixxx::rekordbox::HotCueBank> m_hotCueBanks;
+    QFutureWatcher<std::pair<QString, QList<mixxx::rekordbox::HotCueBank>>> m_bankWatcher;
+    /// The bank shown in the browse list, or -1
+    int m_shownBank{-1};
+    /// The bank of each deck, by group, as an index into m_hotCueBanks
+    QHash<QString, int> m_deckBanks;
+    /// A bank pad's jump, waiting for its track to load, by deck
+    struct BankJump {
+        QString location;
+        qint64 micros{0};
+        bool play{false};
+        int settled{0};
+    };
+    QHash<QString, BankJump> m_bankJumps;
+    QTimer m_bankJumpTimer;
+    int m_bankJumpTries{0};
+    std::vector<std::unique_ptr<ControlObject>> m_bankControls;
+    /// The tracks of bank `index`, as locations on the open stick, one per cue
+    /// (empty where a track is missing)
+    QStringList bankLocations(int index) const;
+    void setDeckBank(const QString& group, int index);
+    void pressBankPad(int deck, int number);
+    void jumpToBankCues();
     // Showing the list of categories that BACK goes to
     bool m_atRoot{false};
     QPointer<QWidget> m_pSkinRoot;

@@ -169,3 +169,6 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #TouchKey, #TouchKeyWide { font-size: 22px; font-weight: bold; color: #f0f0f0; background-color: #2a2a2a; border: none; border-radius: 5px; }
 #TouchKeyWide { font-size: 16px; }
 #TouchKey:pressed, #TouchKeyWide:pressed { background-color: #2f7de6; }
+
+/* HOT CUE BANK on the deck's pads */
+#StatusBank { font-size: 11px; font-weight: bold; color: #000000; background-color: #3cc85a; padding: 1px 5px; margin-left: 4px; }

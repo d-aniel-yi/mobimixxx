@@ -124,6 +124,11 @@ constexpr int kHistoryId = 1000002;
 // The list of each deck for CONTINUE, from this id on
 constexpr int kContinueId = 1000010;
 constexpr int kCategoryId = 1000003;
+// For finding the track of a hot cue bank pad
+constexpr int kBankTrackId = 1000030;
+constexpr int kBankDecks = 4;
+// Ticks of the bank timer after a track loads before its jump
+constexpr int kBankSettleTicks = 3;
 const QString kArtworkPathColumn = QStringLiteral("artwork_path");
 const QString kPreviewGroup = QStringLiteral("[PreviewDeck1]");
 const QString kTagListName = QStringLiteral("mobimixxx tag list");
@@ -2575,6 +2580,34 @@ void RekordboxFeature::setUpBrowsing() {
                 m_pRekordboxPlaylistModel->setStickSubColumn(menu.subColumn);
                 applyMenu();
             });
+    connect(&m_bankWatcher,
+            &QFutureWatcher<std::pair<QString, QList<mixxx::rekordbox::HotCueBank>>>::finished,
+            this,
+            [this] {
+                const auto [stick, banks] = m_bankWatcher.result();
+                if (stick != m_stickPath) {
+                    return;
+                }
+                m_hotCueBanks = banks;
+                applyMenu();
+            });
+    // For the mapping: per deck, how many cues its bank has (0: none), the
+    // pad pressed, and which pad's track is on the deck
+    for (int deck = 1; deck <= kBankDecks; ++deck) {
+        for (const char* name : {"hot_cue_bank_%1", "hot_cue_bank_press_%1", "hot_cue_bank_on_%1"}) {
+            m_bankControls.push_back(std::make_unique<ControlObject>(
+                    ConfigKey(QStringLiteral("[mobimixxx]"), QString::fromLatin1(name).arg(deck))));
+        }
+        ControlObject* pPress = m_bankControls[m_bankControls.size() - 2].get();
+        connect(pPress, &ControlObject::valueChanged, this, [this, deck, pPress](double value) {
+            if (value > 0) {
+                pressBankPad(deck, static_cast<int>(value));
+                pPress->set(0);
+            }
+        });
+    }
+    m_bankJumpTimer.setInterval(20);
+    connect(&m_bankJumpTimer, &QTimer::timeout, this, &RekordboxFeature::jumpToBankCues);
     for (auto* pButton : {&m_filterKey, &m_filterBpm}) {
         pButton->setButtonMode(mixxx::control::ButtonMode::Toggle);
         connect(pButton, &ControlObject::valueChanged, this, &RekordboxFeature::updateFilter);
@@ -2647,6 +2680,18 @@ void RekordboxFeature::setUpBrowsing() {
                     const TrackPointer& pOldTrack) {
                 if (pOldTrack && group.startsWith(QStringLiteral("[Channel"))) {
                     saveCues(pOldTrack);
+                }
+                if (group.startsWith(QStringLiteral("[Channel")) && !m_bankJumps.contains(group)) {
+                    // A track from the bank shown puts the bank on the deck;
+                    // one from anywhere else takes it off
+                    const QString loaded = pNewTrack ? pNewTrack->getLocation() : QString();
+                    const int deckBank = m_deckBanks.value(group, -1);
+                    if (category() == Category::HotCueBank && m_shownBank >= 0 &&
+                            !loaded.isEmpty() && bankLocations(m_shownBank).contains(loaded)) {
+                        setDeckBank(group, m_shownBank);
+                    } else if (deckBank >= 0) {
+                        setDeckBank(group, -1);
+                    }
                 }
                 if (group.startsWith(QStringLiteral("[Channel"))) {
                     // The list shown when a track is loaded is the one
@@ -2757,7 +2802,8 @@ bool RekordboxFeature::hasList(Category category) {
             category == Category::Genre || category == Category::Year ||
             category == Category::Bpm || category == Category::Rating ||
             (category >= Category::Folder && category <= Category::PlayCount &&
-                    category != Category::FileName);
+                    category != Category::FileName) ||
+            category == Category::HotCueBank;
 }
 
 WBrowseList* RekordboxFeature::browseList() {
@@ -3494,6 +3540,16 @@ void RekordboxFeature::fillList() {
     if (!pList || category() == Category::Playlist || !hasList(category())) {
         return;
     }
+    if (category() == Category::HotCueBank) {
+        const QSignalBlocker blocker(pList);
+        pList->clear();
+        for (int index = 0; index < m_hotCueBanks.size(); ++index) {
+            auto* pItem = new QListWidgetItem(m_hotCueBanks.at(index).name, pList);
+            pItem->setData(Qt::UserRole, index);
+        }
+        pList->setCurrentRow(0);
+        return;
+    }
     QString sql;
     switch (category()) {
     case Category::Artist:
@@ -3658,7 +3714,14 @@ void RekordboxFeature::showListEntry() {
     const QString byTitle = QStringLiteral("title COLLATE NOCASE");
     const QListWidgetItem* pItem = browseList() ? browseList()->currentItem() : nullptr;
     const QVariant value = pItem ? pItem->data(Qt::UserRole) : QVariant();
-    if (!pItem) {
+    m_shownBank = -1;
+    if (category() == Category::HotCueBank) {
+        // One row per cue, in the bank's order
+        m_shownBank = pItem ? value.toInt() : -1;
+        QStringList locations = bankLocations(m_shownBank);
+        locations.removeAll(QString());
+        storeSessionList(kCategoryId, kCategoryName, locations);
+    } else if (!pItem) {
         storeCategoryTracks(QStringLiteral("0"), QVariant(), byTitle);
     } else if (category() == Category::Artist) {
         storeCategoryTracks(QStringLiteral("artist IS :value"), value, byTitle);
@@ -4154,7 +4217,12 @@ void RekordboxFeature::onRekordboxDevicesFound() {
 QList<int> RekordboxFeature::menuCategories() const {
     namespace menu = mixxx::rekordbox::menu;
     if (!m_pBrowseCategories || m_pBrowseCategories->get() <= 0 || !m_stickMenu.isValid()) {
-        return WBrowseCategories::allCategories();
+        QList<int> all = WBrowseCategories::allCategories();
+        // Offered when the stick has hot cue bank lists
+        if (!m_hotCueBanks.isEmpty()) {
+            all.append(static_cast<int>(Category::HotCueBank));
+        }
+        return all;
     }
     static const QHash<int, Category> kCategories = {
             {menu::kGenre, Category::Genre},
@@ -4180,6 +4248,7 @@ QList<int> RekordboxFeature::menuCategories() const {
             {menu::kFileName, Category::FileName},
             {menu::kComments, Category::Comments},
             {menu::kPlayCount, Category::PlayCount},
+            {menu::kHotCueBank, Category::HotCueBank},
     };
     QList<int> categories;
     for (const int kind : m_stickMenu.categories) {
@@ -4216,6 +4285,129 @@ void RekordboxFeature::loadStickMenu() {
         }
         return std::make_pair(stick, menu);
     }));
+    m_hotCueBanks.clear();
+    for (int deck = 1; deck <= kBankDecks; ++deck) {
+        setDeckBank(QStringLiteral("[Channel%1]").arg(deck), -1);
+    }
+    m_bankWatcher.setFuture(QtConcurrent::run([stick] {
+        QList<mixxx::rekordbox::HotCueBank> banks;
+        const QString file = mixxx::rekordbox::OneLibrary::pathOf(stick);
+        if (!file.isEmpty()) {
+            mixxx::rekordbox::OneLibrary library(file);
+            banks = mixxx::rekordbox::readHotCueBanks(&library);
+        }
+        return std::make_pair(stick, banks);
+    }));
+}
+
+QStringList RekordboxFeature::bankLocations(int index) const {
+    QStringList locations;
+    if (index < 0 || index >= m_hotCueBanks.size()) {
+        return locations;
+    }
+    QSqlQuery query(m_pTrackCollection->database());
+    query.prepare(QStringLiteral("SELECT location FROM %1 WHERE rb_id=:id AND "
+                                 "substr(location, 1, length(:stick))=:stick LIMIT 1")
+                    .arg(kRekordboxLibraryTable));
+    for (const auto& cue : m_hotCueBanks.at(index).cues) {
+        query.bindValue(QStringLiteral(":id"), cue.contentId);
+        query.bindValue(QStringLiteral(":stick"), m_stickPath);
+        locations.append(query.exec() && query.next() ? query.value(0).toString() : QString());
+    }
+    return locations;
+}
+
+void RekordboxFeature::setDeckBank(const QString& group, int index) {
+    const int deck = group.mid(8, 1).toInt();
+    if (deck < 1 || deck > kBankDecks || m_bankControls.size() < static_cast<size_t>(deck) * 3) {
+        return;
+    }
+    const bool valid = index >= 0 && index < m_hotCueBanks.size();
+    if (valid) {
+        m_deckBanks.insert(group, index);
+    } else {
+        m_deckBanks.remove(group);
+    }
+    auto* pCount = m_bankControls[(deck - 1) * 3].get();
+    auto* pOn = m_bankControls[(deck - 1) * 3 + 2].get();
+    pCount->set(valid ? static_cast<double>(m_hotCueBanks.at(index).cues.size()) : 0);
+    // The pad whose track is on the deck
+    int on = 0;
+    const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
+    if (valid && pTrack) {
+        on = static_cast<int>(bankLocations(index).indexOf(pTrack->getLocation())) + 1;
+    }
+    pOn->set(on);
+}
+
+void RekordboxFeature::pressBankPad(int deck, int number) {
+    const QString group = QStringLiteral("[Channel%1]").arg(deck);
+    const int index = m_deckBanks.value(group, -1);
+    if (index < 0 || index >= m_hotCueBanks.size() || number < 1 ||
+            number > m_hotCueBanks.at(index).cues.size()) {
+        return;
+    }
+    const QString location = bankLocations(index).value(number - 1);
+    if (location.isEmpty()) {
+        return;
+    }
+    const qint64 micros = m_hotCueBanks.at(index).cues.at(number - 1).startMicros;
+    const bool playing = ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0;
+    m_bankJumps.insert(group, {location, micros, playing, 0});
+    m_bankJumpTries = 0;
+    const TrackPointer pLoaded = PlayerInfo::instance().getTrackInfo(group);
+    if (pLoaded && pLoaded->getLocation() == location) {
+        // The same track: at once
+        m_bankJumps[group].settled = kBankSettleTicks;
+        jumpToBankCues();
+        return;
+    }
+    // The track, found as the browse lists find theirs, so its cues come too
+    storeSessionList(kBankTrackId, QStringLiteral("HOT CUE BANK"), {location});
+    m_pContinueModel->setPlaylistById(kBankTrackId);
+    m_pContinueModel->select();
+    const TrackPointer pTrack = m_pContinueModel->rowCount() > 0
+            ? m_pContinueModel->getTrack(m_pContinueModel->index(0, 0))
+            : TrackPointer();
+    if (!pTrack) {
+        m_bankJumps.remove(group);
+        return;
+    }
+    // Loaded stopped, moved to the cue, then started if the deck was playing
+#ifdef __STEM__
+    emit loadTrackToPlayer(pTrack, group, mixxx::StemChannelSelection(), false);
+#else
+    emit loadTrackToPlayer(pTrack, group, false);
+#endif
+    m_bankJumpTimer.start();
+}
+
+void RekordboxFeature::jumpToBankCues() {
+    constexpr int kMaxTries = 250;
+    for (auto it = m_bankJumps.begin(); it != m_bankJumps.end();) {
+        const QString& group = it.key();
+        BankJump& jump = it.value();
+        const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
+        const double duration = ControlObject::get(ConfigKey(group, QStringLiteral("duration")));
+        const bool loaded = ControlObject::get(ConfigKey(group, QStringLiteral("track_loaded"))) > 0;
+        // Its own track, loaded, and past the deck's move to its cue on loading
+        if (!pTrack || pTrack->getLocation() != jump.location || !loaded || duration <= 0 ||
+                ++jump.settled < kBankSettleTicks) {
+            ++it;
+            continue;
+        }
+        ControlObject::set(ConfigKey(group, QStringLiteral("playposition")),
+                std::clamp(static_cast<double>(jump.micros) / 1e6 / duration, 0.0, 1.0));
+        if (jump.play) {
+            ControlObject::set(ConfigKey(group, QStringLiteral("play")), 1);
+        }
+        setDeckBank(group, m_deckBanks.value(group, -1));
+        it = m_bankJumps.erase(it);
+    }
+    if (m_bankJumps.isEmpty() || ++m_bankJumpTries > kMaxTries) {
+        m_bankJumps.clear();
+        m_bankJumpTimer.stop();
+    }
 }
 
 void RekordboxFeature::applyMenu() {
