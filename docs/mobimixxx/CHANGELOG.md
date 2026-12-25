@@ -1,5 +1,11 @@
 # mobimixxx changes
 
+## v0.16.1
+
+- XDJ-RX3 screen: a BEAT FX SELECT strip, every Beat FX at a touch.
+- CDJ-2000NXS2 / XDJ-1000MK2 screen: the waveform is a short strip, as on
+  the player, and the whole track takes the rest.
+
 ## v0.16.0
 
 - SCREEN on UTILITY > BROWSE AND SCREEN: the screen of the player you'll

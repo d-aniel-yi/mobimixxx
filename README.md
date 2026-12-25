@@ -182,7 +182,7 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   | --- | --- | --- |
   | XDJ-AZ (CDJ-3000 / DJM) | the main skin, 2, 2/4 or 4 decks | PLAYER |
   | CDJ-2000NXS2 / XDJ-1000MK2 | two player screens side by side, Beat FX between | CLASSIC |
-  | XDJ-RX3 | both waveforms stacked, deck rails, Beat FX with X-PAD beat lengths you can touch | PLAYER |
+  | XDJ-RX3 | both waveforms stacked, deck rails, BEAT FX SELECT and X-PAD beat lengths you can touch | PLAYER |
   | XDJ-RX2 / XDJ-RR | the decks' details at the top, both waveforms stacked, both whole tracks below | CLASSIC |
   | CDJ-2000 / XDJ-700 | the older look: blue waveform, white whole track, two screens | CLASSIC |
   | CDJ-3000 | two CDJ-3000 screens: artwork, phrases, hot cues | PLAYER |

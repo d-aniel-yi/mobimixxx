@@ -70,9 +70,8 @@ Ideas for once the players are matched.
    copy of its track on this computer, so a pulled stick is not heard, and
    writing to a stick only ever replaces whole files (see StickWriter).
 3. **A screen for each player, for gig practice.** Done in 0.16.0 (see
-   README, SCREEN). Still open: the NXS2's taller-than-life waveform, a
-   BEAT FX SELECT strip on the XDJ-RX3, and the menus that differ on each
-   player beyond what BROWSE covers.
+   README, SCREEN). Still open: the menus that differ on each player beyond
+   what BROWSE covers.
 
 ## Publishing a version
 
