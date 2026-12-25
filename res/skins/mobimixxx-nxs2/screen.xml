@@ -43,7 +43,8 @@
       <Visual>
         <TooltipId>waveform_display</TooltipId>
         <ObjectName>NxsWaveform</ObjectName>
-        <SizePolicy>me,me</SizePolicy>
+        <SizePolicy>me,f</SizePolicy>
+        <Size>0me,230f</Size>
         <Channel><Variable name="n"/></Channel>
         <BgColor>#000000</BgColor>
         <SignalColor>#2f7dff</SignalColor>
@@ -64,7 +65,8 @@
       <DeckInfo><ObjectName>NxsInfo</ObjectName><Size>0me,92f</Size><Group>[Channel<Variable name="n"/>]</Group></DeckInfo>
       <Overview>
         <ObjectName>NxsOverview</ObjectName>
-        <Size>0me,140f</Size>
+        <MinimumSize>0,140</MinimumSize>
+        <SizePolicy>me,me</SizePolicy>
         <Group>[Channel<Variable name="n"/>]</Group>
         <Channel><Variable name="n"/></Channel>
         <BgColor>#000000</BgColor><AxesColor>#00000000</AxesColor>
