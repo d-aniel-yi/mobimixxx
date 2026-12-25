@@ -39,6 +39,7 @@
 #include <atomic>
 #include <fstream>
 
+#include "library/rekordbox/mixrecorder.h"
 #include "library/rekordbox/onelibrary.h"
 
 #include "control/controlobject.h"
@@ -307,6 +308,9 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     QString m_stickPlaylist;
     QStringList m_tagList;
     QStringList m_history;
+    // The set: each track of HISTORY with when it started, for tracklists
+    QList<SetlistEntry> m_setlist;
+    MixRecorder* m_pMixRecorder{nullptr};
     // CONTINUE: the list each deck's track was loaded from, and which decks
     // were playing at the last look
     QHash<QString, QStringList> m_deckLists;

@@ -502,6 +502,8 @@ void CoreServices::createStandaloneControls() {
     add("fader_curve", 1, true);
     add("waveform_divisions", 1, true); // 0 time scale, 1 phrases
     add("hotcue_color", 1, true); // pads in the cues' own colours
+    add("rec_to", 0, true);       // REC: 0 this computer, 1 also the USB stick
+    add("rec_format", 0, true);   // REC: 0 WAV, 1 FLAC, 2 MP3 (320 kbps)
     add("hotcue_auto_load", 1, true);
     add("eq_mode", 1, false); // 0 EQ, 1 ISO; set from the decks' EQs at start
     add("talkover", 2, true); // OFF, -24, -18, -12, -6 dB, as on a DJM

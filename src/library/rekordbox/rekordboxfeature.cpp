@@ -2176,6 +2176,12 @@ RekordboxFeature::RekordboxFeature(
           m_historyCount(ConfigKey(QStringLiteral("[mobimixxx]"), QStringLiteral("history_count"))),
           m_masterKey(mixxx::track::io::key::INVALID),
           m_masterBpm(0) {
+    m_pMixRecorder = new MixRecorder(
+            pConfig,
+            m_pStickWriter,
+            [this] { return m_stickPath; },
+            [this] { return m_setlist; },
+            this);
     m_jogMode.set(1);
     connect(&m_loadMySettings,
             &ControlObject::valueChanged,
@@ -2737,8 +2743,12 @@ void RekordboxFeature::setUpBrowsing() {
             [this](const TrackPointer& pTrack) {
                 // Checking a track for a moment does not count as playing it
                 constexpr int kPlayedMillis = 30000;
-                QTimer::singleShot(kPlayedMillis, this, [this, pTrack] {
+                const QDateTime started = QDateTime::currentDateTime();
+                QTimer::singleShot(kPlayedMillis, this, [this, pTrack, started] {
                     if (PlayerInfo::instance().getCurrentPlayingTrack() == pTrack) {
+                        if (!m_history.contains(pTrack->getLocation())) {
+                            m_setlist.append({started, pTrack->getArtist(), pTrack->getTitle()});
+                        }
                         addToHistory(pTrack);
                     }
                 });
