@@ -2820,6 +2820,16 @@ WBrowseList* RekordboxFeature::browseList() {
                     openRootEntry();
                     return;
                 }
+                if (category() == Category::Folder && m_pBrowseList->currentItem()) {
+                    const QString folder =
+                            m_pBrowseList->currentItem()->data(Qt::UserRole).toString();
+                    if (!foldersIn(folder).isEmpty()) {
+                        m_folder = folder;
+                        fillList();
+                        showListEntry();
+                        return;
+                    }
+                }
                 ControlObject::set(ConfigKey(QStringLiteral("[Library]"),
                                            QStringLiteral("focused_widget")),
                         static_cast<double>(FocusWidget::TracksTable));
@@ -2861,6 +2871,23 @@ void RekordboxFeature::openCategory() {
 }
 
 void RekordboxFeature::goBack() {
+    // In a folder: up one, with the folder come from chosen
+    if (category() == Category::Folder && !m_atRoot && isListFocused() &&
+            m_folder.size() > topFolder().size()) {
+        const QString from = m_folder;
+        m_folder = QFileInfo(m_folder).path();
+        fillList();
+        if (WBrowseList* pList = browseList()) {
+            for (int row = 0; row < pList->count(); ++row) {
+                if (pList->item(row)->data(Qt::UserRole).toString() == from) {
+                    const QSignalBlocker blocker(pList);
+                    pList->setCurrentRow(row);
+                }
+            }
+        }
+        showListEntry();
+        return;
+    }
     if (isListMenu()) {
         // As on older players: from a list, or a category without one, BACK
         // goes to the list of categories
@@ -3540,6 +3567,24 @@ void RekordboxFeature::fillList() {
     if (!pList || category() == Category::Playlist || !hasList(category())) {
         return;
     }
+    if (category() == Category::Folder) {
+        // As a player: the folders in the one opened, from the top of the stick
+        if (m_folder.isEmpty() || !m_folder.startsWith(topFolder())) {
+            m_folder = topFolder();
+        }
+        const QSignalBlocker blocker(pList);
+        pList->clear();
+        const QStringList folders = foldersIn(m_folder);
+        for (const auto& folder : folders) {
+            const bool more = !foldersIn(folder).isEmpty();
+            auto* pItem = new QListWidgetItem(
+                    QFileInfo(folder).fileName() + (more ? QStringLiteral("  ›") : QString()),
+                    pList);
+            pItem->setData(Qt::UserRole, folder);
+        }
+        pList->setCurrentRow(0);
+        return;
+    }
     if (category() == Category::HotCueBank) {
         const QSignalBlocker blocker(pList);
         pList->clear();
@@ -3742,7 +3787,9 @@ void RekordboxFeature::showListEntry() {
                 value,
                 byTitle);
     } else if (category() == Category::Folder) {
-        storeCategoryTracks(QStringLiteral("folder IS :value"),
+        // The folder's tracks and those of the folders in it
+        storeCategoryTracks(QStringLiteral("rtrim(folder, '/') = :value OR "
+                                           "substr(folder, 1, length(:value) + 1) = :value || '/'"),
                 value,
                 QStringLiteral("filename COLLATE NOCASE"));
     } else if (category() == Category::DateAdded) {
@@ -4298,6 +4345,46 @@ void RekordboxFeature::loadStickMenu() {
         }
         return std::make_pair(stick, banks);
     }));
+}
+
+QString RekordboxFeature::topFolder() const {
+    return QDir::cleanPath(m_stickPath);
+}
+
+QStringList RekordboxFeature::stickFolders() const {
+    QStringList folders;
+    QSqlQuery query(m_pTrackCollection->database());
+    query.prepare(QStringLiteral("SELECT DISTINCT folder FROM %1 WHERE "
+                                 "substr(location, 1, length(:stick))=:stick")
+                    .arg(kRekordboxLibraryTable));
+    query.bindValue(QStringLiteral(":stick"), m_stickPath);
+    if (!query.exec()) {
+        return folders;
+    }
+    const QString top = topFolder();
+    while (query.next()) {
+        // The folder, and those above it up to the top of the stick
+        QString folder = QDir::cleanPath(query.value(0).toString());
+        while (folder.size() > top.size() && folder.startsWith(top) && !folders.contains(folder)) {
+            folders.append(folder);
+            folder = QFileInfo(folder).path();
+        }
+    }
+    return folders;
+}
+
+QStringList RekordboxFeature::foldersIn(const QString& folder) const {
+    QStringList inside;
+    const QStringList folders = stickFolders();
+    for (const auto& candidate : folders) {
+        if (QFileInfo(candidate).path() == folder) {
+            inside.append(candidate);
+        }
+    }
+    std::sort(inside.begin(), inside.end(), [](const QString& a, const QString& b) {
+        return QString::compare(a, b, Qt::CaseInsensitive) < 0;
+    });
+    return inside;
 }
 
 QStringList RekordboxFeature::bankLocations(int index) const {

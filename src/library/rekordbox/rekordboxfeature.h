@@ -331,6 +331,15 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     mixxx::rekordbox::StickMenu m_stickMenu;
     QFutureWatcher<std::pair<QString, mixxx::rekordbox::StickMenu>> m_menuWatcher;
 
+    // FOLDER, as a tree: the folder whose folders the list shows (the top of
+    // the stick when empty)
+    QString m_folder;
+    /// The folders of the stick's tracks, and every folder above them
+    QStringList stickFolders() const;
+    /// The folders just inside `folder`
+    QStringList foldersIn(const QString& folder) const;
+    QString topFolder() const;
+
     // HOT CUE BANK: rekordbox's hot cue bank lists. A track loaded from one
     // puts the list on its deck, whose HOT CUE pads then load each cue's
     // track and jump to the cue, until a track comes from elsewhere.
