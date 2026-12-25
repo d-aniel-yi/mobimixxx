@@ -18,6 +18,15 @@
 
         <WidgetGroup><Size>0me,0min</Size></WidgetGroup>
 
+        <!-- REC, and for how long -->
+        <WidgetGroup>
+          <Layout>horizontal</Layout><SizePolicy>min,f</SizePolicy>
+          <Connection><ConfigKey>[Recording],status</ConfigKey><BindProperty>visible</BindProperty></Connection>
+          <Children>
+            <Label><ObjectName>StatusRec</ObjectName><Text>&#9679; REC</Text></Label>
+            <RecordingDuration><ObjectName>RecTime</ObjectName><Size>64f,20f</Size><InactiveText></InactiveText><Alignment>left</Alignment></RecordingDuration>
+          </Children>
+        </WidgetGroup>
         <Label><ObjectName>StatusCaption</ObjectName><Text>COLOR FX</Text></Label>
         <EffectChainName><ObjectName>StatusValue</ObjectName><EffectUnitGroup>[QuickEffectRack1_[Channel1]]</EffectUnitGroup></EffectChainName>
         <Label><ObjectName>StatusCaption</ObjectName><Text>BEAT FX</Text></Label>

@@ -1522,6 +1522,7 @@ add_library(
   src/library/recording/recordingfeature.cpp
   src/library/rekordbox/rekordboxfeature.cpp
   src/library/rekordbox/stickwriter.cpp
+  src/library/rekordbox/mixrecorder.cpp
   src/library/rekordbox/rekordboxcues.cpp
   src/library/rekordbox/rekordboxexport.cpp
   src/library/rekordbox/onelibrary.cpp
