@@ -1,0 +1,22 @@
+<!-- The whole track of deck n, at the bottom of an XDJ-RX2 / XDJ-RR screen -->
+<Template>
+  <Overview>
+    <ObjectName>RxOverview</ObjectName>
+    <Size>0me,0me</Size>
+    <Group>[Channel<Variable name="n"/>]</Group>
+    <Channel><Variable name="n"/></Channel>
+    <BgColor>#000000</BgColor><AxesColor>#00000000</AxesColor>
+    <SignalColor>#2f7de6</SignalColor>
+    <SignalLowColor>#1d4fb0</SignalLowColor><SignalMidColor>#2f7de6</SignalMidColor><SignalHighColor>#9cc8ff</SignalHighColor>
+    <PlayPosColor>#ffffff</PlayPosColor><EndOfTrackColor>#ff2b2b</EndOfTrackColor><PlayedOverlayColor>#70000000</PlayedOverlayColor>
+    <LabelTextSize>10</LabelTextSize>
+    <ShowMinuteMarkers>true</ShowMinuteMarkers>
+        <DefaultMark><Align>top|right</Align><Color>#f44040</Color><TextColor>#ffffff</TextColor><Text> %1 </Text></DefaultMark>
+        <Mark><Control>cue_point</Control><Text>CUE</Text><Align>bottom|left</Align><Color>#ff6000</Color><TextColor>#ffffff</TextColor></Mark>
+        <MarkRange>
+          <StartControl>loop_start_position</StartControl><EndControl>loop_end_position</EndControl><EnabledControl>loop_enabled</EnabledControl>
+          <Color>#6ee128</Color><Opacity>0.6</Opacity><DisabledColor>#acacac</DisabledColor><DisabledOpacity>0.25</DisabledOpacity>
+        </MarkRange>
+    <Connection><ConfigKey>[Channel<Variable name="n"/>],playposition</ConfigKey></Connection>
+  </Overview>
+</Template>

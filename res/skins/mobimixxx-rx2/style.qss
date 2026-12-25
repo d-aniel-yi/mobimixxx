@@ -1,0 +1,32 @@
+/* mobimixxx, XDJ-RX2 / XDJ-RR screen. Read after the main skin's style.qss,
+   so only what differs is here. */
+
+#Mixxx { background-color: #000000; }
+#TopBar, #StatusBar, #BrowseBar { background-color: #101828; border-color: #24324a; }
+#TabButton[displayValue="1"] { border-bottom-color: #2a64c8; }
+
+/* The decks' details side by side at the top */
+#RxHeads { qproperty-layoutSpacing: 6; padding: 4px 4px 0 4px; }
+#RxHead { background-color: #000000; border: 1px solid #24324a; }
+#RxTitleBar { background-color: #2a64c8; qproperty-layoutSpacing: 0; }
+#RxDeck { background-color: #101828; margin: 4px; }
+#RxDeck[highlight="1"] { background-color: #e0402a; }
+#RxDeckWord { font-size: 9px; font-weight: bold; color: #c9d6ee; }
+#RxDeckNumber { font-size: 20px; font-weight: bold; color: #ffffff; }
+#RxNote { font-size: 20px; font-weight: bold; color: #ffffff; padding: 0 2px 0 8px; }
+#RxTitle { font-size: 20px; font-weight: bold; color: #ffffff; padding-right: 8px; }
+#RxKey { font-size: 20px; font-weight: bold; color: #ffffff; padding-right: 10px; }
+
+/* Both enlarged waveforms, then both whole tracks */
+#RxMiddle { qproperty-layoutSpacing: 6; padding: 4px; }
+#RxWaves { qproperty-layoutSpacing: 2; }
+#RxWave { border: 1px solid #24324a; }
+#RxOverviews { qproperty-layoutSpacing: 6; padding: 0 4px 4px 4px; }
+#RxOverview { border: 1px solid #24324a; }
+
+#FxPanel { background-color: #101828; border: 1px solid #24324a; }
+
+/* Browsing */
+WBrowseList::item:selected, WLibrarySidebar::item:selected { background-color: #2a64c8; }
+WTrackTableView { alternate-background-color: #101828; selection-background-color: #2a64c8; }
+WTrackTableViewHeader, WTrackTableViewHeader::section, QHeaderView::section { background-color: #18243a; border-right-color: #24324a; }

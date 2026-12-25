@@ -1,0 +1,29 @@
+<!-- The details of deck n at the top of an XDJ-RX2 / XDJ-RR screen: deck number,
+     title and key in a blue bar, then track number, time, tempo and BPM -->
+<Template>
+  <TrackWidgetGroup>
+    <ObjectName>RxHead</ObjectName>
+    <Group>[Channel<Variable name="n"/>]</Group>
+    <Layout>vertical</Layout>
+    <SizePolicy>me,f</SizePolicy>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>RxTitleBar</ObjectName><Layout>horizontal</Layout><Size>0me,40f</Size>
+        <Children>
+          <WidgetGroup>
+            <ObjectName>RxDeck</ObjectName><Layout>vertical</Layout><Size>56f,40f</Size>
+            <Connection><ConfigKey>[Channel<Variable name="n"/>],play</ConfigKey><BindProperty>highlight</BindProperty></Connection>
+            <Children>
+              <Label><ObjectName>RxDeckWord</ObjectName><Text>DECK</Text><Alignment>center</Alignment></Label>
+              <Label><ObjectName>RxDeckNumber</ObjectName><Text><Variable name="n"/></Text><Alignment>center</Alignment></Label>
+            </Children>
+          </WidgetGroup>
+          <Label><ObjectName>RxNote</ObjectName><Text>&#9834;</Text></Label>
+          <TrackProperty><ObjectName>RxTitle</ObjectName><Property>title</Property><Group>[Channel<Variable name="n"/>]</Group><Elide>scroll</Elide><SizePolicy>me,me</SizePolicy></TrackProperty>
+          <Key><ObjectName>RxKey</ObjectName><Size>90f,40f</Size><Alignment>right</Alignment><Connection><ConfigKey>[Channel<Variable name="n"/>],visual_key</ConfigKey></Connection></Key>
+        </Children>
+      </WidgetGroup>
+      <DeckInfo><ObjectName>RxInfo</ObjectName><Size>0me,84f</Size><Group>[Channel<Variable name="n"/>]</Group></DeckInfo>
+    </Children>
+  </TrackWidgetGroup>
+</Template>

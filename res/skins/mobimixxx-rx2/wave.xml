@@ -1,0 +1,29 @@
+<!-- The enlarged waveform of deck n, full width, as the XDJ-RX2 stacks both -->
+<Template>
+  <WidgetGroup>
+    <ObjectName>RxWave</ObjectName><Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+    <Children>
+      <Visual>
+        <TooltipId>waveform_display</TooltipId>
+        <ObjectName>RxWaveform</ObjectName>
+        <SizePolicy>me,me</SizePolicy>
+        <Channel><Variable name="n"/></Channel>
+        <BgColor>#000000</BgColor>
+        <SignalColor>#2f7dff</SignalColor>
+        <SignalLowColor>#0f3fd8</SignalLowColor><SignalMidColor>#2f7dff</SignalMidColor><SignalHighColor>#c9e0ff</SignalHighColor>
+        <SignalRGBLowColor>#0f3fd8</SignalRGBLowColor><SignalRGBMidColor>#2f7dff</SignalRGBMidColor><SignalRGBHighColor>#c9e0ff</SignalRGBHighColor>
+        <BeatColor>#60ffffff</BeatColor><AxesColor>#00000000</AxesColor>
+        <PlayPosColor>#ff2020</PlayPosColor><EndOfTrackColor>#ff2b2b</EndOfTrackColor>
+        <SlipBorderOutlineColor>#3cf06a</SlipBorderOutlineColor><SlipBorderTopOutlineSize>4</SlipBorderTopOutlineSize><SlipBorderBottomOutlineSize>4</SlipBorderBottomOutlineSize>
+        <DefaultMark><Align>top|right</Align><Color>#f44040</Color><TextColor>#ffffff</TextColor><Text> %1 </Text></DefaultMark>
+        <Mark><Control>cue_point</Control><Text>CUE</Text><Align>bottom|left</Align><Color>#ff6000</Color><TextColor>#ffffff</TextColor></Mark>
+        <MarkRange>
+          <StartControl>loop_start_position</StartControl><EndControl>loop_end_position</EndControl><EnabledControl>loop_enabled</EnabledControl>
+          <Color>#6ee128</Color><Opacity>0.45</Opacity><DisabledColor>#acacac</DisabledColor><DisabledOpacity>0.25</DisabledOpacity>
+        </MarkRange>
+        <Mark><Control>loop_start_position</Control><Color>#6ee128</Color></Mark>
+        <Mark><Control>loop_end_position</Control><Color>#6ee128</Color></Mark>
+      </Visual>
+    </Children>
+  </WidgetGroup>
+</Template>
