@@ -12,7 +12,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 
 | On the player | Here | |
 | --- | --- | --- |
-| Categories on the left | Close | As set up in rekordbox (Preferences > Device), read from export.pdb or OneLibrary, in its order, with CATEGORIES set to AS SET IN REKORDBOX; or the usual ones (ALL). Every category: Playlist, Matching, Search, Genre, Artist, Album, Track, Year, Key, BPM, Rating, History, Tag List, Folder (as a list of folders), Date Added, Label, Remixer, Original Artist, Color, Time, Bitrate, File Name, Comments, DJ Play Count, Hot Cue Bank (OneLibrary sticks; its pads load each cue's track, lit green rather than in each cue's colour). MENU LIST (BACK) gives the list older players show instead of buttons |
+| Categories on the left | Close | As set up in rekordbox (Preferences > Device), read from export.pdb or OneLibrary, in its order, with CATEGORIES set to AS SET IN REKORDBOX; or the usual ones (ALL). Every category: Playlist, Matching, Search, Genre, Artist, Album, Track, Year, Key, BPM, Rating, History, Tag List, Folder (a tree from the top of the stick: the knob goes into a folder, BACK goes up; only folders with rekordbox tracks), Date Added, Label, Remixer, Original Artist, Color, Time, Bitrate, File Name, Comments, DJ Play Count, Hot Cue Bank (OneLibrary sticks; its pads load each cue's track, lit green rather than in each cue's colour). MENU LIST (BACK) gives the list older players show instead of buttons |
 | List, then its tracks | Same | The list makes room once a track is chosen |
 | Preview waveform and artwork | Same | From the stick, in 3 band, colour or blue |
 | Show or hide PREVIEW | Same | |

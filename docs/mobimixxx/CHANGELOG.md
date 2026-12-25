@@ -1,5 +1,11 @@
 # mobimixxx changes
 
+## v0.17.1
+
+- FOLDER is a tree, as on a player: the top of the stick first, the browse
+  knob goes into a folder, BACK goes up one. A folder shows its tracks and
+  those of the folders in it.
+
 ## v0.17.0
 
 - HOT CUE BANK: rekordbox's hot cue bank lists, read from a stick's

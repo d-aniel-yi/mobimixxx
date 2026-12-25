@@ -149,8 +149,8 @@ So 52 of the 54 rows that apply are there, and 50 work exactly as on the
 players. Writing back to the stick works for export.pdb and OneLibrary
 sticks (see [Known limits](#known-limits) for what is not written yet).
 
-The **Close** rows: browse categories, where FOLDER is a list of folders
-rather than a tree; ZOOM is on screen and GRID on the FLX10. **Missing**: jog display
+The **Close** rows: browse categories, where FOLDER shows only the folders
+that hold tracks from rekordbox; ZOOM is on screen and GRID on the FLX10. **Missing**: jog display
 brightness from the app, and booth/mic output settings.
 
 ## What mobimixxx adds to Mixxx
