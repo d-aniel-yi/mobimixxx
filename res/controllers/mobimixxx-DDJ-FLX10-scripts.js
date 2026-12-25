@@ -940,11 +940,14 @@ const setUpPads = function(deck) {
     // Hot cue lights: the cue's colour, blinking while a saved loop runs
     const hotcueLight = number => {
         const page = number > 8 ? 1 : 0;
-        // A hot cue bank: green cues, the one whose track is on the deck blinking
+        // A hot cue bank: each cue in its colour (green with HOT CUE COLOR off
+        // or none set), the one whose track is on the deck blinking
         const bankCues = get("[mobimixxx]", `hot_cue_bank_${deck}`);
         if (bankCues > 0) {
             const on = get("[mobimixxx]", `hot_cue_bank_on_${deck}`) === number;
-            const value = number > bankCues || (on && !MobiFLX10.blinkOn) ? 0 : COLORS.green;
+            const rgb = get("[mobimixxx]", `hot_cue_bank_color_${deck}_${number}`);
+            const color = get("[mobimixxx]", "hotcue_color") > 0 && rgb >= 0 ? padColor(rgb) : COLORS.green;
+            const value = number > bankCues || (on && !MobiFLX10.blinkOn) ? 0 : color;
             setLight(MODE.HOT_CUE, page, (number - 1) % 8, value);
             return;
         }
@@ -970,6 +973,9 @@ const setUpPads = function(deck) {
     watch("[mobimixxx]", "hotcue_color", () => s.padLights(MODE.HOT_CUE));
     watch("[mobimixxx]", `hot_cue_bank_${deck}`, () => s.padLights(MODE.HOT_CUE));
     watch("[mobimixxx]", `hot_cue_bank_on_${deck}`, () => s.padLights(MODE.HOT_CUE));
+    for (let number = 1; number <= HOTCUES; number++) {
+        watch("[mobimixxx]", `hot_cue_bank_color_${deck}_${number}`, () => s.padLights(MODE.HOT_CUE));
+    }
 
     s.padLights = only => {
         const ready = loaded(deck);

@@ -360,6 +360,7 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     QTimer m_bankJumpTimer;
     int m_bankJumpTries{0};
     std::vector<std::unique_ptr<ControlObject>> m_bankControls;
+    std::vector<std::unique_ptr<ControlObject>> m_bankColors;
     /// The tracks of bank `index`, as locations on the open stick, one per cue
     /// (empty where a track is missing)
     QStringList bankLocations(int index) const;

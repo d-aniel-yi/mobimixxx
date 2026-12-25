@@ -218,6 +218,22 @@ StickMenu readOneLibraryMenu(OneLibrary* pLibrary) {
     return menu;
 }
 
+int rekordboxHotCueColor(int code) {
+    // rekordbox's hot cue colours, as listed in Beat Link's CueList
+    // (Deep Symmetry, EPL 2.0)
+    static constexpr int kColors[] = {
+    0x305AFF, 0x5073FF, 0x508CFF, 0x50A0FF, 0x50B4FF, 0x50B0F2, 0x50AEE8, 0x45ACDB,
+    0x00E0FF, 0x19DAF0, 0x32D2E6, 0x21B4B9, 0x20AAA0, 0x1FA392, 0x19A08C, 0x14A584,
+    0x14AA7D, 0x10B176, 0x30D26E, 0x37DE5A, 0x3CEB50, 0x28E214, 0x7DC13D, 0x8CC832,
+    0x9BD723, 0xA5E116, 0xA5DC0A, 0xAAD208, 0xB4C805, 0xB4BE04, 0xBAB404, 0xC3AF04,
+    0xE1AA00, 0xFFA000, 0xFF9600, 0xFF8C00, 0xFF7500, 0xE0641B, 0xE0461E, 0xE0301E,
+    0xE02823, 0xE62828, 0xFF376F, 0xFF2D6F, 0xFF127B, 0xF51E8C, 0xEB2DA0, 0xE637B4,
+    0xDE44CF, 0xDE448D, 0xE630B4, 0xE619DC, 0xE600FF, 0xDC00FF, 0xCC00FF, 0xB432FF,
+    0xB93CFF, 0xC542FF, 0xAA5AFF, 0xAA72FF, 0x8272FF, 0x6473FF,
+    };
+    return code >= 1 && code <= static_cast<int>(std::size(kColors)) ? kColors[code - 1] : -1;
+}
+
 QList<HotCueBank> readHotCueBanks(OneLibrary* pLibrary) {
     constexpr int kMaxCues = 16;
     QList<HotCueBank> banks;
@@ -235,7 +251,8 @@ QList<HotCueBank> readHotCueBanks(OneLibrary* pLibrary) {
         bank.id = list.value(0).toInt();
         bank.name = list.value(1).toString();
         const auto cues = pLibrary->select(QStringLiteral(
-                "SELECT c.content_id, c.inUsec, c.cueComment FROM hotCueBankList_cue b "
+                "SELECT c.content_id, c.inUsec, c.cueComment, c.colorTableIndex "
+                "FROM hotCueBankList_cue b "
                 "JOIN cue c ON c.cue_id = b.cue_id "
                 "WHERE b.hotCueBankList_id = ? ORDER BY b.sequenceNo"),
                 {bank.id});
@@ -245,7 +262,8 @@ QList<HotCueBank> readHotCueBanks(OneLibrary* pLibrary) {
             }
             bank.cues.append({static_cast<quint32>(cue.value(0).toLongLong()),
                     cue.value(1).toLongLong(),
-                    cue.value(2).toString()});
+                    cue.value(2).toString(),
+                    cue.value(3).toInt()});
         }
         banks.append(bank);
     }

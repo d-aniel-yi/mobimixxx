@@ -2599,6 +2599,13 @@ void RekordboxFeature::setUpBrowsing() {
                     ConfigKey(QStringLiteral("[mobimixxx]"), QString::fromLatin1(name).arg(deck))));
         }
         ControlObject* pPress = m_bankControls[m_bankControls.size() - 2].get();
+        // and each pad's colour (-1: none)
+        for (int pad = 1; pad <= 16; ++pad) {
+            m_bankColors.push_back(std::make_unique<ControlObject>(
+                    ConfigKey(QStringLiteral("[mobimixxx]"),
+                            QStringLiteral("hot_cue_bank_color_%1_%2").arg(deck).arg(pad))));
+            m_bankColors.back()->set(-1);
+        }
         connect(pPress, &ControlObject::valueChanged, this, [this, deck, pPress](double value) {
             if (value > 0) {
                 pressBankPad(deck, static_cast<int>(value));
@@ -4417,6 +4424,14 @@ void RekordboxFeature::setDeckBank(const QString& group, int index) {
     }
     auto* pCount = m_bankControls[(deck - 1) * 3].get();
     auto* pOn = m_bankControls[(deck - 1) * 3 + 2].get();
+    for (int pad = 1; pad <= 16 && m_bankColors.size() >= static_cast<size_t>(deck) * 16; ++pad) {
+        int color = -1;
+        if (valid && pad <= m_hotCueBanks.at(index).cues.size()) {
+            color = mixxx::rekordbox::rekordboxHotCueColor(
+                    m_hotCueBanks.at(index).cues.at(pad - 1).colorCode);
+        }
+        m_bankColors[(deck - 1) * 16 + pad - 1]->set(color);
+    }
     pCount->set(valid ? static_cast<double>(m_hotCueBanks.at(index).cues.size()) : 0);
     // The pad whose track is on the deck
     int on = 0;

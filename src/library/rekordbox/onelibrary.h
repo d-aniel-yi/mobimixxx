@@ -55,7 +55,11 @@ struct HotCueBankCue {
     quint32 contentId{0}; // the track id, the same as in export.pdb
     qint64 startMicros{0};
     QString comment;
+    int colorCode{0}; // rekordbox's hot cue colour, 0 for none
 };
+
+/// The colour of rekordbox hot cue colour `code` (1 to 62), or -1 for none
+int rekordboxHotCueColor(int code);
 
 /// A hot cue bank list made in rekordbox: up to 16 hot cues from any tracks,
 /// for a player's hot cue buttons. Only OneLibrary has them.

@@ -143,9 +143,20 @@ test("the tempo slider is faster at the bottom whatever Mixxx's slider direction
     });
 });
 test("a hot cue bank on the deck takes over the HOT CUE pads", () => {
+    const ownColors = engine.getValue("[mobimixxx]", "hotcue_color");
+    for (let pad = 1; pad <= 16; pad++) { engine.setValue("[mobimixxx]", `hot_cue_bank_color_1_${pad}`, -1); }
     engine.setValue("[mobimixxx]", "hot_cue_bank_1", 3);
     engine.setValue("[mobimixxx]", "hot_cue_bank_on_1", 0);
-    // Its cues light green, the pads past them are dark
+    // Its cues light green with HOT CUE COLOR off, the pads past them are dark
+    engine.setValue("[mobimixxx]", "hot_cue_bank_color_1_3", -1);
+    engine.setValue("[mobimixxx]", "hotcue_color", 0);
+    assert.strictEqual(lights.get((0x97 << 8) | 2), 21);
+    assert.strictEqual(lights.get((0x97 << 8) | 3), 0);
+    // With it on, in the cue's colour
+    engine.setValue("[mobimixxx]", "hotcue_color", 1);
+    engine.setValue("[mobimixxx]", "hot_cue_bank_color_1_3", 0xFF0000);
+    assert.strictEqual(lights.get((0x97 << 8) | 2), 41);
+    engine.setValue("[mobimixxx]", "hot_cue_bank_color_1_3", -1);
     assert.strictEqual(lights.get((0x97 << 8) | 2), 21);
     assert.strictEqual(lights.get((0x97 << 8) | 3), 0);
     engine.setValue("[Channel1]", "hotcue_2_activate", 0);
@@ -161,6 +172,7 @@ test("a hot cue bank on the deck takes over the HOT CUE pads", () => {
     engine.setValue("[mobimixxx]", "hot_cue_bank_1", 0);
     engine.setValue("[mobimixxx]", "hot_cue_bank_on_1", 0);
     assert.strictEqual(lights.get((0x97 << 8) | 2), 0, "its own cues again: none set");
+    engine.setValue("[mobimixxx]", "hotcue_color", ownColors);
 });
 test("an X-PAD on the screen picks the beat length", () => {
     engine.setValue("[mobimixxx]", "touch_fx_beats", 2);
