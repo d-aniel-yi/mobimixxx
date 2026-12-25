@@ -8,9 +8,10 @@
         <WidgetGroup>
           <ObjectName>UtilTabs</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
           <Children>
-            <PushButton><ObjectName>UtilTab</ObjectName><Size>260f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>PLAYER AND MIXER</Text></State><State><Number>1</Number><Text>PLAYER AND MIXER</Text></State><Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <PushButton><ObjectName>UtilTab</ObjectName><Size>260f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>BROWSE AND SCREEN</Text></State><State><Number>1</Number><Text>BROWSE AND SCREEN</Text></State><Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
-            <PushButton><ObjectName>UtilTab</ObjectName><Size>260f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>REC AND SET</Text></State><State><Number>1</Number><Text>REC AND SET</Text></State><Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilTab</ObjectName><Size>230f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>PLAYER AND MIXER</Text></State><State><Number>1</Number><Text>PLAYER AND MIXER</Text></State><Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilTab</ObjectName><Size>230f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>BROWSE AND SCREEN</Text></State><State><Number>1</Number><Text>BROWSE AND SCREEN</Text></State><Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilTab</ObjectName><Size>230f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>REC AND SET</Text></State><State><Number>1</Number><Text>REC AND SET</Text></State><Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilTab</ObjectName><Size>230f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>USB STICK</Text></State><State><Number>1</Number><Text>USB STICK</Text></State><Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <WidgetGroup><Size>0me,0min</Size></WidgetGroup>
           </Children>
         </WidgetGroup>
@@ -272,6 +273,25 @@
               <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>TIME</Text></State><State><Number>1</Number><Text>TIME</Text></State><Connection><ConfigKey>[mobimixxx],waveform_divisions</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             </Children>
           </WidgetGroup>
+          </Children>
+        </WidgetGroup>
+        <!-- USB STICK: checking a stick before a gig -->
+        <WidgetGroup>
+          <ObjectName>UtilPage</ObjectName><Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children>
+            <WidgetGroup>
+              <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children>
+                <PushButton>
+                  <ObjectName>UtilAction</ObjectName><Size>0me,56f</Size><NumberStates>1</NumberStates>
+                  <State><Number>0</Number><Text>CHECK USB STICK</Text></State>
+                  <Connection><ConfigKey>[mobimixxx],check_stick</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
+                </PushButton>
+              </Children>
+            </WidgetGroup>
+            <Label><ObjectName>UtilNote</ObjectName><Size>0me,80f</Size><Text>Before a gig: checks every track of the open stick for a missing or unreadable file, no analysis, beat grid or waveform from rekordbox, stem files that are broken or do not match their track, and enough free space to write back. Only reads the stick. The result is kept in Music\mobimixxx\Stick checks.</Text></Label>
+            <WidgetGroup><Size>0me,0me</Size></WidgetGroup>
           </Children>
         </WidgetGroup>
         <!-- REC AND SET: recording the mix, and tracklists -->

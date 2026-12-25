@@ -177,3 +177,13 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #StatusRec { font-size: 12px; font-weight: bold; color: #ff4040; padding-right: 4px; }
 #RecTime { font-size: 12px; font-weight: bold; color: #ff4040; margin-right: 14px; }
 #UtilNote { font-size: 13px; color: #9a9a9a; qproperty-wordWrap: true; padding: 0 8px; }
+
+/* CHECK USB STICK */
+#StickCheck { background-color: #0c0c0c; border-top: 2px solid #1e86ff; }
+#StickCheckTitle { font-size: 18px; font-weight: bold; color: #ffffff; }
+#StickCheckClose { font-size: 15px; font-weight: bold; border: none; border-radius: 4px; color: #c8c8c8; background-color: #242424; }
+#StickCheckGood { font-size: 22px; color: #3cc85a; }
+#StickCheckBad { font-size: 22px; color: #ff9d1f; }
+#StickCheckList { font-size: 16px; color: #e0e0e0; background-color: #0c0c0c; border: none; }
+#StickCheckList::item { padding: 4px 0; }
+#StickCheckSaved { font-size: 13px; color: #9a9a9a; }
