@@ -264,6 +264,21 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   `mobimixxx\Tracklists` on it, ready to paste under a mix upload or a
   post. A track counts once it has played for 30 seconds, as for HISTORY.
 
+### Checking a stick before a gig
+
+**CHECK USB STICK** (UTILITY > USB STICK) reads every track of the open
+stick and lists what to look at before you leave home:
+
+- files that are missing or cannot be read (they will not load);
+- tracks with no analysis, beat grid or waveform from rekordbox (no SYNC,
+  QUANTIZE or waveform on a player, though mobimixxx makes its own);
+- stem files that are not stems, or not the length of their track;
+- stem files for no track, and an unreadable `export.pdb` or OneLibrary;
+- too little free space to write back to the stick.
+
+It only reads the stick. The result is shown over the screen and kept in
+`Music\mobimixxx\Stick checks`.
+
 ### The DDJ-FLX10
 
 A new mapping (`res/controllers/mobimixxx-DDJ-FLX10.*`): four decks, every
@@ -400,6 +415,7 @@ Everything needed to pick this up and keep going.
 
 | Area | Files |
 | --- | --- |
+| CHECK USB STICK | `src/library/rekordbox/stickcheck.{h,cpp}` (the check), `src/widget/stickcheckpanel.{h,cpp}` (the result) |
 | REC and tracklists | `src/library/rekordbox/mixrecorder.{h,cpp}`; UTILITY > REC AND SET in `res/skins/mobimixxx/utility.xml` |
 | Skin | `res/skins/mobimixxx/` (`skin.xml`, `topbar.xml`, `library.xml`, `deck.xml`, `card.xml`, `lane.xml`, `utility.xml`, `style.qss`) |
 | Player screens | `res/skins/mobimixxx-nxs2/`, `-rx3/`, `-rx2/`, `-cdj2000/`, `-cdj3000/`; the switch in `src/mixxxmainwindow.cpp`; `base` styles in `src/skin/legacy/legacyskinparser.cpp` |
