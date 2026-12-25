@@ -1,5 +1,11 @@
 # mobimixxx changes
 
+## v0.21.0
+
+- TOUCH PADS (UTILITY > BROWSE AND SCREEN): CUE, PLAY, hot cues A to H in
+  their colours, LOOP 4, IN, OUT and EXIT / RELOOP under the decks, on every
+  screen, for playing without a controller.
+
 ## v0.20.0
 
 - GIG PROFILE on UTILITY: one touch sets SCREEN and browsing for the

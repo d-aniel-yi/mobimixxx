@@ -264,6 +264,14 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   `mobimixxx\Tracklists` on it, ready to paste under a mix upload or a
   post. A track counts once it has played for 30 seconds, as for HISTORY.
 
+### TOUCH PADS: playing without a controller
+
+UTILITY > BROWSE AND SCREEN > **TOUCH PADS** puts a strip under the decks,
+on every screen, for the deck on each side: **CUE, PLAY, hot cues A to H**
+(in their colours), **LOOP 4, IN, OUT and EXIT / RELOOP**. With the touch
+screen it is enough to practise on the Surface alone. Tempo, faders and
+EQ still need the FLX10.
+
 ### Practising for a gig: GIG PROFILE
 
 UTILITY > GIG PROFILE sets mobimixxx up for the players a gig has, in one
@@ -429,6 +437,7 @@ Everything needed to pick this up and keep going.
 
 | Area | Files |
 | --- | --- |
+| TOUCH PADS | `res/skins/mobimixxx/touchpads.xml`, added above the status bar in each screen's `skin.xml` |
 | GIG PROFILE | `src/mobimixxx/gigprofiles.{h,cpp}`; limits read in `RekordboxPlaylistModel::getStemTrack` and the mapping's `beyondHotcueLimit` |
 | CHECK USB STICK | `src/library/rekordbox/stickcheck.{h,cpp}` (the check), `src/widget/stickcheckpanel.{h,cpp}` (the result) |
 | REC and tracklists | `src/library/rekordbox/mixrecorder.{h,cpp}`; UTILITY > REC AND SET in `res/skins/mobimixxx/utility.xml` |

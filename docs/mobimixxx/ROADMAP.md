@@ -80,7 +80,7 @@ Ideas for once the players are matched.
 7. **Gig profiles.** Done in 0.20.0: GIG PROFILE, with MATCH THE PLAYERS
    (stems and hot cues) and MY GIG 1 and 2. Not limited: the FLX10's four
    decks, which would need deck 3 and 4 messages remapped on the hardware.
-8. **Touch hot cues and loops on every screen.** Planned.
+8. **Touch hot cues and loops on every screen.** Done in 0.21.0: TOUCH PADS.
 
 ## Publishing a version
 
