@@ -52,6 +52,7 @@ const char* const kKept[] = {
         "xfader_curve",
         "fader_curve",
         "talkover",
+        "touch_pads",
         "gig_match",
 };
 
