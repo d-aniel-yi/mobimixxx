@@ -1,0 +1,86 @@
+<!-- One CDJ-2000NXS2 / XDJ-1000MK2 screen for deck n, top to bottom as on the
+     player: the title bar with player number and key, the phase meter, the
+     enlarged waveform, track number, time, tempo and BPM, then the whole
+     track with its cues. Layout after ntamas94's "Pioneered by ntamas" NXS
+     screen (GPL-3.0); drawn with mobimixxx's own widgets. -->
+<Template>
+  <TrackWidgetGroup>
+    <ObjectName>NxsScreen</ObjectName>
+    <Group>[Channel<Variable name="n"/>]</Group>
+    <Layout>vertical</Layout>
+    <SizePolicy>me,me</SizePolicy>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>NxsTitleBar</ObjectName><Layout>horizontal</Layout><Size>0me,46f</Size>
+        <Children>
+          <WidgetGroup>
+            <ObjectName>NxsPlayer</ObjectName><Layout>vertical</Layout><Size>62f,46f</Size>
+            <Connection><ConfigKey>[Channel<Variable name="n"/>],play</ConfigKey><BindProperty>highlight</BindProperty></Connection>
+            <Children>
+              <Label><ObjectName>NxsPlayerWord</ObjectName><Text>PLAYER</Text><Alignment>center</Alignment></Label>
+              <Label><ObjectName>NxsPlayerNumber</ObjectName><Text><Variable name="n"/></Text><Alignment>center</Alignment></Label>
+            </Children>
+          </WidgetGroup>
+          <Label><ObjectName>NxsNote</ObjectName><Text>&#9834;</Text></Label>
+          <TrackProperty><ObjectName>NxsTitle</ObjectName><Property>title</Property><Group>[Channel<Variable name="n"/>]</Group><Elide>scroll</Elide><SizePolicy>me,me</SizePolicy></TrackProperty>
+          <Key><ObjectName>NxsKey</ObjectName><Size>110f,46f</Size><Alignment>right</Alignment><Connection><ConfigKey>[Channel<Variable name="n"/>],visual_key</ConfigKey></Connection></Key>
+        </Children>
+      </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>NxsArtistRow</ObjectName><Layout>horizontal</Layout><Size>0me,26f</Size>
+        <Children>
+          <Label><ObjectName>NxsSource</ObjectName><Text>USB</Text><Size>62f,26f</Size><Alignment>center</Alignment></Label>
+          <TrackProperty><ObjectName>NxsArtist</ObjectName><Property>artist</Property><Group>[Channel<Variable name="n"/>]</Group><Elide>right</Elide><SizePolicy>me,me</SizePolicy></TrackProperty>
+          <Label><ObjectName>NxsLamp</ObjectName><Text>MASTER</Text><Connection><ConfigKey>[Channel<Variable name="n"/>],sync_leader</ConfigKey><Transform><IsEqual>0</IsEqual><Not/></Transform><BindProperty>highlight</BindProperty></Connection></Label>
+          <Label><ObjectName>NxsLamp</ObjectName><Text>SYNC</Text><Connection><ConfigKey>[Channel<Variable name="n"/>],sync_enabled</ConfigKey><BindProperty>highlight</BindProperty></Connection></Label>
+        </Children>
+      </WidgetGroup>
+      <PhaseMeter>
+        <ObjectName>NxsPhase</ObjectName><Size>0me,18f</Size>
+        <Group>[Channel<Variable name="n"/>]</Group>
+        <OwnColor>#1e9bff</OwnColor><ReferenceColor>#f08a24</ReferenceColor><OffColor>#16233a</OffColor>
+      </PhaseMeter>
+      <Visual>
+        <TooltipId>waveform_display</TooltipId>
+        <ObjectName>NxsWaveform</ObjectName>
+        <SizePolicy>me,me</SizePolicy>
+        <Channel><Variable name="n"/></Channel>
+        <BgColor>#000000</BgColor>
+        <SignalColor>#2f7dff</SignalColor>
+        <SignalLowColor>#0f3fd8</SignalLowColor><SignalMidColor>#2f7dff</SignalMidColor><SignalHighColor>#c9e0ff</SignalHighColor>
+        <SignalRGBLowColor>#0f3fd8</SignalRGBLowColor><SignalRGBMidColor>#2f7dff</SignalRGBMidColor><SignalRGBHighColor>#c9e0ff</SignalRGBHighColor>
+        <BeatColor>#60ffffff</BeatColor><AxesColor>#00000000</AxesColor>
+        <PlayPosColor>#ffffff</PlayPosColor><EndOfTrackColor>#ff2b2b</EndOfTrackColor>
+        <SlipBorderOutlineColor>#3cf06a</SlipBorderOutlineColor><SlipBorderTopOutlineSize>4</SlipBorderTopOutlineSize><SlipBorderBottomOutlineSize>4</SlipBorderBottomOutlineSize>
+        <DefaultMark><Align>top|right</Align><Color>#f44040</Color><TextColor>#ffffff</TextColor><Text> %1 </Text></DefaultMark>
+        <Mark><Control>cue_point</Control><Text>CUE</Text><Align>bottom|left</Align><Color>#ff6000</Color><TextColor>#ffffff</TextColor></Mark>
+        <MarkRange>
+          <StartControl>loop_start_position</StartControl><EndControl>loop_end_position</EndControl><EnabledControl>loop_enabled</EnabledControl>
+          <Color>#6ee128</Color><Opacity>0.45</Opacity><DisabledColor>#acacac</DisabledColor><DisabledOpacity>0.25</DisabledOpacity>
+        </MarkRange>
+        <Mark><Control>loop_start_position</Control><Color>#6ee128</Color></Mark>
+        <Mark><Control>loop_end_position</Control><Color>#6ee128</Color></Mark>
+      </Visual>
+      <DeckInfo><ObjectName>NxsInfo</ObjectName><Size>0me,92f</Size><Group>[Channel<Variable name="n"/>]</Group></DeckInfo>
+      <Overview>
+        <ObjectName>NxsOverview</ObjectName>
+        <Size>0me,140f</Size>
+        <Group>[Channel<Variable name="n"/>]</Group>
+        <Channel><Variable name="n"/></Channel>
+        <BgColor>#000000</BgColor><AxesColor>#00000000</AxesColor>
+        <SignalColor>#2f7de6</SignalColor>
+        <SignalLowColor>#1d4fb0</SignalLowColor><SignalMidColor>#2f7de6</SignalMidColor><SignalHighColor>#9cc8ff</SignalHighColor>
+        <PlayPosColor>#ffffff</PlayPosColor><EndOfTrackColor>#ff2b2b</EndOfTrackColor><PlayedOverlayColor>#70000000</PlayedOverlayColor>
+        <LabelTextSize>10</LabelTextSize>
+        <ShowMinuteMarkers>true</ShowMinuteMarkers>
+        <DefaultMark><Align>top|right</Align><Color>#f44040</Color><TextColor>#ffffff</TextColor><Text> %1 </Text></DefaultMark>
+        <Mark><Control>cue_point</Control><Text>CUE</Text><Align>bottom|left</Align><Color>#ff6000</Color><TextColor>#ffffff</TextColor></Mark>
+        <MarkRange>
+          <StartControl>loop_start_position</StartControl><EndControl>loop_end_position</EndControl><EnabledControl>loop_enabled</EnabledControl>
+          <Color>#6ee128</Color><Opacity>0.6</Opacity><DisabledColor>#acacac</DisabledColor><DisabledOpacity>0.3</DisabledOpacity>
+        </MarkRange>
+        <Connection><ConfigKey>[Channel<Variable name="n"/>],playposition</ConfigKey></Connection>
+      </Overview>
+    </Children>
+  </TrackWidgetGroup>
+</Template>

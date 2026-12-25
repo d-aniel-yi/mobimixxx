@@ -1,0 +1,38 @@
+/* mobimixxx, CDJ-2000NXS2 / XDJ-1000MK2 screen. Read after the main skin's
+   style.qss, so only what differs is here. Colours after ntamas94's NXS
+   screen (GPL-3.0). */
+
+#Mixxx { background-color: #000000; }
+#TopBar, #StatusBar, #BrowseBar { background-color: #0b1220; border-color: #22324f; }
+#TabButton[displayValue="1"] { border-bottom-color: #1a58c9; }
+
+/* Two screens with Beat FX between them */
+#NxsPlayers { qproperty-layoutSpacing: 6; padding: 4px; }
+#NxsScreen { background-color: #03050a; border: 1px solid #22324f; }
+#NxsTitleBar { background-color: #1a58c9; qproperty-layoutSpacing: 0; }
+#NxsPlayer { background-color: #0b1220; margin: 4px; }
+#NxsPlayer[highlight="1"] { background-color: #c8241d; }
+#NxsPlayerWord { font-size: 9px; font-weight: bold; color: #c9d6ee; }
+#NxsPlayerNumber { font-size: 22px; font-weight: bold; color: #ffffff; }
+#NxsNote { font-size: 22px; font-weight: bold; color: #ffffff; padding: 0 2px 0 8px; }
+#NxsTitle { font-size: 22px; font-weight: bold; color: #ffffff; padding-right: 8px; }
+#NxsKey { font-size: 22px; font-weight: bold; color: #ffffff; padding-right: 10px; }
+#NxsArtistRow { background-color: #0b1220; border-bottom: 1px solid #22324f; qproperty-layoutSpacing: 6; padding-right: 6px; }
+#NxsSource { font-size: 12px; font-weight: bold; color: #8fa6cc; }
+#NxsArtist { font-size: 15px; color: #c9d6ee; }
+#NxsLamp { font-size: 11px; font-weight: bold; color: #4a5874; border: 1px solid #2c3a56; padding: 1px 6px; margin: 3px 0; }
+#NxsLamp[highlight="1"] { color: #ffffff; background-color: #f08a24; border-color: #f08a24; }
+#NxsPhase { margin: 4px 10px; }
+#NxsInfo { background-color: #03050a; border-top: 1px solid #22324f; }
+#NxsOverview { border-top: 1px solid #22324f; }
+
+/* Beat FX, as on the mixer between the players */
+#FxPanel { background-color: #0b1220; border: 1px solid #22324f; }
+
+/* Browsing: blue bars on black, as on the player */
+#Browser { background-color: #000000; }
+WBrowseList, WTrackTableView, WLibrarySidebar { background-color: #000000; }
+WBrowseList { alternate-background-color: #0b1220; }
+WBrowseList::item:selected, WLibrarySidebar::item:selected { background-color: #1a58c9; color: #ffffff; }
+WTrackTableView { alternate-background-color: #0b1220; selection-background-color: #1a58c9; gridline-color: #16233a; }
+WTrackTableViewHeader, WTrackTableViewHeader::section, QHeaderView::section { background-color: #16233a; color: #c9d6ee; border-right-color: #22324f; }
