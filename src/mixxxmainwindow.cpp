@@ -901,6 +901,49 @@ void MixxxMainWindow::createTouchControls() {
     add(QStringLiteral("quit"), [this] {
         QTimer::singleShot(0, this, &MixxxMainWindow::close);
     });
+
+    // SCREEN on UTILITY: each player's screen is a skin of its own. The one
+    // chosen is loaded from the start, and choosing another reloads the
+    // skin, with the browse style of that player.
+    struct Screen {
+        const char* skin;
+        int browseStyle; // as [mobimixxx],browse_style
+    };
+    static constexpr Screen kScreens[] = {
+            {"mobimixxx", 1},          // XDJ-AZ
+            {"mobimixxx-nxs2", 2},     // CDJ-2000NXS2 / XDJ-1000MK2
+            {"mobimixxx-rx3", 1},      // XDJ-RX3
+            {"mobimixxx-rx2", 2},      // XDJ-RX2 / XDJ-RR
+            {"mobimixxx-cdj2000", 2},  // CDJ-2000 / XDJ-700
+            {"mobimixxx-cdj3000", 1},  // CDJ-3000
+    };
+    const UserSettingsPointer pConfig = m_pCoreServices->getSettings();
+    const auto screenSkin = [](double value) {
+        const int screen = static_cast<int>(value);
+        return screen >= 0 && screen < static_cast<int>(std::size(kScreens))
+                ? kScreens[screen]
+                : kScreens[0];
+    };
+    m_pScreen = make_parented<ControlProxy>(
+            QStringLiteral("[mobimixxx]"), QStringLiteral("screen"), this);
+    const ConfigKey skinKey(QStringLiteral("[Config]"), QStringLiteral("ResizableSkin"));
+    const QString configured = pConfig->getValueString(skinKey);
+    if (configured.startsWith(QLatin1String("mobimixxx"))) {
+        // Only between the screens of mobimixxx, not over a skin chosen in
+        // the preferences
+        pConfig->setValue(skinKey, QString::fromLatin1(screenSkin(m_pScreen->get()).skin));
+    }
+    m_pScreen->connectValueChanged(this, [this, pConfig, screenSkin, skinKey](double value) {
+        const Screen& screen = screenSkin(value);
+        if (pConfig->getValueString(skinKey) == QLatin1String(screen.skin)) {
+            return;
+        }
+        pConfig->setValue(skinKey, QString::fromLatin1(screen.skin));
+        ControlProxy(QStringLiteral("[mobimixxx]"), QStringLiteral("browse_style"))
+                .set(screen.browseStyle);
+        // Queued: the button that chose it belongs to the skin being replaced
+        QTimer::singleShot(0, this, &MixxxMainWindow::rebootMixxxView);
+    });
 }
 
 void MixxxMainWindow::applyCrossfaderCurve() {

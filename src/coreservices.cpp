@@ -551,6 +551,10 @@ void CoreServices::createStandaloneControls() {
     add("browse_touch", 1, true); // 0: lists only follow the browse knob
     add("info_source", 0, true); // INFO shows 0 the chosen track, 1 a deck's
     add("background", 0, true); // 0 BLACK, 1 GREY, 2 NAVY, 3 BROWN
+    // SCREEN: which player's screen the skin follows (see kScreenSkins in
+    // MixxxMainWindow). 0 XDJ-AZ, 1 CDJ-2000NXS2 / XDJ-1000MK2, 2 XDJ-RX3,
+    // 3 XDJ-RX2 / XDJ-RR, 4 CDJ-2000 / XDJ-700, 5 CDJ-3000
+    add("screen", 0, true);
     {
         // The settings of each BROWSE, in this order
         static const char* const kItems[] = {"browse_categories",

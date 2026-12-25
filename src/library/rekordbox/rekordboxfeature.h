@@ -188,6 +188,7 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     void applyBackground();
     /// Makes the lists of the browse screen ignore touches when that is set
     void installTouchFilters();
+    void showOpenStick();
     Category category() const;
     static bool hasList(Category category);
     /// Puts the artists, albums, keys or tempos of the stick in the list

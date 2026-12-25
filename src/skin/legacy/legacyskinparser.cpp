@@ -2338,6 +2338,14 @@ QString LegacySkinParser::getStyleFromNode(const QDomNode& node) {
     }
 
     QString style;
+    // mobimixxx: a style shared with another skin, read first, so that the
+    // player screens only hold what differs from the main skin
+    if (styleElement.hasAttribute("base")) {
+        QFile baseFile(styleElement.attribute("base"));
+        if (baseFile.open(QIODevice::ReadOnly)) {
+            style = QString::fromLocal8Bit(baseFile.readAll());
+        }
+    }
     if (styleElement.hasAttribute("src")) {
         QString styleSrc = styleElement.attribute("src");
 
@@ -2345,7 +2353,7 @@ QString LegacySkinParser::getStyleFromNode(const QDomNode& node) {
         if (file.open(QIODevice::ReadOnly)) {
             QByteArray fileBytes = file.readAll();
 
-            style = QString::fromLocal8Bit(fileBytes);
+            style += QString::fromLocal8Bit(fileBytes);
         }
 
         QString platformSpecificAttribute;

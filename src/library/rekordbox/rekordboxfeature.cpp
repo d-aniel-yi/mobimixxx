@@ -3977,6 +3977,24 @@ void RekordboxFeature::openPendingDevice() {
 void RekordboxFeature::refreshLibraryModels() {
 }
 
+void RekordboxFeature::showOpenStick() {
+    // After a new skin (another SCREEN), show the stick that is open again
+    emit m_pSidebarModel->layoutChanged();
+    TreeItem* pRoot = m_pSidebarModel->getRootItem();
+    for (int row = 0; row < pRoot->childRows(); ++row) {
+        const QVariantList data = pRoot->child(row)->getData().toList();
+        if (!data.isEmpty() && data.first().toString() == m_stickPath) {
+            emit featureSelect(this, m_pSidebarModel->index(row, 0));
+        }
+    }
+    emit showTrackModel(m_pRekordboxPlaylistModel);
+    if (isListMenu()) {
+        showRoot();
+    } else {
+        openCategory();
+    }
+}
+
 void RekordboxFeature::activate() {
     qDebug() << "RekordboxFeature::activate()";
 
@@ -3988,6 +4006,11 @@ void RekordboxFeature::activate() {
     emit featureIsLoading(this, true);
 
     emit enableCoverArtDisplay(true);
+    if (!m_stickPath.isEmpty()) {
+        // mobimixxx: a stick is open, as when the skin was loaded again
+        QTimer::singleShot(0, this, &RekordboxFeature::showOpenStick);
+        return;
+    }
     emit switchToView("REKORDBOXHOME");
     emit disableSearch();
 }

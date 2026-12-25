@@ -173,6 +173,7 @@ class MixxxMainWindow : public QMainWindow {
 
     QSet<ControlObject*> m_skinCreatedControls;
     parented_ptr<ControlProxy> m_pXfaderCurve;
+    parented_ptr<ControlProxy> m_pScreen;
     parented_ptr<ControlProxy> m_pDivisions;
     parented_ptr<ControlProxy> m_pEqMode;
     parented_ptr<ControlProxy> m_pTalkover;

@@ -15,6 +15,11 @@
           <Connection><ConfigKey>[Skin],show_maximized_library</ConfigKey><ButtonState>LeftButton</ButtonState></Connection>
         </PushButton>
         <WidgetGroup><Size>0me,0min</Size></WidgetGroup>
+        <!-- The views of the XDJ-AZ screen; the other players show two screens -->
+        <WidgetGroup>
+        <Layout>horizontal</Layout><SizePolicy>min,min</SizePolicy>
+        <Connection><ConfigKey>[mobimixxx],screen</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+        <Children>
         <PushButton>
           <ObjectName>ViewButton</ObjectName><Size>82f,44f</Size><NumberStates>2</NumberStates>
           <State><Number>0</Number><Text>2 DECK</Text></State><State><Number>1</Number><Text>2 DECK</Text></State>
@@ -45,6 +50,8 @@
           <ObjectName>ViewButtonOn</ObjectName><Text>4 DECK</Text><Size>82f,44f</Size><Alignment>center</Alignment>
           <Connection><ConfigKey>[mobimixxx],view</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
         </Label>
+        </Children>
+        </WidgetGroup>
         <WidgetGroup><Size>0me,0min</Size></WidgetGroup>
 
         <WidgetGroup><ObjectName>MasterVuBox</ObjectName><Layout>vertical</Layout><Size>158f,44f</Size><Children><VuMeter><ObjectName>MasterVu</ObjectName><Size>150f,10f</Size><PathBack>skin:images/vu_back.svg</PathBack><PathVu>skin:images/vu.svg</PathVu><Horizontal>true</Horizontal><PeakHoldSize>3</PeakHoldSize><PeakHoldTime>700</PeakHoldTime><PeakFallTime>50</PeakFallTime><PeakFallStep>1</PeakFallStep><Connection><ConfigKey>[Main],vu_meter_left</ConfigKey></Connection></VuMeter><VuMeter><ObjectName>MasterVu</ObjectName><Size>150f,10f</Size><PathBack>skin:images/vu_back.svg</PathBack><PathVu>skin:images/vu.svg</PathVu><Horizontal>true</Horizontal><PeakHoldSize>3</PeakHoldSize><PeakHoldTime>700</PeakHoldTime><PeakFallTime>50</PeakFallTime><PeakFallStep>1</PeakFallStep><Connection><ConfigKey>[Main],vu_meter_right</ConfigKey></Connection></VuMeter></Children></WidgetGroup>
