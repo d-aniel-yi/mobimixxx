@@ -187,3 +187,8 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #StickCheckList { font-size: 16px; color: #e0e0e0; background-color: #0c0c0c; border: none; }
 #StickCheckList::item { padding: 4px 0; }
 #StickCheckSaved { font-size: 13px; color: #9a9a9a; }
+
+/* GIG PROFILE */
+#GigProfile { font-size: 17px; font-weight: bold; border: 1px solid #333333; border-radius: 4px; color: #e0e0e0; background-color: #1c1c1c; }
+#GigProfile[displayValue="1"] { color: #ffffff; background-color: #1e86ff; border-color: #1e86ff; }
+#GigProfile:disabled { color: #555555; background-color: #121212; }
