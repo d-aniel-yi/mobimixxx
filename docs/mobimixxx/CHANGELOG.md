@@ -1,5 +1,14 @@
 # mobimixxx changes
 
+## v0.20.0
+
+- GIG PROFILE on UTILITY: one touch sets SCREEN and browsing for the
+  players at a gig (XDJ-AZ, CDJ-3000 + DJM, CDJ-2000NXS2 + DJM, XDJ-RX3,
+  XDJ-RX2 / XDJ-RR, CDJ-2000 / NXS).
+- MATCH THE PLAYERS: no stems, and only the players' hot cues (8, or 3 on a
+  CDJ-2000 / NXS) on the pads.
+- MY GIG 1 and 2 keep the screen, browsing and player settings.
+
 ## v0.19.0
 
 - CHECK USB STICK on UTILITY > USB STICK: before a gig, lists missing or

@@ -264,6 +264,20 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   `mobimixxx\Tracklists` on it, ready to paste under a mix upload or a
   post. A track counts once it has played for 30 seconds, as for HISTORY.
 
+### Practising for a gig: GIG PROFILE
+
+UTILITY > GIG PROFILE sets mobimixxx up for the players a gig has, in one
+touch: **XDJ-AZ, CDJ-3000 + DJM, CDJ-2000NXS2 + DJM, XDJ-RX3, XDJ-RX2 /
+XDJ-RR, CDJ-2000 / NXS**, each with that player's SCREEN and browsing.
+
+- **MATCH THE PLAYERS** leaves out what those players do not have: stems
+  (no AlphaTheta standalone player plays them), and hot cues past their own
+  (8, or 3 on a CDJ-2000 or CDJ-2000NXS), whose pads stay dark.
+- **MY GIG 1 and 2** keep the screen, browsing and player settings (cue,
+  quantize, vinyl, jog, faders and more) as they are when saved, for a
+  setup of your own.
+- The FLX10 keeps its four decks; the 2-deck players' screens show two.
+
 ### Checking a stick before a gig
 
 **CHECK USB STICK** (UTILITY > USB STICK) reads every track of the open
@@ -415,6 +429,7 @@ Everything needed to pick this up and keep going.
 
 | Area | Files |
 | --- | --- |
+| GIG PROFILE | `src/mobimixxx/gigprofiles.{h,cpp}`; limits read in `RekordboxPlaylistModel::getStemTrack` and the mapping's `beyondHotcueLimit` |
 | CHECK USB STICK | `src/library/rekordbox/stickcheck.{h,cpp}` (the check), `src/widget/stickcheckpanel.{h,cpp}` (the result) |
 | REC and tracklists | `src/library/rekordbox/mixrecorder.{h,cpp}`; UTILITY > REC AND SET in `res/skins/mobimixxx/utility.xml` |
 | Skin | `res/skins/mobimixxx/` (`skin.xml`, `topbar.xml`, `library.xml`, `deck.xml`, `card.xml`, `lane.xml`, `utility.xml`, `style.qss`) |
