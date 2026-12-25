@@ -1,0 +1,38 @@
+/* mobimixxx, XDJ-RX3 screen. Read after the main skin's style.qss, so only
+   what differs is here. Colours after gabba43's and NauticBoy's XDJ-RX3
+   skins (GPL-3.0). */
+
+#Mixxx { background-color: #000000; }
+#TopBar, #StatusBar, #BrowseBar { background-color: #181818; border-color: #383838; }
+#TabButton[displayValue="1"] { border-bottom-color: #007ce0; }
+
+/* Waveforms, with the deck details at the side in grey boxes */
+#Rx3Waves { qproperty-layoutSpacing: 6; padding: 4px 4px 0 4px; }
+#Lane { border-bottom: 1px solid #202020; }
+#LaneSide { background-color: #181818; border: 1px solid #383838; border-top: 3px solid #00839e; }
+
+/* X-PAD */
+#Rx3XPadRow { background-color: #101010; border-top: 1px solid #202020; border-bottom: 1px solid #202020; padding: 2px 8px; }
+#Rx3Caption { font-size: 11px; font-weight: bold; color: #9ea4aa; }
+#Rx3XPads { qproperty-layoutSpacing: 0; }
+#XPad { font-size: 17px; color: #e5e6ea; background-color: #181818; border: 1px solid #444444; border-radius: 0; }
+#XPad[displayValue="1"] { color: #ffffff; background-color: #666666; border-color: #8a8f94; }
+
+/* The two deck panels below; the deck the controller has is outlined */
+#Rx3Decks { qproperty-layoutSpacing: 10; padding: 6px 6px 2px 6px; }
+#Deck { background-color: #000000; border: 1px solid #343434; border-top: 3px solid #00839e; }
+#DeckTitleRow { background-color: #202020; }
+#DeckBadge { background-color: #383838; }
+#DeckBadge[highlight="1"] { background-color: #f87020; }
+#DeckWord, #DeckNumber { color: #ffffff; }
+
+/* Beat FX */
+#FxPanel { background-color: #181818; border: 1px solid #383838; }
+#FxTitle { background-color: #383838; }
+#FxName, #FxChannel[displayValue="1"] { background-color: #007ce0; }
+#FxOn[displayValue="1"] { background-color: #f87020; }
+
+/* Browsing */
+WBrowseList::item:selected, WLibrarySidebar::item:selected { background-color: #007ce0; }
+WTrackTableView { alternate-background-color: #181818; selection-background-color: #007ce0; }
+WTrackTableViewHeader, WTrackTableViewHeader::section, QHeaderView::section { background-color: #202020; border-right-color: #383838; }

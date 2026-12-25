@@ -1197,6 +1197,12 @@ const setUpBeatFx = function() {
         MobiFLX10.applyBeatFx();
         set("[mobimixxx]", "touch_fx_target", -1);
     });
+    // X-PAD on the screens of all-in-one players: a beat length at once
+    engine.makeConnection("[mobimixxx]", "touch_fx_beats", value => {
+        if (value < 0) { return; }
+        step(clamp(Math.round(value), 0, BEATS.length - 1) - state.beats);
+        set("[mobimixxx]", "touch_fx_beats", -1);
+    });
     // FX PART SELECT: none or all lit means the whole track
     Object.keys(PARTS).forEach(name => {
         const note = PARTS[name].fxNote;

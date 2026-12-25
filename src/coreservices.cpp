@@ -651,6 +651,7 @@ void CoreServices::createStandaloneControls() {
     add("touch_fx_shorter", 0, false);
     add("touch_fx_longer", 0, false);
     add("touch_fx_target", -1, false);
+    add("touch_fx_beats", -1, false); // an X-PAD: the index into the beat lengths
 }
 
 void CoreServices::initialize(QApplication* pApp) {

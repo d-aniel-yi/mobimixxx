@@ -142,6 +142,15 @@ test("the tempo slider is faster at the bottom whatever Mixxx's slider direction
         assert.strictEqual(values.get("[Channel1],rate"), rate);
     });
 });
+test("an X-PAD on the screen picks the beat length", () => {
+    engine.setValue("[mobimixxx]", "touch_fx_beats", 2);
+    assert(engine.getValue("[mobimixxx]", "beat_fx_beats") === 2, "1/4");
+    assert(engine.getValue("[mobimixxx]", "touch_fx_beats") === -1, "made ready again");
+    engine.setValue("[mobimixxx]", "touch_fx_beats", 7);
+    assert(engine.getValue("[mobimixxx]", "beat_fx_beats") === 7, "4 beats");
+    engine.setValue("[mobimixxx]", "touch_fx_beats", 5);
+});
+
 test("vinyl speed adjust slows on touch and speeds up on release", () => {
     const v = key => engine.getValue("[Channel1]", key);
     const before = timers;
