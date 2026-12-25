@@ -1,5 +1,19 @@
 # mobimixxx changes
 
+## v0.16.0
+
+- SCREEN on UTILITY > BROWSE AND SCREEN: the screen of the player you'll
+  find at a gig, each a skin of its own, switched live, that sets its BROWSE
+  style and keeps the stick open:
+  - CDJ-2000NXS2 / XDJ-1000MK2: two screens, Beat FX between.
+  - XDJ-RX3: stacked waveforms, deck rails, X-PAD beat lengths on the
+    screen.
+  - XDJ-RX2 / XDJ-RR: details on top, stacked waveforms, whole tracks below.
+  - CDJ-2000 / XDJ-700: the older blue and white look.
+  - CDJ-3000: two CDJ-3000 screens with artwork, phrases and hot cues.
+- The 2/2-4/4 DECK buttons show only on the XDJ-AZ screen.
+- Skins can build on another's style sheet (`<Style base=...>`).
+
 ## v0.15.0
 
 - The rest of rekordbox's browse categories, offered when the stick's menu

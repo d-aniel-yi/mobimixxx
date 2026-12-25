@@ -78,3 +78,16 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | EQ or ISO | Same | On UTILITY |
 | Talkover level | Same | On UTILITY |
 | Booth and mic output settings | Missing | Booth level on the FLX10 |
+
+## Other players' screens (SCREEN, 0.16.0)
+
+For practice only; laid out from each player's manual, in original graphics.
+
+| Screen | | Notes |
+| --- | --- | --- |
+| CDJ-2000NXS2 / XDJ-1000MK2 | Close | Title bar, artist row with MASTER/SYNC, phase meter, waveform, details, whole track. The waveform is taller than the player's |
+| XDJ-RX3 | Close | Stacked waveforms, deck rails, X-PAD beat lengths. No BEAT FX SELECT strip |
+| XDJ-RX2 / XDJ-RR | Close | Details on top, stacked waveforms, both whole tracks |
+| CDJ-2000 / XDJ-700 | Close | Blue waveform, white whole track, MASTER/SYNC lamps |
+| CDJ-3000 | Close | Artwork, key, phrases, phase meter, hot cue grid |
+| Menus beyond browsing | Missing | Each player's own menus and settings pages; UTILITY stays mobimixxx's |

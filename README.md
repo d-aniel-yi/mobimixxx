@@ -174,6 +174,18 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   in two pages: PLAYER AND MIXER, and BROWSE AND SCREEN.
 - **BACKGROUND** colour: black, grey, navy or brown, behind the waveforms
   and panels.
+- **SCREEN**, for practising on what a gig has (UTILITY > BROWSE AND
+  SCREEN). Each is a skin of its own, switched live, and sets its BROWSE
+  style; the hardware can't be matched, but the screen can:
+
+  | SCREEN | Layout | BROWSE |
+  | --- | --- | --- |
+  | XDJ-AZ (CDJ-3000 / DJM) | the main skin, 2, 2/4 or 4 decks | PLAYER |
+  | CDJ-2000NXS2 / XDJ-1000MK2 | two player screens side by side, Beat FX between | CLASSIC |
+  | XDJ-RX3 | both waveforms stacked, deck rails, Beat FX with X-PAD beat lengths you can touch | PLAYER |
+  | XDJ-RX2 / XDJ-RR | the decks' details at the top, both waveforms stacked, both whole tracks below | CLASSIC |
+  | CDJ-2000 / XDJ-700 | the older look: blue waveform, white whole track, two screens | CLASSIC |
+  | CDJ-3000 | two CDJ-3000 screens: artwork, phrases, hot cues | PLAYER |
 
 ### Browse and the library
 
@@ -203,9 +215,7 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   the three. The one more column is the one chosen in rekordbox, or BPM,
   KEY, ARTIST, RATING, TIME, GENRE, ALBUM or COMMENT.
 
-  These change how browsing works; the screens still look like the XDJ-AZ.
-  A screen skin for each player, for practising on what a gig has, is
-  planned (ROADMAP, "After parity").
+  Each player screen below sets the matching style by itself.
 - **PLAYLIST BANK** (four slots and a bin), **TAG LIST** (one per stick,
   up to 100 tracks), **HISTORY**, **INFO** with Information Jump, for the
   track chosen in the list or the one on a deck.
@@ -306,6 +316,7 @@ Projects we learned from and drew on:
 | [Crate Digger](https://github.com/Deep-Symmetry/crate-digger) by Deep Symmetry | The documented `export.pdb` and ANLZ formats, and the Kaitai Struct specs Mixxx's rekordbox reader is built from |
 | [MIXXX-FLX10](https://github.com/Loui1979/MIXXX-FLX10) by Loui1979 (public domain) | The jog wheel scratch constants. Its mapping was also the first test build's, before mobimixxx's own mapping replaced it |
 | [Mixxx_FLX10_Controller_Mapping](https://github.com/Veezuhz/Mixxx_FLX10_Controller_Mapping) by Victor Pineda (Veezuhz) | The FLX10's pad colour numbers, measured on real hardware |
+| [XDJ_RX3-mixxx-skin](https://github.com/gabba43/XDJ_RX3-mixxx-skin) by gabba43, [NauticMixxx](https://github.com/nauticsoftware/NauticMixxx) by NauticBoy (its XDJ-RX3 skin) and [pioneered-by-ntamas](https://github.com/ntamas94/pioneered-by-ntamas) by ntamas94 (its CDJ-2000 screen) (all GPL-3) | How others laid out the XDJ-RX3 and NXS screens in a Mixxx skin, used as a reference for the player screens. Their code was free to adapt with credit; in the end the screens were written fresh on mobimixxx's own widgets, so none of it was copied |
 | AlphaTheta / Pioneer DJ manuals | The XDJ-AZ and CDJ-3000 manuals, for how each screen and setting behaves (the XDJ-AZ manual covers its DJM-style mixer settings too) |
 
 The creator's own stick was used to check the formats against real files:
@@ -347,6 +358,14 @@ Everything needed to pick this up and keep going.
 - The skin is a legacy XML skin with one style sheet
   (`res/skins/mobimixxx/style.qss`). Popups made in C++ are parented to a
   skin widget so the style sheet reaches them.
+- The player screens are skins of their own (`res/skins/mobimixxx-nxs2`,
+  `-rx3`, `-rx2`, `-cdj2000`, `-cdj3000`) that reuse the main skin's parts
+  with `skin:../mobimixxx/<file>.xml`. Their style sheet is
+  `<Style base="skin:../mobimixxx/style.qss" src="skin:style.qss"/>`: `base`
+  (a mobimixxx addition to the skin parser) is read first, so each one
+  holds only what differs. `[mobimixxx],screen` (0 to 5) picks the skin;
+  the list is `kScreens` in `MixxxMainWindow::createTouchControls`, which
+  also sets BROWSE and reloads the skin.
 - Graphics are original. No Pioneer, AlphaTheta or rekordbox logos.
 
 ### Where things are
@@ -354,6 +373,7 @@ Everything needed to pick this up and keep going.
 | Area | Files |
 | --- | --- |
 | Skin | `res/skins/mobimixxx/` (`skin.xml`, `topbar.xml`, `library.xml`, `deck.xml`, `card.xml`, `lane.xml`, `utility.xml`, `style.qss`) |
+| Player screens | `res/skins/mobimixxx-nxs2/`, `-rx3/`, `-rx2/`, `-cdj2000/`, `-cdj3000/`; the switch in `src/mixxxmainwindow.cpp`; `base` styles in `src/skin/legacy/legacyskinparser.cpp` |
 | Stick: browse, import, categories, bank, tag list, history, INFO, CONTINUE, eject | `src/library/rekordbox/rekordboxfeature.cpp` |
 | Stick: writing | `stickwriter.*` (backups, questions, atomic replace), `rekordboxcues.*` (ANLZ cue lists), `rekordboxexport.*` (export.pdb ratings and history, tag list), `rekordboxmysettings.*` |
 | OneLibrary | `src/library/rekordbox/onelibrary.*` (reading, ratings), `onelibrarykey.h`, SQLCipher in `lib/sqlcipher/` (see its README) |
