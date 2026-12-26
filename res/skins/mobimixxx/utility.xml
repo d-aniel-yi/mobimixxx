@@ -124,6 +124,9 @@
               <Label><ObjectName>UtilCaption</ObjectName><Size>150f,43f</Size><Text>LOAD LOCK</Text></Label>
               <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>LOCK</Text></State><State><Number>1</Number><Text>LOCK</Text></State><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
               <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>UNLOCK</Text></State><State><Number>1</Number><Text>UNLOCK</Text></State><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+              <Label><ObjectName>UtilCaption</ObjectName><Size>150f,43f</Size><Text>NEEDLE LOCK</Text></Label>
+              <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>LOCK</Text></State><State><Number>1</Number><Text>LOCK</Text></State><Connection><ConfigKey>[mobimixxx],needle_lock</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+              <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>UNLOCK</Text></State><State><Number>1</Number><Text>UNLOCK</Text></State><Connection><ConfigKey>[mobimixxx],needle_lock</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             </Children>
           </WidgetGroup>
           <WidgetGroup>

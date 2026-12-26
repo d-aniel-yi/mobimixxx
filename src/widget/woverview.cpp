@@ -11,6 +11,7 @@
 #include <QVBoxLayout>
 
 #include "analyzer/analyzerprogress.h"
+#include "control/controlobject.h"
 #include "control/controlproxy.h"
 #include "engine/engine.h"
 #include "mixer/playermanager.h"
@@ -579,6 +580,18 @@ void WOverview::mouseReleaseEvent(QMouseEvent* e) {
     if (e->button() == Qt::LeftButton) {
         if (m_bLeftClickDragging) {
             unsetCursor();
+            // mobimixxx: NEEDLE LOCK, as on the players: a playing deck does
+            // not jump to where its whole track is touched
+            const ConfigKey needleLock(QStringLiteral("[mobimixxx]"), QStringLiteral("needle_lock"));
+            const bool locked = ControlObject::exists(needleLock) &&
+                    ControlObject::get(needleLock) > 0 &&
+                    ControlObject::get(ConfigKey(m_group, QStringLiteral("play"))) > 0;
+            if (locked) {
+                m_iPickupPos = m_iPlayPos;
+                m_bLeftClickDragging = false;
+                m_bTimeRulerActive = false;
+                return;
+            }
             if (isPosInAllowedPosDragZone(e->pos())) {
                 m_iPlayPos = m_iPickupPos;
                 double dValue = positionToValue(m_iPickupPos);

@@ -1,5 +1,5 @@
 <!--
-  mobimixxx: the [SHORTCUT] screen of the CDJ-3000 and XDJ-AZ: the settings
+  mobimixxx: the [SHORTCUT] screen of the CDJ-3000, XDJ-AZ and XDJ-RX3 (with its own extra row): the settings
   used most during a set at a touch, over the bottom of the screen.
 -->
 <Template>
@@ -66,6 +66,32 @@ UNLOCK</Text></State><State><Number>1</Number><Text>LOAD LOCK
 UNLOCK</Text></State><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>LOAD LOCK
 LOCK</Text></State><State><Number>1</Number><Text>LOAD LOCK
 LOCK</Text></State><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children></WidgetGroup></Children>
+      </WidgetGroup>
+      <!-- The XDJ-RX3's SHORTCUT also has these -->
+      <WidgetGroup>
+        <ObjectName>ShortcutRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+        <Connection><ConfigKey>[mobimixxx],screen</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+        <Children><WidgetGroup><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy><Children><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>NEEDLE LOCK
+UNLOCK</Text></State><State><Number>1</Number><Text>NEEDLE LOCK
+UNLOCK</Text></State><Connection><ConfigKey>[mobimixxx],needle_lock</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],needle_lock</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>NEEDLE LOCK
+LOCK</Text></State><State><Number>1</Number><Text>NEEDLE LOCK
+LOCK</Text></State><Connection><ConfigKey>[mobimixxx],needle_lock</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],needle_lock</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children></WidgetGroup><WidgetGroup><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy><Children><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>VINYL START
+OFF</Text></State><State><Number>1</Number><Text>VINYL START
+OFF</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_start</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],vinyl_start</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>VINYL START
+0.5 S</Text></State><State><Number>1</Number><Text>VINYL START
+0.5 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_start</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],vinyl_start</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>VINYL START
+1 S</Text></State><State><Number>1</Number><Text>VINYL START
+1 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_start</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],vinyl_start</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>VINYL START
+2 S</Text></State><State><Number>1</Number><Text>VINYL START
+2 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_start</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],vinyl_start</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children></WidgetGroup><WidgetGroup><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy><Children><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>VINYL BRAKE
+OFF</Text></State><State><Number>1</Number><Text>VINYL BRAKE
+OFF</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>VINYL BRAKE
+0.5 S</Text></State><State><Number>1</Number><Text>VINYL BRAKE
+0.5 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>VINYL BRAKE
+1 S</Text></State><State><Number>1</Number><Text>VINYL BRAKE
+1 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>VINYL BRAKE
+2 S</Text></State><State><Number>1</Number><Text>VINYL BRAKE
+2 S</Text></State><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],vinyl_brake</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children></WidgetGroup></Children>
       </WidgetGroup>
     </Children>
   </WidgetGroup>
