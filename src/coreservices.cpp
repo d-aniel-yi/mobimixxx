@@ -639,6 +639,8 @@ void CoreServices::createStandaloneControls() {
     // (menu_count of them in menu_0 onwards, as RekordboxFeature::Category)
     addToggle("utility", 0, false);      // UTILITY open (the skins set it too)
     add("utility_page", 0, false);
+    add("utility_full", 0, false); // older players' UTILITY: the full mobimixxx one instead of the list
+    addToggle("shortcut", 0, false);     // CDJ-3000 / XDJ-AZ SHORTCUT panel
     add("browse_panel", 0, false);
     add("menu_count", 0, false);
     for (int i = 0; i < 16; ++i) {

@@ -930,6 +930,13 @@ void MixxxMainWindow::createTouchControls() {
             QStringLiteral("[mobimixxx]"), QStringLiteral("screen"), this);
     // GIG PROFILE: SCREEN and settings for the players at a gig
     m_pGigProfiles = new GigProfiles(pConfig, this);
+    // The older players' UTILITY opens on its list again
+    auto* pUtility = new ControlProxy(QStringLiteral("[mobimixxx]"), QStringLiteral("utility"), this);
+    pUtility->connectValueChanged(this, [](double open) {
+        if (open == 0) {
+            ControlProxy(QStringLiteral("[mobimixxx]"), QStringLiteral("utility_full")).set(0);
+        }
+    });
     const ConfigKey skinKey(QStringLiteral("[Config]"), QStringLiteral("ResizableSkin"));
     const QString configured = pConfig->getValueString(skinKey);
     if (configured.startsWith(QLatin1String("mobimixxx"))) {
