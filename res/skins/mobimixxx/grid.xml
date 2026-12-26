@@ -1,0 +1,103 @@
+<!--
+  mobimixxx: GRID ADJUST, on the screen, for the deck on each side, as on the
+  players: slide the grid, change its BPM (or halve or double it), SNAP GRID
+  (CUE) puts a beat on the cue point, BEAT HERE on the play position, SHIFT
+  GRID lines it up with the other deck as SYNC would, RESET goes back to
+  rekordbox's grid. The stick's grid is not changed. Shared by every screen; GRID in the status bar.
+-->
+<Template>
+  <WidgetGroup>
+    <ObjectName>Grid</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+    <Connection><ConfigKey>[mobimixxx],grid</ConfigKey><BindProperty>visible</BindProperty></Connection>
+    <Children>
+        <WidgetGroup>
+          <ObjectName>GridSide</ObjectName><Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children>
+                <Label><ObjectName>GridDeck</ObjectName><Size>0me,26f</Size><Text>GRID ADJUST &#183; DECK 1</Text></Label>
+                <NumberBpm><ObjectName>GridBpm</ObjectName><Size>110f,26f</Size><NumberOfDigits>2</NumberOfDigits><Alignment>right</Alignment><Connection><ConfigKey>[Channel1],file_bpm</ConfigKey></Connection></NumberBpm>
+                <Label><ObjectName>GridBpmUnit</ObjectName><Size>40f,26f</Size><Text>BPM</Text></Label>
+              </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>&#9664; SLIDE</Text></State><Connection><ConfigKey>[Channel1],beats_translate_earlier</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SLIDE &#9654;</Text></State><Connection><ConfigKey>[Channel1],beats_translate_later</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BPM &#8722;</Text></State><Connection><ConfigKey>[Channel1],beats_adjust_slower</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BPM +</Text></State><Connection><ConfigKey>[Channel1],beats_adjust_faster</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>80f,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>HALF</Text></State><Connection><ConfigKey>[Channel1],beats_set_halve</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>80f,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>DOUBLE</Text></State><Connection><ConfigKey>[Channel1],beats_set_double</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+            </WidgetGroup>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SNAP GRID (CUE)</Text></State><Connection><ConfigKey>[Channel1],beats_translate_cue</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BEAT HERE</Text></State><Connection><ConfigKey>[Channel1],beats_translate_curpos</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SHIFT GRID</Text></State><Connection><ConfigKey>[Channel1],beats_translate_match_alignment</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>RESET</Text></State><Connection><ConfigKey>[Channel1],beats_undo_all</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+            </WidgetGroup>
+          </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>GridSide</ObjectName><Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children>
+                <Label><ObjectName>GridDeck</ObjectName><Size>0me,26f</Size><Text>GRID ADJUST &#183; DECK 3</Text></Label>
+                <NumberBpm><ObjectName>GridBpm</ObjectName><Size>110f,26f</Size><NumberOfDigits>2</NumberOfDigits><Alignment>right</Alignment><Connection><ConfigKey>[Channel3],file_bpm</ConfigKey></Connection></NumberBpm>
+                <Label><ObjectName>GridBpmUnit</ObjectName><Size>40f,26f</Size><Text>BPM</Text></Label>
+              </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>&#9664; SLIDE</Text></State><Connection><ConfigKey>[Channel3],beats_translate_earlier</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SLIDE &#9654;</Text></State><Connection><ConfigKey>[Channel3],beats_translate_later</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BPM &#8722;</Text></State><Connection><ConfigKey>[Channel3],beats_adjust_slower</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BPM +</Text></State><Connection><ConfigKey>[Channel3],beats_adjust_faster</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>80f,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>HALF</Text></State><Connection><ConfigKey>[Channel3],beats_set_halve</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>80f,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>DOUBLE</Text></State><Connection><ConfigKey>[Channel3],beats_set_double</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+            </WidgetGroup>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SNAP GRID (CUE)</Text></State><Connection><ConfigKey>[Channel3],beats_translate_cue</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BEAT HERE</Text></State><Connection><ConfigKey>[Channel3],beats_translate_curpos</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SHIFT GRID</Text></State><Connection><ConfigKey>[Channel3],beats_translate_match_alignment</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>RESET</Text></State><Connection><ConfigKey>[Channel3],beats_undo_all</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+            </WidgetGroup>
+          </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>GridSide</ObjectName><Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children>
+                <Label><ObjectName>GridDeck</ObjectName><Size>0me,26f</Size><Text>GRID ADJUST &#183; DECK 2</Text></Label>
+                <NumberBpm><ObjectName>GridBpm</ObjectName><Size>110f,26f</Size><NumberOfDigits>2</NumberOfDigits><Alignment>right</Alignment><Connection><ConfigKey>[Channel2],file_bpm</ConfigKey></Connection></NumberBpm>
+                <Label><ObjectName>GridBpmUnit</ObjectName><Size>40f,26f</Size><Text>BPM</Text></Label>
+              </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>&#9664; SLIDE</Text></State><Connection><ConfigKey>[Channel2],beats_translate_earlier</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SLIDE &#9654;</Text></State><Connection><ConfigKey>[Channel2],beats_translate_later</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BPM &#8722;</Text></State><Connection><ConfigKey>[Channel2],beats_adjust_slower</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BPM +</Text></State><Connection><ConfigKey>[Channel2],beats_adjust_faster</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>80f,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>HALF</Text></State><Connection><ConfigKey>[Channel2],beats_set_halve</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>80f,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>DOUBLE</Text></State><Connection><ConfigKey>[Channel2],beats_set_double</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+            </WidgetGroup>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SNAP GRID (CUE)</Text></State><Connection><ConfigKey>[Channel2],beats_translate_cue</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BEAT HERE</Text></State><Connection><ConfigKey>[Channel2],beats_translate_curpos</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SHIFT GRID</Text></State><Connection><ConfigKey>[Channel2],beats_translate_match_alignment</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>RESET</Text></State><Connection><ConfigKey>[Channel2],beats_undo_all</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+            </WidgetGroup>
+          </Children>
+        </WidgetGroup>
+        <WidgetGroup>
+          <ObjectName>GridSide</ObjectName><Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children>
+                <Label><ObjectName>GridDeck</ObjectName><Size>0me,26f</Size><Text>GRID ADJUST &#183; DECK 4</Text></Label>
+                <NumberBpm><ObjectName>GridBpm</ObjectName><Size>110f,26f</Size><NumberOfDigits>2</NumberOfDigits><Alignment>right</Alignment><Connection><ConfigKey>[Channel4],file_bpm</ConfigKey></Connection></NumberBpm>
+                <Label><ObjectName>GridBpmUnit</ObjectName><Size>40f,26f</Size><Text>BPM</Text></Label>
+              </Children>
+            </WidgetGroup>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>&#9664; SLIDE</Text></State><Connection><ConfigKey>[Channel4],beats_translate_earlier</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SLIDE &#9654;</Text></State><Connection><ConfigKey>[Channel4],beats_translate_later</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BPM &#8722;</Text></State><Connection><ConfigKey>[Channel4],beats_adjust_slower</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BPM +</Text></State><Connection><ConfigKey>[Channel4],beats_adjust_faster</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>80f,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>HALF</Text></State><Connection><ConfigKey>[Channel4],beats_set_halve</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>80f,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>DOUBLE</Text></State><Connection><ConfigKey>[Channel4],beats_set_double</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+            </WidgetGroup>
+            <WidgetGroup>
+              <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SNAP GRID (CUE)</Text></State><Connection><ConfigKey>[Channel4],beats_translate_cue</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>BEAT HERE</Text></State><Connection><ConfigKey>[Channel4],beats_translate_curpos</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SHIFT GRID</Text></State><Connection><ConfigKey>[Channel4],beats_translate_match_alignment</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GridButton</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>RESET</Text></State><Connection><ConfigKey>[Channel4],beats_undo_all</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+            </WidgetGroup>
+          </Children>
+        </WidgetGroup>
+    </Children>
+  </WidgetGroup>
+</Template>

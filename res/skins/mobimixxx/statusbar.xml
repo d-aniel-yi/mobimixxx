@@ -24,6 +24,7 @@
         <WidgetGroup><Layout>horizontal</Layout><SizePolicy>min,f</SizePolicy><Connection><ConfigKey>[mobimixxx],screen</ConfigKey><Transform><IsEqual>5</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Children>
           <PushButton><ObjectName>StatusShortcut</ObjectName><Size>96f,22f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>SHORTCUT</Text></State><State><Number>1</Number><Text>SHORTCUT</Text></State><Connection><ConfigKey>[mobimixxx],shortcut</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
         </Children></WidgetGroup>
+        <PushButton><ObjectName>StatusShortcut</ObjectName><Size>70f,22f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>GRID</Text></State><State><Number>1</Number><Text>GRID</Text></State><Connection><ConfigKey>[mobimixxx],grid</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton>
         <!-- REC, and for how long -->
         <WidgetGroup>
           <Layout>horizontal</Layout><SizePolicy>min,f</SizePolicy>
