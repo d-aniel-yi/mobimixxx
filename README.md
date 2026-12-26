@@ -507,7 +507,7 @@ Windows builds run in GitHub Actions
 Mixxx's Windows build environment (cached between runs), then the build,
 then a check of SQLCipher with Windows' own crypto on a test database.
 
-`mobimixxx-macos.yml` (Apple Silicon, with Mixxx's macOS libraries) and
+`mobimixxx-macos.yml` (Apple Silicon, cross-built on an Intel runner as Mixxx does, so its OneLibrary check is built but not run) and
 `mobimixxx-linux.yml` (Ubuntu 24.04, x64 and arm64) run on the same
 events: the mapping test, the build, the OneLibrary check, then a DMG or
 .deb checked for the skin and the FLX10 mapping.

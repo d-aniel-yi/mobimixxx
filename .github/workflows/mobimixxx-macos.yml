@@ -20,7 +20,9 @@ concurrency:
 
 jobs:
   macos-arm64:
-    runs-on: macos-15
+    # Built for Apple Silicon on an Intel runner, as Mixxx does: the Apple
+    # Silicon runners are often too busy to start a job
+    runs-on: macos-15-intel
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v6
@@ -32,7 +34,7 @@ jobs:
 
       # Mixxx's libraries for Apple Silicon, from downloads.mixxx.org
       - name: Set up build environment
-        run: tools/macos_release_buildenv.sh setup
+        run: tools/macos_arm64-cross-release_buildenv.sh setup
         env:
           BUILDENV_BASEPATH: /Users/runner/buildenv
 
@@ -62,11 +64,9 @@ jobs:
       - name: Build
         run: cmake --build build
 
-      - name: Test OneLibrary
-        run: |
-          cmake --build build --target mobimixxx-onelibrary-check
-          "$(find build -name mobimixxx-onelibrary-check -type f -perm -u+x | head -1)" \
-            tools/mobimixxx/fixtures/onelibrary-test.db
+      # Built only: an Apple Silicon program cannot run on this Intel runner
+      - name: Build the OneLibrary check
+        run: cmake --build build --target mobimixxx-onelibrary-check
 
       - name: Package
         run: |
