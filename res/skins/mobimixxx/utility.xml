@@ -12,6 +12,7 @@
             <PushButton><ObjectName>UtilTab</ObjectName><Size>230f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>BROWSE AND SCREEN</Text></State><State><Number>1</Number><Text>BROWSE AND SCREEN</Text></State><Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilTab</ObjectName><Size>230f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>REC AND SET</Text></State><State><Number>1</Number><Text>REC AND SET</Text></State><Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <PushButton><ObjectName>UtilTab</ObjectName><Size>230f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>USB STICK</Text></State><State><Number>1</Number><Text>USB STICK</Text></State><Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+            <PushButton><ObjectName>UtilTab</ObjectName><Size>230f,44f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>GIG PROFILE</Text></State><State><Number>1</Number><Text>GIG PROFILE</Text></State><Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             <WidgetGroup><Size>0me,0min</Size></WidgetGroup>
           </Children>
         </WidgetGroup>
@@ -273,6 +274,42 @@
               <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>TIME</Text></State><State><Number>1</Number><Text>TIME</Text></State><Connection><ConfigKey>[mobimixxx],waveform_divisions</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
             </Children>
           </WidgetGroup>
+          </Children>
+        </WidgetGroup>
+        <!-- GIG PROFILE: practising for the players at a gig -->
+        <WidgetGroup>
+          <ObjectName>UtilPage</ObjectName><Layout>vertical</Layout><SizePolicy>me,me</SizePolicy>
+          <Connection><ConfigKey>[mobimixxx],utility_page</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+          <Children>
+            <Label><ObjectName>UtilNote</ObjectName><Size>0me,30f</Size><Text>What does the gig have? One touch sets the screen and browsing of those players.</Text></Label>
+            <WidgetGroup>
+              <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><PushButton><ObjectName>GigProfile</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>XDJ-AZ</Text></State><State><Number>1</Number><Text>XDJ-AZ</Text></State><Connection><ConfigKey>[mobimixxx],gig_profile</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GigProfile</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>CDJ-3000 + DJM</Text></State><State><Number>1</Number><Text>CDJ-3000 + DJM</Text></State><Connection><ConfigKey>[mobimixxx],gig_profile</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GigProfile</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>CDJ-2000NXS2 + DJM</Text></State><State><Number>1</Number><Text>CDJ-2000NXS2 + DJM</Text></State><Connection><ConfigKey>[mobimixxx],gig_profile</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+            </WidgetGroup>
+            <WidgetGroup>
+              <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><PushButton><ObjectName>GigProfile</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>XDJ-RX3</Text></State><State><Number>1</Number><Text>XDJ-RX3</Text></State><Connection><ConfigKey>[mobimixxx],gig_profile</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GigProfile</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>XDJ-RX2 / XDJ-RR</Text></State><State><Number>1</Number><Text>XDJ-RX2 / XDJ-RR</Text></State><Connection><ConfigKey>[mobimixxx],gig_profile</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>GigProfile</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>CDJ-2000 / NXS</Text></State><State><Number>1</Number><Text>CDJ-2000 / NXS</Text></State><Connection><ConfigKey>[mobimixxx],gig_profile</ConfigKey><Transform><IsEqual>5</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+            </WidgetGroup>
+            <WidgetGroup>
+              <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><WidgetGroup><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy><Connection><ConfigKey>[mobimixxx],gig_saved_1</ConfigKey><BindProperty>enabled</BindProperty></Connection><Children><PushButton><ObjectName>GigProfile</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>MY GIG 1</Text></State><State><Number>1</Number><Text>MY GIG 1</Text></State><Connection><ConfigKey>[mobimixxx],gig_profile</ConfigKey><Transform><IsEqual>6</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children></WidgetGroup><WidgetGroup><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy><Connection><ConfigKey>[mobimixxx],gig_saved_2</ConfigKey><BindProperty>enabled</BindProperty></Connection><Children><PushButton><ObjectName>GigProfile</ObjectName><Size>0me,56f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>MY GIG 2</Text></State><State><Number>1</Number><Text>MY GIG 2</Text></State><Connection><ConfigKey>[mobimixxx],gig_profile</ConfigKey><Transform><IsEqual>7</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children></WidgetGroup></Children>
+            </WidgetGroup>
+
+            <WidgetGroup>
+              <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children>
+                <Label><ObjectName>UtilCaption</ObjectName><Size>190f,43f</Size><Text>MATCH THE PLAYERS</Text></Label>
+                <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>OFF</Text></State><State><Number>1</Number><Text>OFF</Text></State><Connection><ConfigKey>[mobimixxx],gig_match</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+                <PushButton><ObjectName>UtilToggle</ObjectName><Size>0me,43f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>ON</Text></State><State><Number>1</Number><Text>ON</Text></State><Connection><ConfigKey>[mobimixxx],gig_match</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+              </Children>
+            </WidgetGroup>
+            <Label><ObjectName>UtilNote</ObjectName><Size>0me,48f</Size><Text>MATCH THE PLAYERS leaves out what the players on SCREEN do not have: stems (no AlphaTheta standalone player plays them), and hot cues past their own (8; 3 on a CDJ-2000 or NXS).</Text></Label>
+            <WidgetGroup>
+              <ObjectName>UtilRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+              <Children><PushButton><ObjectName>UtilAction</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SAVE AS MY GIG 1</Text></State><Connection><ConfigKey>[mobimixxx],gig_save</ConfigKey><Transform><IsEqual>6</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>UtilAction</ObjectName><Size>0me,48f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>SAVE AS MY GIG 2</Text></State><Connection><ConfigKey>[mobimixxx],gig_save</ConfigKey><Transform><IsEqual>7</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+            </WidgetGroup>
+            <Label><ObjectName>UtilNote</ObjectName><Size>0me,30f</Size><Text>MY GIG keeps the screen, browsing and the player settings as they are now, for a setup of your own.</Text></Label>
+            <WidgetGroup><Size>0me,0me</Size></WidgetGroup>
           </Children>
         </WidgetGroup>
         <!-- USB STICK: checking a stick before a gig -->

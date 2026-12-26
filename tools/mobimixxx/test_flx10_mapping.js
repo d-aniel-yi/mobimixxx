@@ -142,6 +142,19 @@ test("the tempo slider is faster at the bottom whatever Mixxx's slider direction
         assert.strictEqual(values.get("[Channel1],rate"), rate);
     });
 });
+test("a gig profile leaves out the hot cues the players do not have", () => {
+    engine.setValue("[Channel1]", "hotcue_4_status", 1);
+    engine.setValue("[Channel1]", "hotcue_4_color", 0xFF0000);
+    engine.setValue("[mobimixxx]", "hotcue_limit", 3);
+    assert.strictEqual(lights.get((0x97 << 8) | 3), 0, "D dark, as on a CDJ-2000");
+    engine.setValue("[Channel1]", "hotcue_4_activate", 0);
+    press(0x97, 3);
+    assert.strictEqual(engine.getValue("[Channel1]", "hotcue_4_activate"), 0, "D does nothing");
+    press(0x97, 3, 0);
+    engine.setValue("[mobimixxx]", "hotcue_limit", 0);
+    assert.notStrictEqual(lights.get((0x97 << 8) | 3), 0, "D back");
+    engine.setValue("[Channel1]", "hotcue_4_status", 0);
+});
 test("a hot cue bank on the deck takes over the HOT CUE pads", () => {
     const ownColors = engine.getValue("[mobimixxx]", "hotcue_color");
     for (let pad = 1; pad <= 16; pad++) { engine.setValue("[mobimixxx]", `hot_cue_bank_color_1_${pad}`, -1); }
