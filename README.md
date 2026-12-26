@@ -167,8 +167,7 @@ So 52 of the 54 rows that apply are there, and 50 work exactly as on the
 players. Writing back to the stick works for export.pdb and OneLibrary
 sticks (see [Known limits](#known-limits) for what is not written yet).
 
-The **Close** rows: browse categories, where FOLDER shows only the folders
-that hold tracks from rekordbox, and the other players' screens and menus.
+The **Close** rows: the other players' screens and menus.
 **Missing**: jog display brightness from the app, and booth/mic output
 settings.
 
@@ -228,6 +227,10 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   DATE ADDED, LABEL, REMIXER, ORIGINAL ARTIST, COLOR, TIME, BITRATE, FILE
   NAME, COMMENTS**, **DJ PLAY COUNT** and **HOT CUE BANK**; ONLY MATCHING by key or
   BPM; a **preview** column; text sizes S, M, L.
+- **FOLDER** is a tree of the stick, as on a player, with every audio file:
+  files rekordbox did not export load as plain files (mobimixxx analyses
+  them; no grid, cues or writing back from rekordbox). **♪ files here** lists
+  the files right in a folder that also holds folders.
 - **BROWSE styles**, for using it like a newer or an older player, or for
   practising on a limited one (UTILITY > BROWSE AND SCREEN):
 
