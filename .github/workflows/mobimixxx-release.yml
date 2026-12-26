@@ -48,7 +48,27 @@ jobs:
             docs/mobimixxx/CHANGELOG.md > notes.md
           [ -s notes.md ] || { echo "::error::No changelog for v$version"; exit 1; }
 
+      # Untested on real hardware, so added when they built, never waited for
+      - name: Add the macOS and Linux builds that passed
+        run: |
+          extra=()
+          for pair in "mobimixxx-macos.yml mobimixxx-macos-arm64" \
+                      "mobimixxx-linux.yml mobimixxx-linux-x64" \
+                      "mobimixxx-linux.yml mobimixxx-linux-arm64"; do
+            set -- $pair
+            run=$(gh run list --workflow "$1" --commit "$GITHUB_SHA" \
+              --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+            if [ -n "$run" ] && gh run download "$run" --name "$2" --dir "extra/$2"; then
+              extra+=("$(ls extra/$2/* | head -1)")
+            else
+              echo "::warning::No passed $2 build of this commit: published without it"
+            fi
+          done
+          : > extra.txt
+          if [ ${#extra[@]} -gt 0 ]; then printf '%s\n' "${extra[@]}" > extra.txt; fi
+
       - name: Publish
         run: |
-          gh release create "v$version" mobimixxx-windows-x64.zip \
+          mapfile -t extra < extra.txt
+          gh release create "v$version" mobimixxx-windows-x64.zip "${extra[@]}" \
             --target "$GITHUB_SHA" --latest --title "mobimixxx $version" --notes-file notes.md

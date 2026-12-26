@@ -1,0 +1,89 @@
+name: mobimixxx Linux
+
+# Untested on real hardware: built and checked here so it keeps building.
+# x64 for a Linux PC, arm64 for a Linux VM on an Apple Silicon Mac.
+
+on:
+  push:
+    branches: [mobimixxx]
+  pull_request:
+    branches: [mobimixxx]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobimixxx-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            os: ubuntu-24.04
+          - arch: arm64
+            os: ubuntu-24.04-arm
+    name: linux-${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Test the FLX10 mapping
+        run: node tools/mobimixxx/test_flx10_mapping.js
+
+      - name: Set up build environment
+        run: tools/debian_buildenv.sh setup
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_INSTALL_PREFIX=/usr
+          -DBUILD_TESTING=OFF
+          -DBUILD_BENCH=OFF
+          -DDEBUG_ASSERTIONS_FATAL=OFF
+          -DINSTALL_USER_UDEV_RULES=OFF
+          -DQT6=ON
+          -DQML=ON
+          -DBULK=ON
+          -DFFMPEG=ON
+          -DSTEM=ON
+          -DHID=ON
+          -DKEYFINDER=ON
+          -DLOCALECOMPARE=ON
+          -DMAD=ON
+          -DMODPLUG=ON
+          -DOPUS=ON
+          -DWAVPACK=ON
+
+      - name: Build
+        run: cmake --build build --parallel "$(nproc)"
+
+      - name: Test OneLibrary
+        run: |
+          cmake --build build --target mobimixxx-onelibrary-check
+          "$(find build -name mobimixxx-onelibrary-check -type f -perm -u+x | head -1)" \
+            tools/mobimixxx/fixtures/onelibrary-test.db
+
+      - name: Package
+        run: |
+          grep -Eq '^STEM:[A-Z]+=(ON|TRUE|1)$' build/CMakeCache.txt || { echo "::error::STEM is not enabled"; exit 1; }
+          (cd build && cpack -G DEB)
+          deb=$(ls build/*.deb | head -1)
+          dpkg-deb --contents "$deb" | grep -q "skins/mobimixxx/skin.xml" || { echo "::error::The mobimixxx skin is missing"; exit 1; }
+          dpkg-deb --contents "$deb" | grep -q "mobimixxx-DDJ-FLX10.midi.xml" || { echo "::error::The FLX10 mapping is missing"; exit 1; }
+          mkdir -p out && cp "$deb" "out/mobimixxx-linux-${{ matrix.arch }}.deb"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mobimixxx-linux-${{ matrix.arch }}
+          path: out
+          if-no-files-found: error
+          retention-days: 30

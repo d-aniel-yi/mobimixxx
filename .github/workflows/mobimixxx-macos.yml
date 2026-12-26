@@ -1,0 +1,96 @@
+name: mobimixxx macOS
+
+# Untested on real hardware: built and checked here so it keeps building.
+# Apple Silicon only, and not signed: macOS asks before opening it the first
+# time (right-click > Open).
+
+on:
+  push:
+    branches: [mobimixxx]
+  pull_request:
+    branches: [mobimixxx]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobimixxx-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos-arm64:
+    runs-on: macos-15
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Test the FLX10 mapping
+        run: node tools/mobimixxx/test_flx10_mapping.js
+
+      # Mixxx's libraries for Apple Silicon, from downloads.mixxx.org
+      - name: Set up build environment
+        run: tools/macos_release_buildenv.sh setup
+        env:
+          BUILDENV_BASEPATH: /Users/runner/buildenv
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_PREFIX_PATH="${CMAKE_PREFIX_PATH}"
+          -DVCPKG_TARGET_TRIPLET=arm64-osx-min1100-release
+          -DBUILD_TESTING=OFF
+          -DBUILD_BENCH=OFF
+          -DDEBUG_ASSERTIONS_FATAL=OFF
+          -DMACOS_BUNDLE=ON
+          -DCOREAUDIO=ON
+          -DQT6=ON
+          -DQML=ON
+          -DBULK=ON
+          -DFFMPEG=ON
+          -DSTEM=ON
+          -DHID=ON
+          -DHSS1394=ON
+          -DKEYFINDER=ON
+          -DMODPLUG=ON
+          -DOPUS=ON
+          -DWAVPACK=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test OneLibrary
+        run: |
+          cmake --build build --target mobimixxx-onelibrary-check
+          "$(find build -name mobimixxx-onelibrary-check -type f -perm -u+x | head -1)" \
+            tools/mobimixxx/fixtures/onelibrary-test.db
+
+      - name: Package
+        run: |
+          grep -Eq '^STEM:[A-Z]+=(ON|TRUE|1)$' build/CMakeCache.txt || { echo "::error::STEM is not enabled"; exit 1; }
+          # hdiutil is sometimes busy on the runners; try again
+          for attempt in 1 2 3 4 5 6; do
+            (cd build && cpack -G DragNDrop) && break
+            sleep 5
+          done
+          dmg=$(ls build/*.dmg | head -1)
+          [ -n "$dmg" ] || { echo "::error::No DMG"; exit 1; }
+          mkdir -p out && cp "$dmg" out/mobimixxx-macos-arm64.dmg
+
+      - name: Check the app
+        run: |
+          mount=$(hdiutil attach -nobrowse -readonly out/mobimixxx-macos-arm64.dmg | tail -1 | cut -f3)
+          app=$(find "$mount" -maxdepth 1 -name "*.app" | head -1)
+          find "$app" -path "*skins/mobimixxx/skin.xml" | grep -q . || { echo "::error::The mobimixxx skin is missing"; exit 1; }
+          find "$app" -name "mobimixxx-DDJ-FLX10.midi.xml" | grep -q . || { echo "::error::The FLX10 mapping is missing"; exit 1; }
+          hdiutil detach "$mount"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mobimixxx-macos-arm64
+          path: out
+          if-no-files-found: error
+          retention-days: 30
