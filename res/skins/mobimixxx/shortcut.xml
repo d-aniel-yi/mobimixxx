@@ -1,0 +1,72 @@
+<!--
+  mobimixxx: the [SHORTCUT] screen of the CDJ-3000 and XDJ-AZ: the settings
+  used most during a set at a touch, over the bottom of the screen.
+-->
+<Template>
+  <WidgetGroup>
+    <ObjectName>Shortcut</ObjectName><Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+    <Connection><ConfigKey>[mobimixxx],shortcut</ConfigKey><BindProperty>visible</BindProperty></Connection>
+    <Children>
+      <WidgetGroup>
+        <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+        <Children>
+          <Label><ObjectName>ShortcutTitle</ObjectName><Size>0me,32f</Size><Text>SHORTCUT</Text></Label>
+          <PushButton><ObjectName>ShortcutClose</ObjectName><Size>100f,32f</Size><NumberStates>1</NumberStates><State><Number>0</Number><Text>CLOSE</Text></State><Connection><ConfigKey>[mobimixxx],shortcut</ConfigKey><Transform><Not/></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton>
+        </Children>
+      </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>ShortcutRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+        <Children>
+          <WidgetGroup>
+            <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+            <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+            <Children><Label><ObjectName>ShortcutDeck</ObjectName><Size>70f,52f</Size><Text>DECK 1</Text></Label><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>QUANTIZE</Text></State><State><Number>1</Number><Text>QUANTIZE</Text></State><Connection><ConfigKey>[Channel1],quantize</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>SLIP</Text></State><State><Number>1</Number><Text>SLIP</Text></State><Connection><ConfigKey>[Channel1],slip_enabled</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>MASTER TEMPO</Text></State><State><Number>1</Number><Text>MASTER TEMPO</Text></State><Connection><ConfigKey>[Channel1],keylock</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+          </WidgetGroup>
+          <WidgetGroup>
+            <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+            <Connection><ConfigKey>[mobimixxx],left_deck</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+            <Children><Label><ObjectName>ShortcutDeck</ObjectName><Size>70f,52f</Size><Text>DECK 3</Text></Label><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>QUANTIZE</Text></State><State><Number>1</Number><Text>QUANTIZE</Text></State><Connection><ConfigKey>[Channel3],quantize</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>SLIP</Text></State><State><Number>1</Number><Text>SLIP</Text></State><Connection><ConfigKey>[Channel3],slip_enabled</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>MASTER TEMPO</Text></State><State><Number>1</Number><Text>MASTER TEMPO</Text></State><Connection><ConfigKey>[Channel3],keylock</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+          </WidgetGroup>
+          <WidgetGroup>
+            <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+            <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+            <Children><Label><ObjectName>ShortcutDeck</ObjectName><Size>70f,52f</Size><Text>DECK 2</Text></Label><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>QUANTIZE</Text></State><State><Number>1</Number><Text>QUANTIZE</Text></State><Connection><ConfigKey>[Channel2],quantize</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>SLIP</Text></State><State><Number>1</Number><Text>SLIP</Text></State><Connection><ConfigKey>[Channel2],slip_enabled</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>MASTER TEMPO</Text></State><State><Number>1</Number><Text>MASTER TEMPO</Text></State><Connection><ConfigKey>[Channel2],keylock</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+          </WidgetGroup>
+          <WidgetGroup>
+            <Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+            <Connection><ConfigKey>[mobimixxx],right_deck</ConfigKey><Transform><IsEqual>4</IsEqual></Transform><BindProperty>visible</BindProperty></Connection>
+            <Children><Label><ObjectName>ShortcutDeck</ObjectName><Size>70f,52f</Size><Text>DECK 4</Text></Label><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>QUANTIZE</Text></State><State><Number>1</Number><Text>QUANTIZE</Text></State><Connection><ConfigKey>[Channel4],quantize</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>SLIP</Text></State><State><Number>1</Number><Text>SLIP</Text></State><Connection><ConfigKey>[Channel4],slip_enabled</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,52f</Size><NumberStates>2</NumberStates><State><Number>0</Number><Text>MASTER TEMPO</Text></State><State><Number>1</Number><Text>MASTER TEMPO</Text></State><Connection><ConfigKey>[Channel4],keylock</ConfigKey><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children>
+          </WidgetGroup>
+        </Children>
+      </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>ShortcutRow</ObjectName><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy>
+        <Children><WidgetGroup><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy><Children><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>QUANTIZE BEAT VALUE
+1/8</Text></State><State><Number>1</Number><Text>QUANTIZE BEAT VALUE
+1/8</Text></State><Connection><ConfigKey>[mobimixxx],quantize_beat</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],quantize_beat</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>QUANTIZE BEAT VALUE
+1/4</Text></State><State><Number>1</Number><Text>QUANTIZE BEAT VALUE
+1/4</Text></State><Connection><ConfigKey>[mobimixxx],quantize_beat</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],quantize_beat</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>QUANTIZE BEAT VALUE
+1/2</Text></State><State><Number>1</Number><Text>QUANTIZE BEAT VALUE
+1/2</Text></State><Connection><ConfigKey>[mobimixxx],quantize_beat</ConfigKey><Transform><IsEqual>2</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],quantize_beat</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>QUANTIZE BEAT VALUE
+1</Text></State><State><Number>1</Number><Text>QUANTIZE BEAT VALUE
+1</Text></State><Connection><ConfigKey>[mobimixxx],quantize_beat</ConfigKey><Transform><IsEqual>3</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],quantize_beat</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children></WidgetGroup><WidgetGroup><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy><Children><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>PLAY MODE
+SINGLE</Text></State><State><Number>1</Number><Text>PLAY MODE
+SINGLE</Text></State><Connection><ConfigKey>[mobimixxx],play_mode</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],play_mode</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>PLAY MODE
+CONTINUE</Text></State><State><Number>1</Number><Text>PLAY MODE
+CONTINUE</Text></State><Connection><ConfigKey>[mobimixxx],play_mode</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],play_mode</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children></WidgetGroup><WidgetGroup><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy><Children><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>HOT CUE AUTO LOAD
+OFF</Text></State><State><Number>1</Number><Text>HOT CUE AUTO LOAD
+OFF</Text></State><Connection><ConfigKey>[mobimixxx],hotcue_auto_load</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],hotcue_auto_load</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>HOT CUE AUTO LOAD
+ON</Text></State><State><Number>1</Number><Text>HOT CUE AUTO LOAD
+ON</Text></State><Connection><ConfigKey>[mobimixxx],hotcue_auto_load</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],hotcue_auto_load</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children></WidgetGroup><WidgetGroup><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy><Children><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>AUTO CUE
+OFF</Text></State><State><Number>1</Number><Text>AUTO CUE
+OFF</Text></State><Connection><ConfigKey>[mobimixxx],auto_cue</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],auto_cue</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>AUTO CUE
+ON</Text></State><State><Number>1</Number><Text>AUTO CUE
+ON</Text></State><Connection><ConfigKey>[mobimixxx],auto_cue</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],auto_cue</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children></WidgetGroup><WidgetGroup><Layout>horizontal</Layout><SizePolicy>me,f</SizePolicy><Children><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>LOAD LOCK
+UNLOCK</Text></State><State><Number>1</Number><Text>LOAD LOCK
+UNLOCK</Text></State><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton><PushButton><ObjectName>ShortcutTile</ObjectName><Size>0me,58f</Size><NumberStates>2</NumberStates><Choice>true</Choice><State><Number>0</Number><Text>LOAD LOCK
+LOCK</Text></State><State><Number>1</Number><Text>LOAD LOCK
+LOCK</Text></State><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>1</IsEqual></Transform><BindProperty>visible</BindProperty></Connection><Connection><ConfigKey>[mobimixxx],load_lock</ConfigKey><Transform><IsEqual>0</IsEqual></Transform><ButtonState>LeftButton</ButtonState></Connection></PushButton></Children></WidgetGroup></Children>
+      </WidgetGroup>
+    </Children>
+  </WidgetGroup>
+</Template>

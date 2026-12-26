@@ -203,3 +203,23 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #TouchHotcue { font-size: 15px; font-weight: bold; border: 1px solid #333333; border-radius: 4px; color: #707070; background-color: #161616; }
 #TouchHotcue[light="true"] { color: #000000; }
 #TouchHotcue[dark="true"] { color: #ffffff; }
+
+/* The older players' UTILITY list */
+#PlayerUtil { background-color: #000000; padding: 8px 40px; }
+#PlayerUtilTitle { font-size: 18px; font-weight: bold; color: #ffffff; background-color: #1a58c9; padding-left: 12px; }
+#PlayerUtilList { qproperty-layoutSpacing: 0; }
+#PlayerUtilRow { border-bottom: 1px solid #22324f; }
+#PlayerUtilCaption { font-size: 18px; color: #e0e0e0; padding-left: 12px; }
+#PlayerUtilValue { font-size: 18px; font-weight: bold; color: #ffffff; background-color: transparent; border: none; text-align: right; padding-right: 12px; }
+#PlayerUtilValue:pressed { background-color: #1a58c9; }
+#PlayerUtilAction { font-size: 16px; font-weight: bold; border: 1px solid #22324f; border-radius: 4px; color: #e0e0e0; background-color: #0b1220; margin: 4px; }
+
+/* SHORTCUT */
+#Shortcut { background-color: #101010; border-top: 2px solid #1e86ff; padding: 6px; qproperty-layoutSpacing: 6; }
+#ShortcutTitle { font-size: 15px; font-weight: bold; color: #ffffff; }
+#ShortcutClose, #StatusShortcut { font-size: 12px; font-weight: bold; border: 1px solid #333333; border-radius: 3px; color: #d0d0d0; background-color: #1c1c1c; }
+#StatusShortcut[displayValue="1"] { color: #ffffff; background-color: #1e86ff; border-color: #1e86ff; }
+#ShortcutRow { qproperty-layoutSpacing: 6; }
+#ShortcutDeck { font-size: 13px; font-weight: bold; color: #9a9a9a; }
+#ShortcutTile { font-size: 14px; font-weight: bold; border: 1px solid #333333; border-radius: 4px; color: #e0e0e0; background-color: #1c1c1c; }
+#ShortcutTile[displayValue="1"] { color: #ffffff; background-color: #1e86ff; border-color: #1e86ff; }

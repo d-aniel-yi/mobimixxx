@@ -13,6 +13,7 @@
 #endif
 #include "control/controlindicatortimer.h"
 #include "control/controlobject.h"
+#include "control/controlpushbutton.h"
 #include "controllers/controllermanager.h"
 #include "controllers/keyboard/keyboardeventfilter.h"
 #include "database/mixxxdb.h"
@@ -492,33 +493,43 @@ void CoreServices::createStandaloneControls() {
                 persist,
                 defaultValue));
     };
+    // On/off settings flipped by a skin button: toggle buttons, as skins make
+    // their own, so a touch turns them on as well as off
+    const auto addToggle = [this](const char* item, double defaultValue, bool persist) {
+        auto pButton = std::make_unique<ControlPushButton>(
+                ConfigKey(QStringLiteral("[mobimixxx]"), QString::fromLatin1(item)),
+                persist,
+                defaultValue);
+        pButton->setButtonMode(mixxx::control::ButtonMode::Toggle);
+        m_standaloneControls.push_back(std::move(pButton));
+    };
     // Settings
     add("hotcue_gate", 0, true);
     add("quantize_beat", 3, true); // 1/8, 1/4, 1/2, 1 beat
-    add("show_preview", 1, true);
-    add("auto_cue", 1, true);
+    addToggle("show_preview", 1, true);
+    addToggle("auto_cue", 1, true);
     add("play_mode", 0, true); // 0 SINGLE, 1 CONTINUE
     add("xfader_curve", 0, true); // CURVE 1 to 3, as on a DJM
     add("fader_curve", 1, true);
     add("waveform_divisions", 1, true); // 0 time scale, 1 phrases
-    add("hotcue_color", 1, true); // pads in the cues' own colours
+    addToggle("hotcue_color", 1, true); // pads in the cues' own colours
     add("rec_to", 0, true);       // REC: 0 this computer, 1 also the USB stick
     add("touch_pads", 0, true);   // TOUCH PADS under the decks, to play without a controller
     add("rec_format", 0, true);   // REC: 0 WAV, 1 FLAC, 2 MP3 (320 kbps)
-    add("hotcue_auto_load", 1, true);
+    addToggle("hotcue_auto_load", 1, true);
     add("eq_mode", 1, false); // 0 EQ, 1 ISO; set from the decks' EQs at start
     add("talkover", 2, true); // OFF, -24, -18, -12, -6 dB, as on a DJM
-    add("smart_cue", 0, true);
+    addToggle("smart_cue", 0, true);
     // What may be written to the stick, and whether to ask first
     for (const char* item : {"write_cues", "write_history", "write_mysettings",
                  "write_rating", "write_taglist", "write_ask"}) {
-        add(item, 1, true);
+        addToggle(item, 1, true);
     }
     add("auto_cue_level", 0, true); // Memory Cue, Hot Cue, -78 to -36 dB
     add("jog_bend", 1, true);
     add("vinyl_brake", 0, true);
     add("vinyl_start", 0, true);
-    add("my_settings_auto", 0, true);
+    addToggle("my_settings_auto", 0, true);
     // LOAD LOCK: no loading onto a deck that plays. Kept in the setting the
     // library reads.
     add("load_lock", 1, true);
@@ -626,7 +637,10 @@ void CoreServices::createStandaloneControls() {
     // Not kept: which page of UTILITY, what the browse screen shows beside
     // the tracks (0 the playlists, 1 the list), and the categories it offers
     // (menu_count of them in menu_0 onwards, as RekordboxFeature::Category)
+    addToggle("utility", 0, false);      // UTILITY open (the skins set it too)
     add("utility_page", 0, false);
+    add("utility_full", 0, false); // older players' UTILITY: the full mobimixxx one instead of the list
+    addToggle("shortcut", 0, false);     // CDJ-3000 / XDJ-AZ SHORTCUT panel
     add("browse_panel", 0, false);
     add("menu_count", 0, false);
     for (int i = 0; i < 16; ++i) {

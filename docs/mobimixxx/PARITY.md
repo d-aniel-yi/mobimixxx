@@ -90,4 +90,4 @@ For practice only; laid out from each player's manual, in original graphics.
 | XDJ-RX2 / XDJ-RR | Close | Details on top, stacked waveforms, both whole tracks |
 | CDJ-2000 / XDJ-700 | Close | Blue waveform, white whole track, MASTER/SYNC lamps |
 | CDJ-3000 | Close | Artwork, key, phrases, phase meter, hot cue grid |
-| Menus beyond browsing | Missing | Each player's own menus and settings pages; UTILITY stays mobimixxx's |
+| Menus beyond browsing | Close | 0.22.0: the older players' UTILITY list (CDJ-2000NXS2 / XDJ-1000MK2, XDJ-RX2 / XDJ-RR, CDJ-2000) and the CDJ-3000 / XDJ-AZ SHORTCUT screen, with the settings mobimixxx has. Items mobimixxx has no use for (LANGUAGE, LCD BRIGHTNESS, DIGITAL OUT and the like) are left out; the XDJ-RX3 keeps mobimixxx's UTILITY |
