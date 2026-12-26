@@ -8,8 +8,9 @@
 # https://github.com/actions/labeler
 
 name: "Pull Request Labeler"
+# mobimixxx: Mixxx's labels are not set up here, so run by hand only
 on:
-  - pull_request_target
+  workflow_dispatch:
 
 permissions:
   contents: read
