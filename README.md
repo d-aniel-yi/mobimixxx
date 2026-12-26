@@ -135,8 +135,10 @@ of memory, and a touch screen instead of a mouse.
 every change but have **not been tried with a stick or the FLX10**, so
 expect rough edges, and please report what you find:
 
-- They install under Mixxx's own name (`Mixxx.app`, the `mixxx` package),
-  so they replace a regular Mixxx install, and share its settings folder.
+- They install under their own name, beside a regular Mixxx, with their
+  own settings: `mobimixxx.app`, with its settings in
+  `~/Library/Application Support/mobimixxx`; the `mobimixxx` package, which
+  installs the `mobimixxx` program and keeps its settings in `~/.mobimixxx`.
 - The macOS app is not signed: the first time, right-click it and choose
   Open.
 - Whether the FLX10's sound and MIDI work there without Pioneer's driver

@@ -164,6 +164,11 @@ VSyncThread::VSyncMode upgradeDeprecatedVSyncModes(int configVSyncMode) {
 
 // We return the UserSettings here because we have to make changes to the
 // configuration and the location of the file may change between releases.
+namespace {
+// mobimixxx keeps its own settings folder, apart from any Mixxx install
+constexpr bool kTakeOldMixxxSettings = false;
+} // namespace
+
 UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
 
 /*  Pre-1.7.0:
@@ -322,7 +327,8 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
         qDebug() << "Config version is empty, trying to read pre-1.9.0 config";
         // Try to read the config from the pre-1.9.0 final directory on OS X (we moved it in 1.9.0 final)
         QScopedPointer<QFile> oldConfigFile(new QFile(QDir::homePath().append("/").append(".mixxx/mixxx.cfg")));
-        if (oldConfigFile->exists() && ! CmdlineArgs::Instance().getSettingsPathSet()) {
+        // mobimixxx: never takes over an old Mixxx's settings
+        if (kTakeOldMixxxSettings && oldConfigFile->exists() && ! CmdlineArgs::Instance().getSettingsPathSet()) {
             qDebug() << "Found pre-1.9.0 config for OS X";
             // Note: We changed MIXXX_SETTINGS_PATH in 1.9.0 final on OS X so
             // it must be hardcoded to ".mixxx" here for legacy.
@@ -339,7 +345,8 @@ UserSettingsPointer Upgrade::versionUpgrade(const QString& settingsPath) {
         qDebug() << "Config version is empty, trying to read pre-1.12.0 config";
         // Try to read the config from the pre-1.12.0 final directory on Windows (we moved it in 1.12.0 final)
         QScopedPointer<QFile> oldConfigFile(new QFile(QDir::homePath().append("/Local Settings/Application Data/Mixxx/mixxx.cfg")));
-        if (oldConfigFile->exists() && ! CmdlineArgs::Instance().getSettingsPathSet()) {
+        // mobimixxx: never takes over an old Mixxx's settings
+        if (kTakeOldMixxxSettings && oldConfigFile->exists() && ! CmdlineArgs::Instance().getSettingsPathSet()) {
             qDebug() << "Found pre-1.12.0 config for Windows";
             // Note: We changed MIXXX_SETTINGS_PATH in 1.12.0 final on Windows
             // so it must be hardcoded to "Local Settings/Application

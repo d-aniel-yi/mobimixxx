@@ -66,7 +66,10 @@ QString computeResourcePathImpl() {
             }
         }
 #if defined(__UNIX__)
-        else if (mixxxDir.cd(QStringLiteral("../share/mixxx"))) {
+        // mobimixxx installs its files as share/mobimixxx
+        else if (mixxxDir.cd(QStringLiteral("../share/mobimixxx"))) {
+            qResourcePath = mixxxDir.absolutePath();
+        } else if (mixxxDir.cd(QStringLiteral("../share/mixxx"))) {
             qResourcePath = mixxxDir.absolutePath();
         }
 #elif defined(__WINDOWS__)

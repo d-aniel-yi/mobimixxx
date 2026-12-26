@@ -587,6 +587,13 @@ elseif(APPLE)
 endif()
 
 project(mixxx VERSION 2.6.0 LANGUAGES C CXX)
+# mobimixxx's own version, for the macOS app and the Linux package
+file(
+  STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/res/skins/mobimixxx/version.txt"
+  MOBIMIXXX_VERSION
+  LIMIT_COUNT 1
+)
+string(STRIP "${MOBIMIXXX_VERSION}" MOBIMIXXX_VERSION)
 # Work around missing version suffixes support https://gitlab.kitware.com/cmake/cmake/-/issues/16716
 set(MIXXX_VERSION_PRERELEASE "beta") # set to "alpha" "beta" or ""
 
@@ -2163,7 +2170,8 @@ target_include_directories(
 )
 if(UNIX AND NOT APPLE)
   target_sources(mixxx-lib PRIVATE src/util/rlimit.cpp)
-  set(MIXXX_SETTINGS_PATH ".mixxx/")
+  # mobimixxx: its own settings, apart from an installed Mixxx's ~/.mixxx
+  set(MIXXX_SETTINGS_PATH ".mobimixxx/")
 endif()
 
 if(APPLE)
@@ -2375,13 +2383,13 @@ if(APPLE AND MACOS_BUNDLE)
   set(MIXXX_INSTALL_BINDIR "${CMAKE_INSTALL_BINDIR}")
   set(
     MACOS_BUNDLE_NAME
-    Mixxx
+    mobimixxx
     CACHE STRING
     "The macOS app bundle and executable name"
   )
   set(
     MACOS_BUNDLE_IDENTIFIER
-    org.mixxx.mixxx
+    house.djgrill.mobimixxx
     CACHE STRING
     "The macOS app bundle identifier"
   )
@@ -2405,9 +2413,16 @@ elseif(APPLE AND IOS)
   )
 elseif(UNIX)
   set(MIXXX_INSTALL_BINDIR "${CMAKE_INSTALL_BINDIR}")
-  set(MIXXX_INSTALL_DATADIR "${CMAKE_INSTALL_DATADIR}/${CMAKE_PROJECT_NAME}")
-  set(MIXXX_INSTALL_DOCDIR "${CMAKE_INSTALL_DOCDIR}")
-  set(MIXXX_INSTALL_LICENSEDIR "${CMAKE_INSTALL_DOCDIR}")
+  if(MIXXX_APPIMAGE)
+    set(MIXXX_INSTALL_DATADIR "${CMAKE_INSTALL_DATADIR}/${CMAKE_PROJECT_NAME}")
+    set(MIXXX_INSTALL_DOCDIR "${CMAKE_INSTALL_DOCDIR}")
+    set(MIXXX_INSTALL_LICENSEDIR "${CMAKE_INSTALL_DOCDIR}")
+  else()
+    # mobimixxx: its own program, files and docs, so it installs beside Mixxx
+    set(MIXXX_INSTALL_DATADIR "${CMAKE_INSTALL_DATADIR}/mobimixxx")
+    set(MIXXX_INSTALL_DOCDIR "${CMAKE_INSTALL_DATAROOTDIR}/doc/mobimixxx")
+    set(MIXXX_INSTALL_LICENSEDIR "${MIXXX_INSTALL_DOCDIR}")
+  endif()
 endif()
 
 if(WIN32)
@@ -2510,8 +2525,8 @@ if(APPLE)
       DESTINATION ${MIXXX_INSTALL_DATADIR}
     )
 
-    set(MACOS_BUNDLE_VERSION "${CMAKE_PROJECT_VERSION}")
-    set(MACOS_BUNDLE_SHORTVERSION "${CMAKE_PROJECT_VERSION}")
+    set(MACOS_BUNDLE_VERSION "${MOBIMIXXX_VERSION}")
+    set(MACOS_BUNDLE_SHORTVERSION "${MOBIMIXXX_VERSION}")
 
     set_target_properties(
       mixxx
@@ -2522,6 +2537,10 @@ if(APPLE)
           "${CMAKE_CURRENT_SOURCE_DIR}/packaging/macos/Info.plist.in"
     )
   endif()
+endif()
+
+if(UNIX AND NOT APPLE AND NOT MIXXX_APPIMAGE)
+  set_target_properties(mixxx PROPERTIES OUTPUT_NAME mobimixxx)
 endif()
 
 if(EMSCRIPTEN)
@@ -2665,9 +2684,18 @@ if(UNIX AND NOT APPLE)
   # to avoid installing two desktop files with the same name.
   if(NOT MIXXX_APPIMAGE)
     install(
-      FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.mixxx.Mixxx.desktop"
+      FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/mobimixxx.desktop"
       DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
     )
+    # mobimixxx's own icon
+    foreach(size 32 64 128 256 512)
+      install(
+        FILES
+          "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/mobimixxx-icons/${size}.png"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps"
+        RENAME "mobimixxx.png"
+      )
+    endforeach()
   endif()
 
   # AppImage-specific install rules (desktop file, shared libraries).
@@ -2675,19 +2703,22 @@ if(UNIX AND NOT APPLE)
     include("${CMAKE_CURRENT_SOURCE_DIR}/packaging/appimage/appimage.cmake")
   endif()
 
-  # Icon files for menu entry
-  install(
-    DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/images/icons/"
-    DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor"
-    # This file is for Windows.
-    PATTERN ic_mixxx.ico EXCLUDE
-    PATTERN ic_mobimixxx.ico EXCLUDE
-  )
+  # Icon files for menu entry (Mixxx's, for the AppImage)
+  if(MIXXX_APPIMAGE)
+    install(
+      DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/images/icons/"
+      DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor"
+      # This file is for Windows.
+      PATTERN ic_mixxx.ico EXCLUDE
+      PATTERN ic_mobimixxx.ico EXCLUDE
+    )
+  endif()
 
   # .metainfo.xml file for KDE/GNOME AppStream initiative.  The AppImage ships
   # the same metadata as org.mixxx.Mixxx.appdata.xml (see appimage.cmake), so
   # skip this copy there to avoid a duplicate install.
-  if(NOT MIXXX_APPIMAGE)
+  # mobimixxx: not installed, as it describes Mixxx
+  if(FALSE)
     install(
       FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/org.mixxx.Mixxx.metainfo.xml"
       DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo"
@@ -2750,7 +2781,7 @@ if(UNIX AND NOT APPLE)
       install(
         FILES "${CMAKE_CURRENT_SOURCE_DIR}/res/linux/mixxx-usb-uaccess.rules"
         DESTINATION "${MIXXX_UDEVDIR}/rules.d"
-        RENAME "69-mixxx-usb-uaccess.rules"
+        RENAME "69-mobimixxx-usb-uaccess.rules"
       )
     endif()
   endif()
@@ -5420,7 +5451,10 @@ else()
   set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "qttranslations5-l10n")
 endif()
 set(CPACK_DEBIAN_PACKAGE_SUGGESTS "pdf-viewer, pulseaudio-utils")
-set(CPACK_DEBIAN_PACKAGE_REPLACES "mixxx-data")
+# mobimixxx: its own package, which installs beside Mixxx
+set(CPACK_DEBIAN_PACKAGE_NAME "mobimixxx")
+set(CPACK_MOBIMIXXX_VERSION "${MOBIMIXXX_VERSION}")
+set(CPACK_DMG_VOLUME_NAME "mobimixxx")
 
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "")
 list(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS "fonts-open-sans")

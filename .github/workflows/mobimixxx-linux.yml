@@ -79,6 +79,13 @@ jobs:
           deb=$(ls build/*.deb | head -1)
           dpkg-deb --contents "$deb" | grep -q "skins/mobimixxx/skin.xml" || { echo "::error::The mobimixxx skin is missing"; exit 1; }
           dpkg-deb --contents "$deb" | grep -q "mobimixxx-DDJ-FLX10.midi.xml" || { echo "::error::The FLX10 mapping is missing"; exit 1; }
+          # Its own name, so it installs beside Mixxx
+          [ "$(dpkg-deb -f "$deb" Package)" = mobimixxx ] || { echo "::error::The package is not named mobimixxx"; exit 1; }
+          ver=$(dpkg-deb -f "$deb" Version); [ "${ver%-*}" = "$(head -1 res/skins/mobimixxx/version.txt | tr -d '[:space:]')" ] || { echo "::error::The package version is not mobimixxx's"; exit 1; }
+          dpkg-deb --contents "$deb" | grep -q " ./usr/bin/mobimixxx$" || { echo "::error::No /usr/bin/mobimixxx"; exit 1; }
+          if dpkg-deb --contents "$deb" | grep -E " ./usr/(bin/mixxx|share/mixxx/|share/doc/mixxx/|share/applications/org.mixxx)"; then
+            echo "::error::Files that would clash with Mixxx"; exit 1
+          fi
           mkdir -p out && cp "$deb" "out/mobimixxx-linux-${{ matrix.arch }}.deb"
 
       - uses: actions/upload-artifact@v7
