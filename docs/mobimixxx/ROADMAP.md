@@ -71,8 +71,9 @@ Ideas for once the players are matched.
    writing to a stick only ever replaces whole files (see StickWriter).
 3. **A screen for each player, for gig practice.** Done in 0.16.0 (see
    README, SCREEN); their menus in 0.22.0: the older players' UTILITY list
-   and the CDJ-3000 / XDJ-AZ SHORTCUT. Still open: the XDJ-RX3's own menu
-   layout, not yet confirmed from its manual.
+   and the CDJ-3000 / XDJ-AZ SHORTCUT; the XDJ-RX3's SHORTCUT, with
+   NEEDLE LOCK, in 0.26.0. Its UTILITY stays mobimixxx's own, as its menu
+   layout is not confirmed from its manual.
 4. **Record the mix.** Done in 0.18.0: REC to WAV, FLAC or MP3 320, copied
    whole to the stick when REC stops.
 5. **Tracklist export.** Done in 0.18.0: a text tracklist and a cue sheet

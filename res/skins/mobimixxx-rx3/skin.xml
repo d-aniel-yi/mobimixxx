@@ -126,6 +126,11 @@
     <WidgetGroup>
       <Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
       <Connection><ConfigKey>[mobimixxx],utility</ConfigKey><Transform><Not/></Transform><BindProperty>visible</BindProperty></Connection>
+      <Children><Template src="skin:../mobimixxx/shortcut.xml"/></Children>
+    </WidgetGroup>
+    <WidgetGroup>
+      <Layout>vertical</Layout><SizePolicy>me,f</SizePolicy>
+      <Connection><ConfigKey>[mobimixxx],utility</ConfigKey><Transform><Not/></Transform><BindProperty>visible</BindProperty></Connection>
       <Children><Template src="skin:../mobimixxx/grid.xml"/></Children>
     </WidgetGroup>
     <WidgetGroup>

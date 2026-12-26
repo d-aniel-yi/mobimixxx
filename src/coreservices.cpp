@@ -529,6 +529,7 @@ void CoreServices::createStandaloneControls() {
     add("jog_bend", 1, true);
     add("vinyl_brake", 0, true);
     add("vinyl_start", 0, true);
+    add("needle_lock", 0, true);  // NEEDLE LOCK: 1, a playing deck ignores touches on its whole track
     addToggle("my_settings_auto", 0, true);
     // LOAD LOCK: no loading onto a deck that plays. Kept in the setting the
     // library reads.

@@ -1,5 +1,12 @@
 # mobimixxx changes
 
+## v0.26.0
+
+- XDJ-RX3 screen: SHORTCUT in the status bar, as on the XDJ-AZ and
+  CDJ-3000, with a row of its own: NEEDLE LOCK, VINYL START and VINYL BRAKE.
+- NEEDLE LOCK (UTILITY > PLAYER): touching the overview waveform of a
+  playing deck does not jump; a stopped deck still jumps.
+
 ## v0.25.0
 
 - FOLDER shows every audio file on the stick, as a player does, also those
