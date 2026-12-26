@@ -1,18 +1,9 @@
 name: Pull request or branch build
 
+# mobimixxx: Mixxx's own seven-platform build, run by hand only (Actions >
+# "Pull request or branch build" > Run workflow). mobimixxx's Windows, macOS
+# and Linux builds run on every change instead (mobimixxx-*.yml).
 on:
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - edited
-  push:
-    branches:
-      - "*"
-      - "!main"
-      - "!mobimixxx"
-      - "![0-9].[0-9]"
   workflow_dispatch:
 
 permissions:
