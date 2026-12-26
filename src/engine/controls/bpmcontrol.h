@@ -123,6 +123,9 @@ class BpmControl : public EngineControl {
     void slotBeatsTranslateMatchAlignment(double);
     void slotToggleBpmLock(double);
     void slotBeatsUndoAdjustment(double value);
+    // mobimixxx: SNAP GRID (CUE) and RESET of the players' GRID ADJUST
+    void slotBeatsTranslateCue(double value);
+    void slotBeatsUndoAll(double value);
 
   private:
     SyncMode getSyncMode() const {
@@ -161,6 +164,8 @@ class BpmControl : public EngineControl {
     std::unique_ptr<ControlEncoder> m_pTranslateBeatsMove;
     std::unique_ptr<ControlPushButton> m_pBeatsUndo;
     std::unique_ptr<ControlObject> m_pBeatsUndoPossible;
+    std::unique_ptr<ControlPushButton> m_pBeatsTranslateCue;
+    std::unique_ptr<ControlPushButton> m_pBeatsUndoAll;
 
     std::unique_ptr<ControlPushButton> m_pBeatsHalve;
     std::unique_ptr<ControlPushButton> m_pBeatsTwoThirds;
