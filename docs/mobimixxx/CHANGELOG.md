@@ -1,5 +1,13 @@
 # mobimixxx changes
 
+## v0.27.0
+
+- macOS and Linux: mobimixxx installs under its own name, beside a regular
+  Mixxx: `mobimixxx.app` and the `mobimixxx` package, each with mobimixxx's
+  icon, version and its own settings folder (`~/Library/Application
+  Support/mobimixxx`, `~/.mobimixxx`). It never takes over an old Mixxx's
+  settings.
+
 ## v0.26.0
 
 - XDJ-RX3 screen: SHORTCUT in the status bar, as on the XDJ-AZ and

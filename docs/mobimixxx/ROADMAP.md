@@ -93,7 +93,7 @@ the FLX10. To try:
 - the FLX10's sound and MIDI on macOS and Linux;
 - finding and ejecting sticks (`/Volumes` with `diskutil`; `/media` and
   `/run/media` with `udisksctl`);
-- the app under its own name (it installs as Mixxx now);
+- installing beside a regular Mixxx (under its own name since 0.27.0);
 - signing the macOS app, if it is ever shared.
 
 ## Publishing a version

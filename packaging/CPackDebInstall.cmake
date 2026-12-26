@@ -22,6 +22,7 @@ if(NOT CPACK_DEBIAN_DEBCHANGE)
   message(FATAL_ERROR "debchange not found, required for cpack -G DEB")
 endif()
 
+# mobimixxx: -b below, as its own version (0.x) is below Mixxx's changelog.
 # We create a temporary debian folder that the debhelper below run as usual.
 # The final debian folder is created independently by cpack
 message(NOTICE "Creating temporary debian folder for debhelper")
@@ -47,14 +48,18 @@ file(
 file(
   RENAME
     ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/mixxx-usb-uaccess.rules
-  ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/mixxx.mixxx-usb-uaccess.udev
+  ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/mobimixxx.mobimixxx-usb-uaccess.udev
 )
 
-execute_process(
-  COMMAND ${CPACK_DEBIAN_DOCBOOK_TO_MAN} debian/mixxx.sgml
-  OUTPUT_FILE mixxx.1
-  WORKING_DIRECTORY ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}
-  COMMAND_ERROR_IS_FATAL ANY
+# mobimixxx: the docs under its own name; no man page (Mixxx's describes Mixxx)
+file(
+  RENAME
+    ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/mixxx.docs
+  ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/mobimixxx.docs
+)
+file(
+  REMOVE
+  ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian/mixxx.manpages
 )
 
 execute_process(
@@ -75,7 +80,7 @@ endif()
 
 execute_process(
   COMMAND
-    ${CPACK_DEBIAN_DEBCHANGE} -v
+    ${CPACK_DEBIAN_DEBCHANGE} -b -v
     "${CPACK_DEBIAN_PACKAGE_VERSION}-${CPACK_DEBIAN_PACKAGE_RELEASE}" -M
     "Build of ${CPACK_DEBIAN_PACKAGE_VERSION}"
   WORKING_DIRECTORY ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}
@@ -103,12 +108,10 @@ run_dh(dh_testdir)
 run_dh(dh_testroot)
 run_dh(dh_installdocs)
 run_dh(dh_installchangelogs)
-run_dh(dh_installman)
-run_dh(dh_installudev --name=mixxx-usb-uaccess --priority=69)
+run_dh(dh_installudev --name=mobimixxx-usb-uaccess --priority=69)
 
 # Remove temporary files only needed by debhelpers
 file(
   REMOVE_RECURSE
   ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/debian
 )
-file(REMOVE ${CPACK_TOPLEVEL_DIRECTORY}/${CPACK_PACKAGE_FILE_NAME}/mixxx.1)

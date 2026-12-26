@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=mobimixxx
+GenericName=Standalone DJ player
+Comment=Play a rekordbox USB stick like a standalone DJ player, with a DDJ-FLX10.
+Exec=sh -c "pasuspender -- mobimixxx || mobimixxx"
+Keywords=dj;music;rekordbox;usb;standalone;
+Terminal=false
+Icon=mobimixxx
+Type=Application
+StartupNotify=true
+StartupWMClass=mobimixxx
+Categories=Qt;AudioVideo;Audio;Midi;Mixer;Player;
