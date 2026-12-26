@@ -1,5 +1,17 @@
 # mobimixxx changes
 
+## v0.22.0
+
+- Player menus: the CDJ-2000NXS2 / XDJ-1000MK2, XDJ-RX2 / XDJ-RR and
+  CDJ-2000 screens open UTILITY as a list in those players' order, changed
+  with a touch; MOBIMIXXX SETTINGS opens the rest.
+- SHORTCUT on the XDJ-AZ and CDJ-3000 screens (status bar): QUANTIZE, SLIP
+  and MASTER TEMPO for each side, QUANTIZE BEAT VALUE, PLAY MODE, HOT CUE
+  AUTO LOAD, AUTO CUE and LOAD LOCK.
+- Fixed: HOT CUE COLOR, HOT CUE AUTO LOAD, LOAD WITHOUT ASKING, the WRITE TO
+  USB switches, A. CUE and S. CUE could be turned off on screen but not back
+  on.
+
 ## v0.21.0
 
 - TOUCH PADS (UTILITY > BROWSE AND SCREEN): CUE, PLAY, hot cues A to H in

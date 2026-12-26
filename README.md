@@ -187,6 +187,15 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   | CDJ-2000 / XDJ-700 | the older look: blue waveform, white whole track, two screens | CLASSIC |
   | CDJ-3000 | two CDJ-3000 screens: artwork, phrases, hot cues | PLAYER |
 
+  The players' menus come with their screens: the CDJ-2000NXS2 /
+  XDJ-1000MK2, XDJ-RX2 / XDJ-RR and CDJ-2000 screens open **UTILITY as a
+  list** in those players' order (PLAY MODE, EJECT/LOAD LOCK, QUANTIZE BEAT
+  VALUE, HOT CUE AUTO LOAD, HOT CUE COLOR, AUTO CUE LEVEL), each changed
+  with a touch, with MOBIMIXXX SETTINGS for everything else. The XDJ-AZ and
+  CDJ-3000 screens have **SHORTCUT** in the status bar: QUANTIZE, SLIP and
+  MASTER TEMPO for each side, and QUANTIZE BEAT VALUE, PLAY MODE, HOT CUE
+  AUTO LOAD, AUTO CUE and LOAD LOCK.
+
 ### Browse and the library
 
 - **The stick is the library**: plugging in a rekordbox stick opens it,
@@ -419,7 +428,9 @@ Everything needed to pick this up and keep going.
 - Upstream files change as little as possible. New files are mobimixxx's
   own; changes inside upstream files carry a `mobimixxx:` comment.
 - mobimixxx controls live in the group `[mobimixxx]`, made in
-  `src/coreservices.cpp` with `add(name, default, persist)`.
+  `src/coreservices.cpp` with `add(name, default, persist)`. An on/off
+  setting that a skin button flips without `<Choice>` must be made with
+  `addToggle`, or the button only holds it on while pressed.
 - The skin is a legacy XML skin with one style sheet
   (`res/skins/mobimixxx/style.qss`). Popups made in C++ are parented to a
   skin widget so the style sheet reaches them.
@@ -437,6 +448,7 @@ Everything needed to pick this up and keep going.
 
 | Area | Files |
 | --- | --- |
+| Player menus | `res/skins/mobimixxx/playerutility.xml` (the older players' UTILITY list), `res/skins/mobimixxx/shortcut.xml` (SHORTCUT) |
 | TOUCH PADS | `res/skins/mobimixxx/touchpads.xml`, added above the status bar in each screen's `skin.xml` |
 | GIG PROFILE | `src/mobimixxx/gigprofiles.{h,cpp}`; limits read in `RekordboxPlaylistModel::getStemTrack` and the mapping's `beyondHotcueLimit` |
 | CHECK USB STICK | `src/library/rekordbox/stickcheck.{h,cpp}` (the check), `src/widget/stickcheckpanel.{h,cpp}` (the result) |
