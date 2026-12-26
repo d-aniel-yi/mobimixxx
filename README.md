@@ -212,7 +212,10 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   with a touch, with MOBIMIXXX SETTINGS for everything else. The XDJ-AZ and
   CDJ-3000 screens have **SHORTCUT** in the status bar: QUANTIZE, SLIP and
   MASTER TEMPO for each side, and QUANTIZE BEAT VALUE, PLAY MODE, HOT CUE
-  AUTO LOAD, AUTO CUE and LOAD LOCK.
+  AUTO LOAD, AUTO CUE and LOAD LOCK. The XDJ-RX3 screen has SHORTCUT too,
+  with a row of its own: **NEEDLE LOCK**, VINYL START and VINYL BRAKE.
+- **NEEDLE LOCK** (UTILITY > PLAYER, or the RX3's SHORTCUT): while a deck
+  plays, touching its overview waveform does not jump; stopped, it does.
 
 ### Browse and the library
 
