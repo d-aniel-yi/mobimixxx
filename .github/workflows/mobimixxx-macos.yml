@@ -80,13 +80,14 @@ jobs:
           [ -n "$dmg" ] || { echo "::error::No DMG"; exit 1; }
           mkdir -p out && cp "$dmg" out/mobimixxx-macos-arm64.dmg
 
+      # The app as packed into the DMG (which opens with a licence to accept)
       - name: Check the app
         run: |
-          mount=$(hdiutil attach -nobrowse -readonly out/mobimixxx-macos-arm64.dmg | tail -1 | cut -f3)
-          app=$(find "$mount" -maxdepth 1 -name "*.app" | head -1)
+          app=$(find build/_CPack_Packages -maxdepth 4 -name "*.app" -type d | head -1)
+          [ -n "$app" ] || { echo "::error::No app bundle"; exit 1; }
           find "$app" -path "*skins/mobimixxx/skin.xml" | grep -q . || { echo "::error::The mobimixxx skin is missing"; exit 1; }
           find "$app" -name "mobimixxx-DDJ-FLX10.midi.xml" | grep -q . || { echo "::error::The FLX10 mapping is missing"; exit 1; }
-          hdiutil detach "$mount"
+          file "$app/Contents/MacOS/"* | grep -q arm64 || { echo "::error::Not built for Apple Silicon"; exit 1; }
 
       - uses: actions/upload-artifact@v7
         with:
