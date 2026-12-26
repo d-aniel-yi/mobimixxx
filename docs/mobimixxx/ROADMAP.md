@@ -83,6 +83,18 @@ Ideas for once the players are matched.
    decks, which would need deck 3 and 4 messages remapped on the hardware.
 8. **Touch hot cues and loops on every screen.** Done in 0.21.0: TOUCH PADS.
 
+## Other platforms
+
+macOS (Apple Silicon) and Linux (x64, arm64) are built and checked on every
+change since 0.23.0 and attached to releases, untested with real sticks and
+the FLX10. To try:
+
+- the FLX10's sound and MIDI on macOS and Linux;
+- finding and ejecting sticks (`/Volumes` with `diskutil`; `/media` and
+  `/run/media` with `udisksctl`);
+- the app under its own name (it installs as Mixxx now);
+- signing the macOS app, if it is ever shared.
+
 ## Publishing a version
 
 1. Raise `res/skins/mobimixxx/version.txt` and describe it in the changelog

@@ -1,5 +1,13 @@
 # mobimixxx changes
 
+## v0.23.0
+
+- macOS (Apple Silicon) and Linux (x64 and arm64) builds, made and checked
+  on every change and attached to each release. Untested with real sticks
+  and the FLX10: see Getting started in the README.
+- CHECK FOR UPDATE on macOS and Linux looks for that platform's download
+  and opens the release page to install it.
+
 ## v0.22.0
 
 - Player menus: the CDJ-2000NXS2 / XDJ-1000MK2, XDJ-RX2 / XDJ-RR and

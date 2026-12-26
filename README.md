@@ -129,6 +129,24 @@ of memory, and a touch screen instead of a mouse.
    whether to load them.
 4. Later versions: UTILITY > CHECK FOR UPDATE.
 
+**macOS and Linux (untested).** Each release also has
+`mobimixxx-macos-arm64.dmg` (Apple Silicon) and `mobimixxx-linux-x64.deb` /
+`mobimixxx-linux-arm64.deb` when they built. They are built and checked on
+every change but have **not been tried with a stick or the FLX10**, so
+expect rough edges, and please report what you find:
+
+- They install under Mixxx's own name (`Mixxx.app`, the `mixxx` package),
+  so they replace a regular Mixxx install, and share its settings folder.
+- The macOS app is not signed: the first time, right-click it and choose
+  Open.
+- Whether the FLX10's sound and MIDI work there without Pioneer's driver
+  is not known yet.
+- CHECK FOR UPDATE opens the release page in the browser instead of
+  installing.
+- ⏏ USB uses `diskutil` on macOS and `udisksctl` on Linux.
+- `linux-arm64` is for a Linux VM on an Apple Silicon Mac. There, the
+  stick and the FLX10 have to be passed through to the VM.
+
 Settings live in UTILITY, the way a player keeps them. The deck, browse and
 mixer behave as described in the XDJ-AZ manual; [PARITY.md](docs/mobimixxx/PARITY.md)
 lists what differs.
@@ -363,8 +381,9 @@ folders (recordings and tracklists, which are new files, go to a
   (a few milliseconds), from Mixxx's effect engine.
 - Only the FLX10 has the player behaviour; other controllers work as in
   Mixxx.
-- Windows only for releases. It builds on Linux (used for testing) and
-  should build on macOS, untested.
+- Made for Windows. macOS (Apple Silicon) and Linux builds come with each
+  release but are untested with real sticks and the FLX10 (see Getting
+  started).
 
 ## Credits and references
 
@@ -448,6 +467,7 @@ Everything needed to pick this up and keep going.
 
 | Area | Files |
 | --- | --- |
+| Builds for each platform | `.github/workflows/mobimixxx-{windows,macos,linux,release}.yml`; the download each platform's CHECK FOR UPDATE looks for is `kAssetName` in `src/util/playerupdater.cpp` |
 | Player menus | `res/skins/mobimixxx/playerutility.xml` (the older players' UTILITY list), `res/skins/mobimixxx/shortcut.xml` (SHORTCUT) |
 | TOUCH PADS | `res/skins/mobimixxx/touchpads.xml`, added above the status bar in each screen's `skin.xml` |
 | GIG PROFILE | `src/mobimixxx/gigprofiles.{h,cpp}`; limits read in `RekordboxPlaylistModel::getStemTrack` and the mapping's `beyondHotcueLimit` |
@@ -482,11 +502,20 @@ amalgamation (only when updating it), Tcl is needed too; see
 [lib/sqlcipher/README.md](lib/sqlcipher/README.md).
 
 Windows builds run in GitHub Actions
-(`.github/workflows/mobimixxx-windows.yml`) on every push to `mobimixxx`:
-the mapping and updater tests, then Mixxx's Windows build environment
-(cached between runs), then the build, then a check of SQLCipher with
-Windows' own crypto on a test database. `mobimixxx-release.yml` turns a
-passed build into a release when a `builds/**` branch is pushed.
+(`.github/workflows/mobimixxx-windows.yml`) on every pull request into
+`mobimixxx` and every push to it: the mapping and updater tests, then
+Mixxx's Windows build environment (cached between runs), then the build,
+then a check of SQLCipher with Windows' own crypto on a test database.
+
+`mobimixxx-macos.yml` (Apple Silicon, with Mixxx's macOS libraries) and
+`mobimixxx-linux.yml` (Ubuntu 24.04, x64 and arm64) run on the same
+events: the mapping test, the build, the OneLibrary check, then a DMG or
+.deb checked for the skin and the FLX10 mapping.
+
+`mobimixxx-release.yml` turns a passed Windows build into a release when a
+`builds/**` branch is pushed, and attaches the macOS and Linux builds of
+the same commit if they passed. A release never waits for them, so push
+the `builds/**` branch once all three have finished.
 
 MSVC is stricter than GCC here; watch for Windows macros (`small`, `near`,
 `far`, `min`, `max`) used as names, for `std::array` iterators taken as
