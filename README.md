@@ -168,8 +168,9 @@ players. Writing back to the stick works for export.pdb and OneLibrary
 sticks (see [Known limits](#known-limits) for what is not written yet).
 
 The **Close** rows: browse categories, where FOLDER shows only the folders
-that hold tracks from rekordbox; ZOOM is on screen and GRID on the FLX10. **Missing**: jog display
-brightness from the app, and booth/mic output settings.
+that hold tracks from rekordbox, and the other players' screens and menus.
+**Missing**: jog display brightness from the app, and booth/mic output
+settings.
 
 ## What mobimixxx adds to Mixxx
 
@@ -290,6 +291,14 @@ Everything below is new in mobimixxx; the rest is Mixxx 2.6.
   `Music\mobimixxx\Tracklists` and, if a stick is open, to
   `mobimixxx\Tracklists` on it, ready to paste under a mix upload or a
   post. A track counts once it has played for 30 seconds, as for HISTORY.
+
+### GRID ADJUST on the screen
+
+**GRID** in the status bar opens GRID ADJUST for the deck on each side, as
+on the players: **◀ SLIDE ▶**, **BPM − / +**, **HALF**, **DOUBLE**, **SNAP
+GRID (CUE)** (a beat on the cue point), **BEAT HERE** (a beat on the play
+position), **SHIFT GRID** (lined up with the other deck, as SYNC would)
+and **RESET** (back to rekordbox's grid). The stick's grid is not changed.
 
 ### TOUCH PADS: playing without a controller
 
@@ -469,6 +478,7 @@ Everything needed to pick this up and keep going.
 | --- | --- |
 | Builds for each platform | `.github/workflows/mobimixxx-{windows,macos,linux,release}.yml`; the download each platform's CHECK FOR UPDATE looks for is `kAssetName` in `src/util/playerupdater.cpp` |
 | Player menus | `res/skins/mobimixxx/playerutility.xml` (the older players' UTILITY list), `res/skins/mobimixxx/shortcut.xml` (SHORTCUT) |
+| GRID ADJUST | `res/skins/mobimixxx/grid.xml`; `beats_translate_cue` and `beats_undo_all` in `src/engine/controls/bpmcontrol.cpp` |
 | TOUCH PADS | `res/skins/mobimixxx/touchpads.xml`, added above the status bar in each screen's `skin.xml` |
 | GIG PROFILE | `src/mobimixxx/gigprofiles.{h,cpp}`; limits read in `RekordboxPlaylistModel::getStemTrack` and the mapping's `beyondHotcueLimit` |
 | CHECK USB STICK | `src/library/rekordbox/stickcheck.{h,cpp}` (the check), `src/widget/stickcheckpanel.{h,cpp}` (the result) |

@@ -265,6 +265,23 @@ BpmControl::BpmControl(const QString& group,
     m_pBeatsUndoPossible = std::make_unique<ControlObject>(
             ConfigKey(group, "beats_undo_possible"));
     m_pBeatsUndoPossible->setReadOnly();
+
+    // mobimixxx: a beat on the cue point, as the players' SNAP GRID (CUE)
+    m_pBeatsTranslateCue = std::make_unique<ControlPushButton>(
+            ConfigKey(group, "beats_translate_cue"), false);
+    connect(m_pBeatsTranslateCue.get(),
+            &ControlObject::valueChanged,
+            this,
+            &BpmControl::slotBeatsTranslateCue,
+            Qt::DirectConnection);
+    // mobimixxx: every change to the grid undone, as the players' RESET
+    m_pBeatsUndoAll = std::make_unique<ControlPushButton>(
+            ConfigKey(group, "beats_undo_all"), false);
+    connect(m_pBeatsUndoAll.get(),
+            &ControlObject::valueChanged,
+            this,
+            &BpmControl::slotBeatsUndoAll,
+            Qt::DirectConnection);
 }
 
 mixxx::Bpm BpmControl::getBpm() const {
@@ -375,6 +392,48 @@ void BpmControl::slotBeatsUndoAdjustment(double v) {
         return;
     }
     pTrack->undoBeatsChange();
+    m_pBeatsUndoPossible->forceSet(pTrack->canUndoBeatsChange());
+}
+
+void BpmControl::slotBeatsTranslateCue(double v) {
+    if (v <= 0) {
+        return;
+    }
+    const TrackPointer pTrack = getEngineBuffer()->getLoadedTrack();
+    if (!pTrack) {
+        return;
+    }
+    const mixxx::BeatsPointer pBeats = pTrack->getBeats();
+    const auto cuePosition =
+            mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(ControlObject::get(
+                    ConfigKey(getGroup(), QStringLiteral("cue_point"))));
+    if (!pBeats || !cuePosition.isValid()) {
+        return;
+    }
+    const auto closestBeat = pBeats->findClosestBeat(cuePosition.toLowerFrameBoundary());
+    if (!closestBeat.isValid()) {
+        return;
+    }
+    const auto translatedBeats = pBeats->tryTranslate(
+            cuePosition.toLowerFrameBoundary() - closestBeat);
+    if (translatedBeats) {
+        pTrack->trySetBeats(*translatedBeats);
+    }
+}
+
+void BpmControl::slotBeatsUndoAll(double v) {
+    if (v <= 0) {
+        return;
+    }
+    const TrackPointer pTrack = getEngineBuffer()->getLoadedTrack();
+    if (!pTrack) {
+        return;
+    }
+    // The undo history is short; stop if it ever went round
+    constexpr int kMaxUndos = 1000;
+    for (int i = 0; i < kMaxUndos && pTrack->canUndoBeatsChange(); ++i) {
+        pTrack->undoBeatsChange();
+    }
     m_pBeatsUndoPossible->forceSet(pTrack->canUndoBeatsChange());
 }
 

@@ -1,5 +1,11 @@
 # mobimixxx changes
 
+## v0.24.0
+
+- GRID ADJUST on the screen (GRID in the status bar), on every screen:
+  slide, BPM, HALF, DOUBLE, SNAP GRID (CUE), BEAT HERE, SHIFT GRID and
+  RESET for the deck on each side.
+
 ## v0.23.0
 
 - macOS (Apple Silicon) and Linux (x64 and arm64) builds, made and checked

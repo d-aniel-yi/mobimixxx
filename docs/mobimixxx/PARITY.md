@@ -53,7 +53,7 @@ way that is noted. **Missing**: not there. **n/a**: does not apply here.
 | MEMORY, DELETE, CALL | Same | Under the cue list (CUES). A playing loop is saved as a loop |
 | SINGLE or CONTINUE | Same | PLAY MODE on UTILITY, SINGLE at first as on the XDJ-AZ. The next track of the list the track was loaded from |
 | SMART CUE | Same | S. CUE in the top bar: a hot cue set or played from becomes the cue point |
-| ZOOM and GRID | Close | Zoom on the screen, grid on the FLX10 |
+| ZOOM and GRID | Same | Zoom on the screen; GRID ADJUST on the screen (GRID in the status bar: slide, BPM, SNAP GRID (CUE), SHIFT GRID, RESET) and on the FLX10 |
 | Stacked waveforms | Same | The two lanes of 2 DECK |
 
 ## Settings

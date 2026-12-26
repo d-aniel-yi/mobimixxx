@@ -223,3 +223,12 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 #ShortcutDeck { font-size: 13px; font-weight: bold; color: #9a9a9a; }
 #ShortcutTile { font-size: 14px; font-weight: bold; border: 1px solid #333333; border-radius: 4px; color: #e0e0e0; background-color: #1c1c1c; }
 #ShortcutTile[displayValue="1"] { color: #ffffff; background-color: #1e86ff; border-color: #1e86ff; }
+
+/* GRID ADJUST */
+#Grid { background-color: #101010; border-top: 2px solid #f44040; padding: 6px; qproperty-layoutSpacing: 16; }
+#GridSide { qproperty-layoutSpacing: 4; }
+#GridDeck { font-size: 13px; font-weight: bold; color: #f44040; }
+#GridBpm { font-size: 16px; font-weight: bold; color: #ffffff; }
+#GridBpmUnit { font-size: 11px; color: #9a9a9a; }
+#GridButton { font-size: 13px; font-weight: bold; border: 1px solid #333333; border-radius: 4px; color: #e0e0e0; background-color: #1c1c1c; margin: 1px; }
+#GridButton:pressed { background-color: #f44040; color: #000000; }
