@@ -24,6 +24,7 @@ class PlayerUpdater : public QObject {
     struct Release {
         QString version;
         QString notes;
+        QString page; // the release on GitHub, for macOS and Linux
         qint64 bytes{0};
 
         bool isValid() const {
@@ -50,6 +51,7 @@ class PlayerUpdater : public QObject {
     const QString m_scriptPath;
     QWidget* const m_pParent;
     QString m_version;
+    QString m_page;
     QNetworkAccessManager m_network;
     QPointer<QNetworkReply> m_pReply;
 };

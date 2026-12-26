@@ -1,6 +1,7 @@
 #include "util/playerupdater.h"
 
 #include <QCoreApplication>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -10,6 +11,7 @@
 #include <QNetworkReply>
 #include <QProcess>
 #include <QPushButton>
+#include <QUrl>
 #include <QVersionNumber>
 
 #include "control/controlobject.h"
@@ -19,8 +21,16 @@ namespace {
 
 const QString kLatestRelease = QStringLiteral(
         "https://api.github.com/repos/d-aniel-yi/mobimixxx/releases/latest");
-// The same name as in mobimixxx-release.yml and in the update script
+// The same names as in mobimixxx-release.yml and in the update script
+#if defined(Q_OS_WINDOWS)
 const QString kAssetName = QStringLiteral("mobimixxx-windows-x64.zip");
+#elif defined(Q_OS_MACOS)
+const QString kAssetName = QStringLiteral("mobimixxx-macos-arm64.dmg");
+#elif defined(Q_PROCESSOR_ARM_64)
+const QString kAssetName = QStringLiteral("mobimixxx-linux-arm64.deb");
+#else
+const QString kAssetName = QStringLiteral("mobimixxx-linux-x64.deb");
+#endif
 constexpr int kTimeoutMillis = 15000;
 constexpr int kMaxNotes = 1200;
 constexpr int kDecks = 4;
@@ -58,6 +68,7 @@ PlayerUpdater::Release PlayerUpdater::parseRelease(const QByteArray& json) {
             release.bytes = asset.value(QStringLiteral("size")).toInteger();
             release.version = object.value(QStringLiteral("tag_name")).toString();
             release.notes = object.value(QStringLiteral("body")).toString().trimmed();
+            release.page = object.value(QStringLiteral("html_url")).toString();
         }
     }
     if (release.version.startsWith(QChar('v'))) {
@@ -111,9 +122,17 @@ void PlayerUpdater::showAnswer(QNetworkReply* pReply) {
     if (notes.length() > kMaxNotes) {
         notes = notes.left(kMaxNotes) + QStringLiteral(" ...");
     }
+#ifdef Q_OS_WINDOWS
     const QString text = tr("Version %1 is available. This is %2.\n\n%3\n\n"
                             "The download is %4 MB. The app closes and opens again. "
                             "Settings are kept, and so is this version, to go back to.")
+#else
+    // macOS and Linux: downloaded from the release page, and installed by hand
+    m_page = release.page;
+    const QString text = tr("Version %1 is available. This is %2.\n\n%3\n\n"
+                            "The download (%4 MB) opens in your browser. Install it over "
+                            "this one; settings are kept.")
+#endif
                                  .arg(release.version,
                                          m_version,
                                          notes,
@@ -148,11 +167,17 @@ void PlayerUpdater::install() {
         emit installing();
         return;
     }
-#endif
     ask(tr("Update"),
             tr("The update could not be started. Open \"Update mobimixxx.bat\" in the "
                "folder of the app instead."),
             tr("OK"));
+#else
+    if (m_page.isEmpty() || !QDesktopServices::openUrl(QUrl(m_page))) {
+        ask(tr("Update"),
+                tr("Download the new version from github.com/d-aniel-yi/mobimixxx/releases."),
+                tr("OK"));
+    }
+#endif
 }
 
 bool PlayerUpdater::ask(const QString& title,
