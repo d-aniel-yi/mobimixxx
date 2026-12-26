@@ -814,6 +814,73 @@ bool parseOneLibrary(QSqlDatabase& database,
     return true;
 }
 
+// mobimixxx: the audio files on the stick that rekordbox did not export, for
+// FOLDER, as a player shows every file. Added with rekordbox id 0, which every
+// other category, the stick check and writing back leave out.
+void addLooseFiles(QSqlDatabase& database, const QString& devicePath, const QString& device) {
+    static const QStringList kAudio = {QStringLiteral("*.mp3"),
+            QStringLiteral("*.m4a"),
+            QStringLiteral("*.aac"),
+            QStringLiteral("*.mp4"),
+            QStringLiteral("*.wav"),
+            QStringLiteral("*.aif"),
+            QStringLiteral("*.aiff"),
+            QStringLiteral("*.flac")};
+    // Folders of the stick's system, rekordbox's and the stems
+    static const QStringList kSkipped = {QStringLiteral("PIONEER"),
+            QStringLiteral("STEMS"),
+            QStringLiteral("System Volume Information"),
+            QStringLiteral("$RECYCLE.BIN")};
+    constexpr int kMaxFiles = 20000;
+
+    QSet<QString> known;
+    {
+        QSqlQuery query(database);
+        query.prepare("SELECT location FROM " + kRekordboxLibraryTable + " WHERE device=:device");
+        query.bindValue(":device", device);
+        if (query.exec()) {
+            while (query.next()) {
+                known.insert(query.value(0).toString());
+            }
+        }
+    }
+    QSqlQuery insert(database);
+    insert.prepare("INSERT INTO " + kRekordboxLibraryTable +
+            " (rb_id, artist, title, location, device, folder, filename, analyze_path) "
+            "VALUES (0, '', :title, :location, :device, :folder, :filename, '')");
+    const QDir top(devicePath);
+    QStringList folders = {top.path()};
+    int added = 0;
+    while (!folders.isEmpty() && added < kMaxFiles) {
+        const QDir dir(folders.takeFirst());
+        for (const auto& sub : dir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks)) {
+            if (!sub.fileName().startsWith(QLatin1Char('.')) &&
+                    !(dir == top && kSkipped.contains(sub.fileName(), Qt::CaseInsensitive))) {
+                folders.append(sub.filePath());
+            }
+        }
+        for (const auto& file : dir.entryInfoList(kAudio, QDir::Files)) {
+            const QString location = file.filePath();
+            if (file.fileName().startsWith(QLatin1Char('.')) ||
+                    file.fileName().contains(QStringLiteral(".stem."), Qt::CaseInsensitive) ||
+                    known.contains(location)) {
+                continue;
+            }
+            insert.bindValue(":title", file.completeBaseName());
+            insert.bindValue(":location", location);
+            insert.bindValue(":device", device);
+            insert.bindValue(":folder", file.path());
+            insert.bindValue(":filename", file.fileName());
+            if (!insert.exec()) {
+                LOG_FAILED_QUERY(insert);
+                return;
+            }
+            ++added;
+        }
+    }
+    qDebug() << "mobimixxx: " << added << " audio files not exported by rekordbox on " << device;
+}
+
 QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* deviceItem) {
     QString device = deviceItem->getLabel();
     QString devicePath = deviceItem->getData().toList().at(0).toString();
@@ -882,6 +949,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
                     device)) {
             return devicePath;
         }
+        addLooseFiles(database, devicePath, device);
         transaction.commit();
         return devicePath;
     }
@@ -1064,6 +1132,7 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
 
     qDebug() << "Found: " << audioFilesCount << " audio files in Rekordbox device " << device;
 
+    addLooseFiles(database, devicePath, device);
     transaction.commit();
 
     return devicePath;
@@ -2079,6 +2148,11 @@ TrackPointer RekordboxPlaylistModel::getTrack(const QModelIndex& index) const {
     const ConfigKey autoLoadKey(QStringLiteral("[mobimixxx]"), QStringLiteral("hotcue_auto_load"));
     const bool loadHotCues =
             !ControlObject::exists(autoLoadKey) || ControlObject::get(autoLoadKey) > 0;
+    // mobimixxx: a file rekordbox did not export (FOLDER) has no analysis:
+    // Mixxx analyses it, and nothing is written back for it
+    if (anlzPath.isEmpty()) {
+        return track;
+    }
     // mobimixxx: to save cues set while playing back to the stick
     mixxx::rekordbox::rememberAnalysis(
             track->getLocation(), {anlzPath, timingOffset, loadHotCues});
@@ -3635,6 +3709,17 @@ void RekordboxFeature::fillList() {
         }
         const QSignalBlocker blocker(pList);
         pList->clear();
+        // Files right in this folder, as a player lists them among its folders
+        {
+            QSqlQuery query(m_pTrackCollection->database());
+            query.prepare(QStringLiteral("SELECT 1 FROM %1 WHERE rtrim(folder, '/') = :folder LIMIT 1")
+                            .arg(kRekordboxLibraryTable));
+            query.bindValue(QStringLiteral(":folder"), m_folder);
+            if (query.exec() && query.next() && !foldersIn(m_folder).isEmpty()) {
+                auto* pItem = new QListWidgetItem(tr("\u266a files here"), pList);
+                pItem->setData(Qt::UserRole, QString(QStringLiteral("=") + m_folder));
+            }
+        }
         const QStringList folders = foldersIn(m_folder);
         for (const auto& folder : folders) {
             const bool more = !foldersIn(folder).isEmpty();
@@ -3728,7 +3813,9 @@ void RekordboxFeature::fillList() {
     }
     QSqlQuery query(m_pTrackCollection->database());
     query.prepare(sql.arg(kRekordboxLibraryTable,
-            QStringLiteral("substr(location, 1, length(:stick))=:stick")));
+            category() == Category::Folder
+                    ? QStringLiteral("substr(location, 1, length(:stick))=:stick")
+                    : QStringLiteral("substr(location, 1, length(:stick))=:stick AND rb_id > 0")));
     query.bindValue(QStringLiteral(":stick"), m_stickPath);
     if (!query.exec()) {
         LOG_FAILED_QUERY(query);
@@ -3796,12 +3883,15 @@ void RekordboxFeature::storeCategoryTracks(
     query.prepare(QStringLiteral(
             "INSERT INTO %1 (playlist_id, track_id, position) "
             "SELECT %2, id, ROW_NUMBER() OVER (ORDER BY %3) FROM %4 "
-            "WHERE substr(location, 1, length(:stick))=:stick AND (%5)")
+            "WHERE substr(location, 1, length(:stick))=:stick AND (%5) %6")
                     .arg(kRekordboxPlaylistTracksTable,
                             QString::number(kCategoryId),
                             order,
                             kRekordboxLibraryTable,
-                            condition));
+                            condition,
+                            // Files rekordbox did not export: in FOLDER only
+                            category() == Category::Folder ? QString()
+                                                           : QStringLiteral("AND rb_id > 0")));
     query.bindValue(QStringLiteral(":stick"), m_stickPath);
     if (value.isValid()) {
         query.bindValue(QStringLiteral(":value"), value);
@@ -3847,6 +3937,11 @@ void RekordboxFeature::showListEntry() {
         storeCategoryTracks(QStringLiteral("coalesce(rating, 0) = coalesce(:value, 0)"),
                 value,
                 byTitle);
+    } else if (category() == Category::Folder && value.toString().startsWith(QLatin1Char('='))) {
+        // "files here": the folder's own files only
+        storeCategoryTracks(QStringLiteral("rtrim(folder, '/') = :value"),
+                value.toString().mid(1),
+                QStringLiteral("filename COLLATE NOCASE"));
     } else if (category() == Category::Folder) {
         // The folder's tracks and those of the folders in it
         storeCategoryTracks(QStringLiteral("rtrim(folder, '/') = :value OR "
@@ -4419,7 +4514,7 @@ void RekordboxFeature::checkStick() {
     QList<mixxx::rekordbox::StickCheckTrack> tracks;
     QSqlQuery query(m_pTrackCollection->database());
     query.prepare(QStringLiteral("SELECT title, artist, location, analyze_path, duration FROM %1 "
-                                 "WHERE substr(location, 1, length(:stick))=:stick")
+                                 "WHERE substr(location, 1, length(:stick))=:stick AND rb_id > 0")
                     .arg(kRekordboxLibraryTable));
     query.bindValue(QStringLiteral(":stick"), m_stickPath);
     if (query.exec()) {

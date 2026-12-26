@@ -1,5 +1,12 @@
 # mobimixxx changes
 
+## v0.25.0
+
+- FOLDER shows every audio file on the stick, as a player does, also those
+  rekordbox did not export: they load as plain files, analysed by mobimixxx,
+  and nothing is written back for them. "♪ files here" lists the files right
+  in a folder that also has folders.
+
 ## v0.24.0
 
 - GRID ADJUST on the screen (GRID in the status bar), on every screen:
