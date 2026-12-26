@@ -41,6 +41,7 @@
 
 #include "library/rekordbox/mixrecorder.h"
 #include "library/rekordbox/onelibrary.h"
+#include "library/rekordbox/stickcheck.h"
 
 #include "control/controlobject.h"
 #include "control/controlpushbutton.h"
@@ -311,6 +312,10 @@ class RekordboxFeature : public BaseExternalLibraryFeature {
     // The set: each track of HISTORY with when it started, for tracklists
     QList<SetlistEntry> m_setlist;
     MixRecorder* m_pMixRecorder{nullptr};
+    // CHECK USB STICK
+    std::unique_ptr<ControlPushButton> m_pCheckStick;
+    QFutureWatcher<mixxx::rekordbox::StickCheckReport> m_checkWatcher;
+    void checkStick();
     // CONTINUE: the list each deck's track was loaded from, and which decks
     // were playing at the last look
     QHash<QString, QStringList> m_deckLists;

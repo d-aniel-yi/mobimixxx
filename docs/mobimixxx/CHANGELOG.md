@@ -1,5 +1,13 @@
 # mobimixxx changes
 
+## v0.19.0
+
+- CHECK USB STICK on UTILITY > USB STICK: before a gig, lists missing or
+  unreadable files, tracks with no analysis, beat grid or waveform from
+  rekordbox, stem files that are broken or the wrong length, stem files for
+  no track, an unreadable database and too little free space. Only reads
+  the stick; the result is kept in Music\mobimixxx\Stick checks.
+
 ## v0.18.0
 
 - REC records to Music\mobimixxx\Recordings as WAV, FLAC or MP3 320,

@@ -76,7 +76,7 @@ Ideas for once the players are matched.
    whole to the stick when REC stops.
 5. **Tracklist export.** Done in 0.18.0: a text tracklist and a cue sheet
    with each recording, and EXPORT TRACKLIST for a set without one.
-6. **Stick check before a gig.** Planned.
+6. **Stick check before a gig.** Done in 0.19.0: CHECK USB STICK.
 7. **Gig profiles.** Planned: one tap sets SCREEN, browse and settings for
    the players at a gig.
 8. **Touch hot cues and loops on every screen.** Planned.
