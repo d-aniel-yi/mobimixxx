@@ -156,16 +156,17 @@ lists what differs.
 ## How close to the players it is
 
 [PARITY.md](docs/mobimixxx/PARITY.md) goes through every screen and function
-of the XDJ-AZ and CDJ-3000 manuals. As of 0.15:
+of the XDJ-AZ and CDJ-3000 manuals. As of 0.27, the table also includes
+other players' screens and menus.
 
 | | Rows |
 | --- | --- |
-| **Same**: there and works the same way | 50 |
-| **Close**: there, with a noted difference | 2 |
+| **Same**: there and works the same way | 52 |
+| **Close**: there, with a noted difference | 6 |
 | **Missing** | 2 |
 | **Does not apply** (streaming, X-PAD) | 2 |
 
-So 52 of the 54 rows that apply are there, and 50 work exactly as on the
+So 58 of the 60 rows that apply are there, and 52 work exactly as on the
 players. Writing back to the stick works for export.pdb and OneLibrary
 sticks (see [Known limits](#known-limits) for what is not written yet).
 
