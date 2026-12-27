@@ -85,15 +85,10 @@ Instagram [@officialdjgrill](https://www.instagram.com/officialdjgrill)
 
 ## The goal
 
-Club gear works one way: a USB stick from rekordbox goes into the player, the
-browse screen opens by itself, and everything (cues, loops, waveforms, beat
-grids, phrases, MY SETTINGS) is already there. mobimixxx brings that workflow
-to a Windows machine and a DJ controller, so that practising at home feels
-exactly like playing on an XDJ-AZ, or on CDJ-3000s with a DJM-900, and the
-stick goes from home to the club and back without a thought:
+Mobimixxx was created to bridge the gap between controllers and standalone workflows. Not only is there something magical about being able to just plug in a USB and go, the experience of a laptop + controller can feel wildly different from walking into a club and playing on CDJs. Mobimixxx brings the standalone workflow to a Windows machine (Linux and Mac compatibility not yet tested) and has built in modes to match the UI experience of different gear, so that you can practice for your gig at home.
 
-- **Windows first.** Windows 10 and 11, on an old tablet as much as a new PC.
-- **Stick first.** No local library: the stick (export.pdb, OneLibrary, or
+- **Windows first.** originally built to run on an old 2017 Surface Pro and an FLX-10, looking to expand compatibility and testing with other controllers
+- **USB first.** No local library: the USB stick (export.pdb, OneLibrary, or
   both) opens by itself and is the
   library, as on a player. What you change while playing (cues, ratings,
   tag list, history, MY SETTINGS) is written back to the stick for rekordbox
